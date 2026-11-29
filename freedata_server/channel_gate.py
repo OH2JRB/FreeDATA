@@ -50,7 +50,7 @@ DEFAULTS = {
     "freedata_holdoff": 8,  # s after the last FreeDATA signal heard
     "random_delay": 3,  # s, upper bound of the spread after the channel turned clear
     "freedata_max_wait": 60,  # s FreeDATA traffic is waited for, then the transmission is dropped
-    "other_busy_wait": 30,  # s a channel busy only from other signals is waited for, then sent anyway
+    "other_busy_wait": 5,  # s a channel busy only from other signals is waited for, then sent anyway
     "beacon_max_wait": 10,  # freedata_max_wait for a beacon (it runs on the scheduler thread)
     "cq_reply_holdoff": 1,  # freedata_holdoff for a CQ reply: the CQ itself was just heard
     "cq_reply_max_wait": 15,  # freedata_max_wait for a CQ reply

@@ -135,7 +135,7 @@ a CQ reply) the station waits for a clear channel. Times are in seconds. None of
 | `freedata_holdoff` | int | `8` | ... and no FreeDATA signal heard for this long, to cover the reply window of a station this one cannot hear |
 | `random_delay` | int | `3` | Then a random wait up to this long, so stations waiting for the same session do not key up together |
 | `freedata_max_wait` | int | `60` | FreeDATA traffic is never sent over: after this long the transmission is dropped (the API answers 503; a queued message stays queued) |
-| `other_busy_wait` | int | `30` | A channel busy only from other signals is waited for this long, then the transmission goes out anyway |
+| `other_busy_wait` | int | `5` | A channel busy only from other signals is waited for this long, then the transmission goes out anyway |
 | `beacon_max_wait` | int | `10` | `freedata_max_wait` for beacons |
 | `cq_reply_holdoff` | int | `1` | `freedata_holdoff` for the QRV reply to a CQ (the CQ was just heard) |
 | `cq_reply_max_wait` | int | `15` | `freedata_max_wait` for the QRV reply |

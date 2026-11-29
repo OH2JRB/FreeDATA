@@ -168,10 +168,11 @@ class TestWaitForClearChannel(GateTestCase):
         self.assertAlmostEqual(self.elapsed(), 25 + D["freedata_holdoff"] + D["other_busy_wait"], delta=0.3)
 
     def test_other_signal_that_ends_waits_for_listen_time(self):
+        # the signal ends before other_busy_wait would send anyway
         self.state.other(True)
-        self.clock.at(5, lambda: self.state.other(False))
+        self.clock.at(3, lambda: self.state.other(False))
         self.assertTrue(self.gate())
-        expected = 5 + D["listen_time"] + D["random_delay"]
+        expected = 3 + D["listen_time"] + D["random_delay"]
         self.assertAlmostEqual(self.elapsed(), expected, delta=0.3)
 
     def test_station_keying_up_during_random_delay_restarts_listening(self):
