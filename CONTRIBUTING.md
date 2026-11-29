@@ -141,7 +141,7 @@ say in the commit message how it was built.
 The python sources must be formatted and checked using `ruff`. There is a CI
 workflow that blocks all PRs that do not pass the linter/formatter checks.
 
-Ruff is pinned to 0.17.2 (`pip install .[dev]` installs that version), because
+Ruff is pinned to 0.17.6 (`pip install .[dev]` installs that version), because
 ruff versions format differently: with another version a file can pass locally
 and fail in CI. Check it with `ruff --version`.
 
