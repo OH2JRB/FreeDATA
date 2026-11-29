@@ -149,7 +149,7 @@ const gridWidgets = [
     grid_freq,
     { x: 20, y: 8, w: 4, h: 8 },
     "Frequency widget",
-    true,
+    false, // not in the default layout: Radio control and the footer show the frequency
     true,
     "Rig",
     14,
@@ -213,7 +213,7 @@ const gridWidgets = [
   ),
   new gridWidget(
     grid_swr_meter,
-    { x: 16, y: 8, w: 4, h: 8 },
+    { x: 16, y: 8, w: 8, h: 8 },
     "SWR widget",
     true,
     true,
