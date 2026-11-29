@@ -168,7 +168,7 @@ class CONFIG:
         ("CHANNEL", "freedata_holdoff"): "8",
         ("CHANNEL", "random_delay"): "3",
         ("CHANNEL", "freedata_max_wait"): "60",
-        ("CHANNEL", "other_busy_wait"): "30",
+        ("CHANNEL", "other_busy_wait"): "5",
         ("CHANNEL", "beacon_max_wait"): "10",
         ("CHANNEL", "cq_reply_holdoff"): "1",
         ("CHANNEL", "cq_reply_max_wait"): "15",

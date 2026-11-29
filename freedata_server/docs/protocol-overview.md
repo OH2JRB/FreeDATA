@@ -199,7 +199,7 @@ is loaded), times in seconds:
 | `freedata_holdoff` | 8 | after the last FreeDATA signal heard, the channel still counts as busy |
 | `random_delay` | 3 | upper bound of the random delay |
 | `freedata_max_wait` | 60 | FreeDATA traffic is waited for this long, then the transmission is dropped |
-| `other_busy_wait` | 30 | other signals are waited for this long, then it is sent anyway |
+| `other_busy_wait` | 5 | other signals are waited for this long, then it is sent anyway |
 | `beacon_max_wait` | 10 | `freedata_max_wait` for a beacon and for a queued message sent by the scheduler |
 | `cq_reply_holdoff` | 1 | `freedata_holdoff` for a CQ reply and the ARQ session in a P2P connection: the other station was just heard |
 | `cq_reply_max_wait` | 15 | `freedata_max_wait` for those two |
