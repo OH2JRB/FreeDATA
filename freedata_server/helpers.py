@@ -892,20 +892,47 @@ def find_binary_paths(binary_name="rigctld", search_system_wide=False):
     return binary_paths
 
 
+def _same_file_path(a, b):
+    """True when two paths name the same file (symlinks resolved, case-insensitive on Windows)."""
+    return os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b))
+
+
+def is_process_of_binary(proc_info, binary_path):
+    """
+    Tell whether a process runs the given binary.
+
+    Compares the process's executable (``exe``), or the first command line argument when
+    the executable cannot be read, with ``binary_path``. Other processes that only have the
+    path somewhere in their arguments (an editor, a shell, a log viewer) do not match.
+
+    :param proc_info: The ``info`` dict of a psutil process, with ``exe`` and ``cmdline``.
+    :param binary_path: The full path to the binary.
+    :return: True if the process runs ``binary_path``.
+    """
+    exe = proc_info.get("exe")
+    if exe:
+        return _same_file_path(exe, binary_path)
+    cmdline = proc_info.get("cmdline")
+    if cmdline:
+        return _same_file_path(cmdline[0], binary_path)
+    return False
+
+
 def kill_and_execute(binary_path, additional_args=None):
     """
     Kills any running instances of the binary across Linux, macOS, and Windows, then starts a new one non-blocking.
+
+    Only processes that run this binary (same executable file) are killed, see
+    is_process_of_binary.
 
     :param binary_path: The full path to the binary to execute.
     :param additional_args: A list of additional arguments to pass to the binary.
     :return: subprocess.Popen object of the started process
     """
     # Kill any existing instances of the binary
-    for proc in psutil.process_iter(attrs=["pid", "name", "cmdline"]):
+    for proc in psutil.process_iter(attrs=["pid", "name", "exe", "cmdline"]):
         try:
-            cmdline = proc.info["cmdline"]
-            # Ensure cmdline is iterable and not None
-            if cmdline and binary_path in " ".join(cmdline):
+            if is_process_of_binary(proc.info, binary_path):
                 proc.kill()
                 print(f"Killed running instance with PID: {proc.info['pid']}")
         except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
