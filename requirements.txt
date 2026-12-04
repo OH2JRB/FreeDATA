@@ -11,7 +11,9 @@ uvicorn[standard]
 cryptography
 # minimum versions for security fixes in indirect dependencies
 certifi>=2026.10.19
-opentelemetry-api>=1.45.2
+# <1.46: fastapi 0.165 calls get_logger() with the pre-1.46 signature,
+# so every request fails with 500 on 1.46.0
+opentelemetry-api>=1.45.2,<1.46
 
 # Development and test dependencies
 # exact: ruff versions format differently
