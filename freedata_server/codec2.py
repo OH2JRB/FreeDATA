@@ -473,9 +473,12 @@ def get_bytes_per_frame(mode: int) -> int:
     :rtype: int
     """
     freedv = open_instance(mode)
-    # TODO add close session
-    # get number of bytes per frame for mode
-    return int(api.freedv_get_bits_per_modem_frame(freedv) / 8)
+    try:
+        # get number of bytes per frame for mode
+        return int(api.freedv_get_bits_per_modem_frame(freedv) / 8)
+    finally:
+        # the instance is only needed for this query; leaving it open leaked ~0.5 MB per call
+        api.freedv_close(freedv)
 
 
 def _prbs9(n: int) -> bytes:
