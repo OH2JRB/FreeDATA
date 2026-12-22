@@ -10,6 +10,7 @@ import lzma
 import gzip
 import zlib
 from freedata_server import encryption
+from freedata_server import limits
 from freedata_server.message_p2p import (
     message_received,
     message_failed,
@@ -135,7 +136,11 @@ class ARQDataTypeHandler:
         self.ctx.state_manager.setARQ(False)
 
         if session_type and session_type in self.handlers and "handle" in self.handlers[session_type]:
-            return self.call_handler(session_type, "handle", data, statistics, session_id, dxcall)
+            try:
+                return self.call_handler(session_type, "handle", data, statistics, session_id, dxcall)
+            except limits.DecompressionError as e:
+                self.log(f"Received data from {dxcall} dropped: {e}", isWarning=True)
+                return None
         else:
             self.log(f"Unknown handling endpoint for type: {type_byte}", isWarning=True)
 
@@ -317,7 +322,7 @@ class ARQDataTypeHandler:
         Returns:
             The decompressed data as a bytearray.
         """
-        decompressed_data = lzma.decompress(data)
+        decompressed_data = limits.unlzma(data)
         self.log(f"Handling LZMA compressed data: {len(decompressed_data)} Bytes from {len(data)} Bytes")
         return decompressed_data
 
@@ -348,7 +353,7 @@ class ARQDataTypeHandler:
         Returns:
             The decompressed data as a bytearray.
         """
-        decompressed_data = lzma.decompress(data)
+        decompressed_data = limits.unlzma(data)
         return decompressed_data
 
     def prepare_raw_gzip(self, data):
@@ -380,7 +385,7 @@ class ARQDataTypeHandler:
         Returns:
             The decompressed data as a bytearray.
         """
-        decompressed_data = gzip.decompress(data)
+        decompressed_data = limits.gunzip(data)
         self.log(f"Handling GZIP compressed data: {len(decompressed_data)} Bytes from {len(data)} Bytes")
         return decompressed_data
 
@@ -411,7 +416,7 @@ class ARQDataTypeHandler:
         Returns:
             The decompressed data as a bytearray.
         """
-        decompressed_data = gzip.decompress(data)
+        decompressed_data = limits.gunzip(data)
         return decompressed_data
 
     def prepare_p2pmsg_zlib(self, data):
@@ -447,9 +452,7 @@ class ARQDataTypeHandler:
         Returns:
             The decompressed data as a bytearray.
         """
-        decompressor = zlib.decompressobj(wbits=-zlib.MAX_WBITS)
-        decompressed_data = decompressor.decompress(data)
-        decompressed_data += decompressor.flush()
+        decompressed_data = limits.inflate(data)
 
         self.log(f"Handling ZLIB compressed P2PMSG data: {len(decompressed_data)} Bytes from {len(data)} Bytes")
         message_received(self.ctx, decompressed_data, statistics)
@@ -468,9 +471,7 @@ class ARQDataTypeHandler:
         Returns:
             The decompressed data as a bytearray.
         """
-        decompressor = zlib.decompressobj(wbits=-zlib.MAX_WBITS)
-        decompressed_data = decompressor.decompress(data)
-        decompressed_data += decompressor.flush()
+        decompressed_data = limits.inflate(data)
 
         self.log(
             f"Handling failed ZLIB compressed P2PMSG data: {len(decompressed_data)} Bytes from {len(data)} Bytes",
@@ -493,10 +494,7 @@ class ARQDataTypeHandler:
         Returns:
             The decompressed data as a bytearray.
         """
-        # Create a decompression object with the same wbits setting used for compression
-        decompressor = zlib.decompressobj(wbits=-zlib.MAX_WBITS)
-        decompressed_data = decompressor.decompress(data)
-        decompressed_data += decompressor.flush()
+        decompressed_data = limits.inflate(data)
 
         message_transmitted(self.ctx, decompressed_data, statistics)
         return decompressed_data
@@ -591,18 +589,14 @@ class ARQDataTypeHandler:
         return []
 
     def handle_p2p_connection(self, data, statistics, session_id=None):
-        decompressor = zlib.decompressobj(wbits=-zlib.MAX_WBITS)
-        decompressed_data = decompressor.decompress(data)
-        decompressed_data += decompressor.flush()
+        decompressed_data = limits.inflate(data)
 
         self.log(f"Handling gzip compressed P2P_CONNECTION data: {len(decompressed_data)} Bytes from {len(data)} Bytes")
         for session in self.get_p2p_connection_sessions(session_id):
             session.received_arq(decompressed_data)
 
     def failed_p2p_connection(self, data, statistics, session_id=None):
-        decompressor = zlib.decompressobj(wbits=-zlib.MAX_WBITS)
-        decompressed_data = decompressor.decompress(data)
-        decompressed_data += decompressor.flush()
+        decompressed_data = limits.inflate(data)
         self.log(
             f"Handling failed gzip compressed P2P_CONNECTION data: {len(decompressed_data)} Bytes from {len(data)} Bytes",
             isWarning=True,
@@ -611,8 +605,6 @@ class ARQDataTypeHandler:
             session.failed_arq()
 
     def transmitted_p2p_connection(self, data, statistics, session_id=None):
-        decompressor = zlib.decompressobj(wbits=-zlib.MAX_WBITS)
-        decompressed_data = decompressor.decompress(data)
-        decompressed_data += decompressor.flush()
+        decompressed_data = limits.inflate(data)
         for session in self.get_p2p_connection_sessions(session_id):
             session.transmitted_arq(decompressed_data)

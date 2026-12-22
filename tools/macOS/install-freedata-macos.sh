@@ -23,6 +23,11 @@
 #
 #
 # Changelog:
+# 2.8:	22 Dec 2026
+#	Hamlib 4.7.2 instead of 4.5.5, as on Linux, Windows and Docker
+#	Install the GUI's packages exactly as package-lock.json lists them
+#	(npm ci)
+#
 # 2.6:	27 Nov 2026
 #	"develop" installs main: this fork has no develop branch, and cloning
 #	it failed
@@ -303,7 +308,7 @@ fi
 
 
 echo "*************************************************************************"
-echo "Checking for hamlib 4.5.5 in FreeDATA-hamlib"
+echo "Checking for hamlib 4.7.2 in FreeDATA-hamlib"
 echo "*************************************************************************"
 
 if [ -d "FreeDATA-hamlib.old" ];
@@ -316,11 +321,11 @@ then
 	if [ -f "./FreeDATA-hamlib/bin/rigctl" ];
 	then
 		checkhamlibver=`./FreeDATA-hamlib/bin/rigctl --version | cut -f3 -d" "`
-		if [ "$checkhamlibver" != "4.5.5" ];
+		if [ "$checkhamlibver" != "4.7.2" ];
 		then
 			mv FreeDATA-hamlib FreeDATA-hamlib.old
 		else
-			echo "Hamlib 4.5.5 found, no installation needed."
+			echo "Hamlib 4.7.2 found, no installation needed."
 		fi
 	else
 		mv FreeDATA-hamlib FreeDATA-hamlib.old
@@ -329,26 +334,26 @@ fi
 
 if [ ! -d "FreeDATA-hamlib" ];
 then
-	echo "Installing hamlib 4.5.5 into FreeDATA-hamlib"
+	echo "Installing hamlib 4.7.2 into FreeDATA-hamlib"
 	curdir=`pwd`
-	wget https://github.com/Hamlib/Hamlib/releases/download/4.5.5/hamlib-4.5.5.tar.gz
-	if [ -f "hamlib-4.5.5.tar.gz" ];
+	wget https://github.com/Hamlib/Hamlib/releases/download/4.7.2/hamlib-4.7.2.tar.gz
+	if [ -f "hamlib-4.7.2.tar.gz" ];
 	then
-		# SHA-256 from the release's SHA256SUM-4.5.5
-		if ! echo "601c89f32ed225e9527ade3d64d0d05d23202c05ae21ffa77e59d70ee4597fcd  hamlib-4.5.5.tar.gz" | shasum -a 256 -c;
+		# SHA-256 from the release's SHA256SUM-4.7.2
+		if ! echo "ae1fcf2dbc80ea0786ea8f047b09399c3f7737d1930442f61a031708ed33e88f  hamlib-4.7.2.tar.gz" | shasum -a 256 -c;
 		then
-			echo "Something went wrong.  hamlib-4.5.5.tar.gz does not have the expected SHA-256."
-			rm -f hamlib-4.5.5.tar.gz
+			echo "Something went wrong.  hamlib-4.7.2.tar.gz does not have the expected SHA-256."
+			rm -f hamlib-4.7.2.tar.gz
 			exit 1
 		fi
-		tar -xf hamlib-4.5.5.tar.gz
+		tar -xf hamlib-4.7.2.tar.gz
 	else
-		echo "Something went wrong.  hamlib-4.5.5.tar.gz not downloaded."
+		echo "Something went wrong.  hamlib-4.7.2.tar.gz not downloaded."
 		exit 1
 	fi
-	if [ -d "hamlib-4.5.5" ];
+	if [ -d "hamlib-4.7.2" ];
 	then
-		cd hamlib-4.5.5
+		cd hamlib-4.7.2
 
 
 		#///////////////////////////////////////////////////////////////////////////////
@@ -359,7 +364,7 @@ then
 		make install
 		cd ..
 	else
-		echo "Something went wrong.  hamlib-4.5.5 directory not found."
+		echo "Something went wrong.  hamlib-4.7.2 directory not found."
 		exit 1
 	fi
 	if [ ! -f "$curdir/FreeDATA-hamlib/bin/rigctl" ];
@@ -368,8 +373,8 @@ then
                 exit 1
 	else
 		echo "Cleaning up files from hamlib build."
-		rm -f hamlib-4.5.5.tar.gz
-		rm -rf hamlib-4.5.5
+		rm -f hamlib-4.7.2.tar.gz
+		rm -rf hamlib-4.7.2
         fi
 fi
 
@@ -514,7 +519,7 @@ echo "Building the FreeDATA GUI frontend"
 echo "*************************************************************************"
 cd ../../../..
 cd freedata_gui
-npm i
+npm ci
 npm run build
 
 # Return to the directory we started in

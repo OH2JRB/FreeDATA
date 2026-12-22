@@ -29,9 +29,21 @@ class P2PConnectionFrameHandler(frame_handler.FrameHandler):
         frequency_offset = self.details["frequency_offset"]
 
         if frame["frame_type_int"] == FR.P2P_CONNECTION_CONNECT.value:
+            sessions = self.ctx.state_manager.p2p_connection_sessions
+            caller = frame["origin"]
+            # a CONNECT must not take over a connection with another station: it
+            # would become the active one, and get the data of the socket client
+            for other in list(sessions.values()):
+                if other.is_active() and other.peer().upper() != caller.upper():
+                    self.logger.warning("DISCARDING CONNECT: connected with another station", frame=frame)
+                    return
+            # another station's closed connection does not answer for this id
+            if session_id in sessions and sessions[session_id].peer().upper() != caller.upper():
+                sessions.pop(session_id, None)
+
             # Lost OPEN_ACK case .. ISS will retry opening a session
-            if session_id in self.ctx.state_manager.p2p_connection_sessions:
-                session = self.ctx.state_manager.p2p_connection_sessions[session_id]
+            if session_id in sessions:
+                session = sessions[session_id]
 
             # Normal case when receiving a SESSION_OPEN for the first time
             else:

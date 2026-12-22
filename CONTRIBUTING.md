@@ -43,8 +43,8 @@ To fetch the `npm` dependencies go inside `./freedata_gui` and run `npm
 install`. The GUI's scripts, run inside `./freedata_gui`:
 
 - `npm run serve` starts the Vite development server with hot reload
-- `npm run build` installs the dependencies and builds the GUI into
-  `freedata_gui/dist`, which the server serves at `/gui`
+- `npm run build` builds the GUI into `freedata_gui/dist`, which the server
+  serves at `/gui` (run `npm ci` or `npm install` first)
 - `npm run preview` serves the built GUI for a last check
 - `npm run lint` runs ESLint, as the GUI CI does
 - `npm run sbom` writes the GUI's SBOM to `freedata-gui.cdx.json` (see below)

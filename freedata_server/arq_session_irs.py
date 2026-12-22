@@ -1,4 +1,5 @@
 import threading
+from freedata_server import limits
 from freedata_server import arq_session
 from freedata_server import codec2
 from freedata_server import helpers
@@ -405,6 +406,9 @@ class ARQSessionIRS(arq_session.ARQSession):
         # still holds aborted or failed. On the air (2026-11-09) such a new
         # transfer was told 8428 of its bytes were in, which were another
         # message's; the final CRC would have failed after the whole transfer
+        if info_frame["total_length"] > limits.MAX_TRANSFER_BYTES:
+            return self.refuse_transfer(info_frame)
+
         if self.received_bytes and (
             info_frame["total_length"] != self.total_length or info_frame["total_crc"] != self.total_crc
         ):
@@ -439,6 +443,36 @@ class ARQSessionIRS(arq_session.ARQSession):
         )
         if not self.abort:
             self.set_state_unless_aborted(IRS_State.INFO_ACK_SENT)
+        return None, None
+
+    def refuse_transfer(self, info_frame):
+        """Ends a session whose transfer is larger than this station accepts,
+        before any memory is taken for it: the INFO_ACK carries the ABORT flag."""
+        self.log(
+            f"Refusing a transfer of {info_frame['total_length']} bytes from {self.dxcall}: "
+            f"the limit is {limits.MAX_TRANSFER_BYTES}",
+            isWarning=True,
+        )
+        self.abort = True
+        self.received_data = None
+        self.received_bytes = 0
+        self.session_ended = time.time()
+        self.set_state(IRS_State.ABORTED)
+        info_ack = self.frame_factory.build_arq_session_info_ack(
+            self.id, 0, self.snr, self.speed_level, self.frames_per_burst, flag_abort=True
+        )
+        self.launch_transmit_and_wait(
+            self.signalling_frames(info_ack), self.TIMEOUT_CONNECT, mode=self.get_signalling_mode()
+        )
+        self.ctx.event_manager.send_arq_session_finished(
+            False,
+            self.id,
+            self.dxcall,
+            False,
+            self.state.name,
+            statistics=self.calculate_session_statistics(0, info_frame["total_length"]),
+        )
+        self.ctx.state_manager.setARQ(False)
         return None, None
 
     def answer_aborted(self, frame):
@@ -645,7 +679,7 @@ class ARQSessionIRS(arq_session.ARQSession):
         else:
             self.log("CRC fail at the end of transmission!", isWarning=True)
             self.log(
-                f"Failed Data [Is real:{len(self.received_data)}/Is calculated:{self.received_bytes}/Should:{self.total_length}]:{self.received_data}",
+                f"Failed Data [Is real:{len(self.received_data)}/Is calculated:{self.received_bytes}/Should:{self.total_length}]",
                 isWarning=True,
             )
             return self.transmission_failed()

@@ -14,6 +14,7 @@ from freedata_server.arq_session_iss import ARQSessionISS
 from freedata_server import helpers
 from freedata_server import channel_gate
 from freedata_server.config import fsk_modes_enabled
+from freedata_server import limits
 import zlib
 
 
@@ -312,6 +313,17 @@ class P2PConnection:
     # modem restart, until the server was restarted.
     CLOSED_STATES = (States.DISCONNECTED, States.ABORTED, States.FAILED)
 
+    # how long a closed connection stays registered, to answer a repeated DISCONNECT
+    CLOSED_KEEP_SECONDS = 500
+
+    def is_active(self):
+        """True while the connection is being set up, open, or closing."""
+        return self.state not in (States.NEW, *self.CLOSED_STATES)
+
+    def peer(self):
+        """The callsign of the other station."""
+        return self.destination if self.is_ISS else self.origin
+
     twr_generation = 0  # the newest transmit_wait_and_retry loop (launch_twr)
 
     def stop_retrying(self, generation):
@@ -534,9 +546,7 @@ class P2PConnection:
             # with 0x00, and the decompressor ignores trailing padding after the end of the stream.
             received_data = frame["data"]
 
-            decompressor = zlib.decompressobj(wbits=-zlib.MAX_WBITS)
-            received_data = decompressor.decompress(received_data)
-            received_data += decompressor.flush()
+            received_data = limits.inflate(received_data)
 
             if self.ctx.socket_interface_manager and hasattr(
                 self.ctx.socket_interface_manager.data_server, "data_handler"

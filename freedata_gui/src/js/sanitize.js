@@ -58,7 +58,12 @@ const MESSAGE_CONFIG = {
     "input",
     "button",
   ],
-  FORBID_ATTR: ["style"],
+  // HTML only: SVG has attributes (fill, mask, filter) that load url(...)
+  USE_PROFILES: { html: true },
+  // class and data-* would reach the GUI's own styles and Bootstrap actions: a
+  // message could lay a link over the whole window or open a dialog
+  FORBID_ATTR: ["style", "class"],
+  ALLOW_DATA_ATTR: false,
 };
 
 /**

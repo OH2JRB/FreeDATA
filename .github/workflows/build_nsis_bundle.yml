@@ -5,15 +5,11 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-and-release:
-    # The fork's default workflow token is read-only; creating the draft
-    # release and uploading its files needs write access to contents. The
-    # other three let actions/attest sign the build provenance.
+  build:
+    # installs packages and runs their code: no write access and no signing
+    # identity (the publish job has those, and runs none of it)
     permissions:
-      contents: write
-      id-token: write
-      attestations: write
-      artifact-metadata: write
+      contents: read
     runs-on: windows-latest
     env:
       # the Hamlib release bundled in the installer (and listed in the SBOM)
@@ -25,6 +21,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Python 3.14
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -162,14 +160,33 @@ jobs:
         run: Compress-Archive -Path freedata_server/server.dist/* -DestinationPath freedata-server_windows.zip
         shell: pwsh
 
-      # lets users check a download: Get-FileHash, or sha256sum -c
+      - name: Upload server zip artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: 'FreeDATA-server-windows'
+          path: freedata-server_windows.zip
+
+  publish:
+    needs: build
+    # The fork's default workflow token is read-only; creating the draft
+    # release and uploading its files needs write access to contents. The
+    # other three let actions/attest sign the build provenance.
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download the build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          merge-multiple: true
+
+      # lets users check a download: sha256sum -c, or Get-FileHash on Windows
       - name: Write SHA-256 sums
-        run: |
-          $files = "FreeDATA-Installer.exe", "freedata-server_windows.zip", "freedata-sbom_windows.cdx.json"
-          $lines = foreach ($f in $files) { "$((Get-FileHash $f -Algorithm SHA256).Hash.ToLower())  $f" }
-          [IO.File]::WriteAllText("SHA256SUMS-windows.txt", ($lines -join "`n") + "`n")
-          Get-Content SHA256SUMS-windows.txt
-        shell: pwsh
+        run: sha256sum FreeDATA-Installer.exe freedata-server_windows.zip freedata-sbom_windows.cdx.json | tee SHA256SUMS-windows.txt
 
       # signed build provenance: proves the files were built by this workflow
       # from this commit (gh attestation verify, see SECURITY.md)

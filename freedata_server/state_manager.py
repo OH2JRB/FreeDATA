@@ -2,6 +2,7 @@ import time
 import threading
 import numpy as np
 
+from freedata_server import limits
 from freedata_server.bandplan import on_amateur_band
 from freedata_server.log_handler import temp_log_path
 
@@ -442,6 +443,29 @@ class StateManager:
                 return True
         return False
 
+    def make_room_for_irs_session(self):
+        """Bounds the memory that receive sessions of other stations can take.
+
+        Removes outdated sessions and all but the newest ended ones (kept so a
+        transfer can be resumed).
+
+        Returns:
+            bool: False if too many receive sessions run to start another.
+        """
+        running, ended = 0, []
+        for session_id, session in list(self.arq_irs_sessions.items()):
+            if session.is_session_outdated():
+                self.remove_arq_irs_session(session_id)
+            elif session.state.name in self.IRS_DONE_STATES:
+                ended.append(session_id)
+            else:
+                running += 1
+        if running >= limits.MAX_RUNNING_RECEIVE_SESSIONS:
+            return False
+        for session_id in ended[: -limits.MAX_KEPT_RECEIVE_SESSIONS]:
+            self.remove_arq_irs_session(session_id)
+        return True
+
     def get_arq_iss_session(self, id):
         """Retrieves an ARQ ISS session by ID.
 
@@ -647,11 +671,24 @@ class StateManager:
         Returns:
             bool: True if the session was registered, False otherwise.
         """
+        self.remove_closed_p2p_sessions()
         if session.session_id in self.p2p_connection_sessions:
             print("session already registered...", session.session_id)
             return False
         self.p2p_connection_sessions[session.session_id] = session
         return True
+
+    def remove_closed_p2p_sessions(self):
+        """Drops connections closed a while ago; ids run from 1 to 255, and any
+        station's CONNECT takes one."""
+        for session_id, session in list(self.p2p_connection_sessions.items()):
+            closed = getattr(session, "CLOSED_STATES", ())
+            if (
+                closed
+                and session.state in closed
+                and time.time() - session.last_data_timestamp > session.CLOSED_KEEP_SECONDS
+            ):
+                self.p2p_connection_sessions.pop(session_id, None)
 
     def get_p2p_connection_session(self, id):
         """Retrieves a P2P connection session by ID.

@@ -304,7 +304,7 @@ export async function sendFreedataQueuedMessageLast(id) {
 }
 
 export async function getFreedataMessageById(id) {
-  let res = await apiGet(`/freedata/messages/${id}`);
+  let res = await apiGet(`/freedata/messages/${encodeURIComponent(id)}`);
   return res;
 }
 
@@ -322,7 +322,7 @@ export async function sendFreedataMessage(destination, body, attachments) {
 }
 
 export async function postFreedataMessageADIF(id) {
-  return await apiPost(`/freedata/messages/${id}/adif`, {
+  return await apiPost(`/freedata/messages/${encodeURIComponent(id)}/adif`, {
     action: "retransmit",
   });
 }
@@ -350,15 +350,15 @@ export async function getFreedataMessageLog() {
 }
 
 export async function retransmitFreedataMessage(id) {
-  return await apiPatch(`/freedata/messages/${id}`, { action: "retransmit" });
+  return await apiPatch(`/freedata/messages/${encodeURIComponent(id)}`, { action: "retransmit" });
 }
 
 export async function setFreedataMessageAsRead(id) {
-  return await apiPatch(`/freedata/messages/${id}`, { is_read: true });
+  return await apiPatch(`/freedata/messages/${encodeURIComponent(id)}`, { is_read: true });
 }
 
 export async function deleteFreedataMessage(id) {
-  return await apiDelete(`/freedata/messages/${id}`);
+  return await apiDelete(`/freedata/messages/${encodeURIComponent(id)}`);
 }
 
 export async function getBeaconDataByCallsign(callsign) {
