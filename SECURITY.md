@@ -63,6 +63,13 @@ FreeDATA is meant to run on the station computer, used by its operator.
   `NETWORK.modemaddress` makes it reachable from the network. Only do that on
   a network you trust, or put an HTTPS reverse proxy with a login in front of
   it. Traffic to the server is plain HTTP.
+- **Radio control.** The bundled `rigctld` has no login either. It listens on
+  the address in `RIGCTLD.ip` (`127.0.0.1` by default). To let programs on
+  other computers use it, set `-T` in its custom arguments, on a network you
+  trust only.
+- **Socket interface.** Its command and data ports (off by default) have no
+  login. Connections that send an HTTP request, as a web page would, are
+  closed.
 - **Web sites.** The server refuses browser requests from other web sites and
   requests that reach it by a host name it does not know (DNS rebinding), so
   a page open in the same browser cannot use the API. Names the GUI is opened

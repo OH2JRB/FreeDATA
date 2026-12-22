@@ -1,9 +1,10 @@
 from datetime import datetime, timezone
 from freedata_server import api_validations
 from freedata_server import encryption
+from freedata_server import limits
 import base64
 import json
-import zlib
+import re
 
 import structlog
 from freedata_server.message_system_db_messages import DatabaseManagerMessages
@@ -11,7 +12,7 @@ from freedata_server.message_system_db_encryption import DatabaseManagerEncrypti
 from freedata_server.message_system_db_station import DatabaseManagerStations
 
 
-def message_received(ctx, data, statistics, encrypted=False, frequency=None):
+def message_received(ctx, data, statistics, encrypted=False, frequency=None, sender=None):
     """Handles a received P2P message.
 
     This function processes a received P2P message by decoding the data,
@@ -24,10 +25,21 @@ def message_received(ctx, data, statistics, encrypted=False, frequency=None):
         encrypted (bool): Whether the message was received encrypted.
         frequency (int, optional): Frequency the message was received on,
             defaults to the current radio frequency.
+        sender (str, optional): Callsign of the station an encrypted message
+            came from.
     """
     decompressed_json_string = data.decode("utf-8")
     received_message_obj = MessageP2P.from_payload(decompressed_json_string)
     received_message_dict = MessageP2P.to_dict(received_message_obj)
+    received_message_dict["id"] = safe_message_id(received_message_obj)
+    # "encrypted" tells the user the sender holds the key of the station named:
+    # not so if the message names another station than the one that sent it
+    if encrypted and sender and str(received_message_dict["origin"]).upper() != sender.upper():
+        encryption_log.warning(
+            f"[ENCRYPTION] Message sent by {sender} names {received_message_dict['origin']} as its origin: "
+            "not marked as encrypted"
+        )
+        encrypted = False
     return DatabaseManagerMessages(ctx).add_message(
         received_message_dict,
         statistics,
@@ -39,10 +51,24 @@ def message_received(ctx, data, statistics, encrypted=False, frequency=None):
     )
 
 
+# what the ids FreeDATA makes consist of (origin_destination_isotimestamp)
+MESSAGE_ID_RE = re.compile(r"[A-Za-z0-9_\-:.+]{1,200}")
+
+
+def safe_message_id(message):
+    """The id of a received message, which its sender chose. It becomes part of
+    API URLs: with "/", "?" or "%" in it, deleting the message could reach
+    another endpoint. Unsafe characters are replaced."""
+    message_id = message.id if isinstance(message.id, str) else ""
+    if MESSAGE_ID_RE.fullmatch(message_id) and message_id not in (".", ".."):
+        return message_id
+    cleaned = re.sub(r"[^A-Za-z0-9_\-:.+]", "-", message_id)[:200]
+    return cleaned if cleaned.strip(".") else message.get_id()
+
+
 def decompress_p2pmsg(data):
     """Decompresses a headerless zlib P2P message payload."""
-    decompressor = zlib.decompressobj(wbits=-zlib.MAX_WBITS)
-    return decompressor.decompress(bytes(data)) + decompressor.flush()
+    return limits.inflate(data)
 
 
 def encryption_wanted(ctx, callsign):
@@ -92,10 +118,13 @@ def encrypted_message_received(ctx, callsign, data, statistics):
     if keys:
         try:
             plaintext = decompress_p2pmsg(encryption.decrypt_any(keys, data))
-            message_received(ctx, plaintext, statistics, encrypted=True)
+            message_received(ctx, plaintext, statistics, encrypted=True, sender=callsign)
             return plaintext
         except encryption.DecryptionError:
             reason = "wrong_key"
+        except limits.DecompressionError as e:
+            encryption_log.warning(f"[ENCRYPTION] Message from {callsign} dropped: {e}")
+            return None
     else:
         reason = "receive"
 
@@ -120,11 +149,18 @@ def decrypt_pending_messages(ctx, callsign, key):
     for pending in db.get_pending(callsign):
         try:
             plaintext = decompress_p2pmsg(encryption.decrypt(key, pending["data"]))
-        except (encryption.DecryptionError, zlib.error):
+        except encryption.DecryptionError:
             failed += 1
             continue
+        except limits.DecompressionError as e:
+            # decrypted, but not usable - nothing a different key would fix
+            db.log(f"Dropping encrypted message from {callsign}: {e}", isWarning=True)
+            db.delete_pending(pending["id"])
+            continue
         try:
-            message_received(ctx, plaintext, pending["statistics"], encrypted=True, frequency=pending["frequency"])
+            message_received(
+                ctx, plaintext, pending["statistics"], encrypted=True, frequency=pending["frequency"], sender=callsign
+            )
         except (ValueError, KeyError) as e:
             # decrypted, but not a valid message - nothing a different key would fix
             db.log(f"Dropping undecodable encrypted message from {callsign}: {e}", isWarning=True)

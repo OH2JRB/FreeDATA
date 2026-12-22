@@ -1039,7 +1039,18 @@ class radio:
 
         # Handle custom arguments for rigctld
         # Custom args are split via ' ' so python doesn't add extranaeous quotes on windows
-        args += config_rigctld["arguments"].split(" ")
+        custom = config_rigctld["arguments"].split()
+
+        # without -T rigctld listens on every network interface, and it has no
+        # login: anyone on the network could key the transmitter. Listen where
+        # FreeDATA connects to it; custom arguments can say otherwise
+        if not any(a.startswith(("-T", "--listen-addr")) for a in custom):
+            host = str(config_rigctld.get("ip") or "").strip()
+            args += ["-T", "127.0.0.1" if host in ("", "localhost") else host]
+        if not any(a.startswith(("-t", "--port")) for a in custom) and config_rigctld.get("port"):
+            args += ["-t", str(config_rigctld["port"])]
+
+        args += custom
         print("Hamlib args ==>" + str(args))
 
         return args

@@ -109,6 +109,14 @@ class DatabaseManagerBroadcasts(DatabaseManager):
                 self.ctx.event_manager.freedata_message_db_change(message_id=id)
 
             else:
+                # the id is made of the timestamp, domain and checksum, all of
+                # them heard on the air: another station's bursts must not
+                # change our own broadcast, which we send again, or one that is
+                # already complete and verified
+                if (msg.direction == "transmit" and direction != "transmit") or "final" in (msg.payload_data or {}):
+                    self.log(f"Ignoring burst {burst_index} for {id}: our own or already complete")
+                    return True
+
                 # Add burst to existing message
                 if not msg.payload_data:
                     msg.payload_data = {}

@@ -9,9 +9,15 @@ import socketserver
 import threading
 import structlog
 import select
+import re
 from freedata_server.socket_interface_commands import SocketCommandHandler
 from freedata_server.socket_interface_data import SocketDataHandler
 import io
+
+# The ports have no login, and a web page open in this computer's browser can
+# send them an HTTP request whose body is taken for commands or data: no client
+# of theirs starts with a request line
+HTTP_REQUEST_RE = re.compile(rb"(GET|POST|PUT|HEAD|OPTIONS|DELETE|PATCH) /")
 
 
 class CommandSocket(socketserver.BaseRequestHandler):
@@ -61,6 +67,9 @@ class CommandSocket(socketserver.BaseRequestHandler):
                     else:
                         raise
                 if not line:  # End of stream indicates closed connection
+                    break
+                if HTTP_REQUEST_RE.match(line.encode("utf-8")):
+                    self.log("Closing a connection that sent an HTTP request (a web page?)", isWarning=True)
                     break
                 self.log(f"<<<<< {line}")
                 self.parse_command(line)
@@ -130,6 +139,7 @@ class DataSocket(socketserver.BaseRequestHandler):
 
     def handle(self):
         self.log(f"Data connection established with {self.client_address}")
+        first = True
         try:
             while True:
                 ready_to_read, _, _ = select.select([self.request], [], [], 1)  # 1-second timeout
@@ -138,6 +148,10 @@ class DataSocket(socketserver.BaseRequestHandler):
                     self.data = self.request.recv(1024)
                     if not self.data:
                         break
+                    if first and HTTP_REQUEST_RE.match(self.data):
+                        self.log("Closing a connection that sent an HTTP request (a web page?)", isWarning=True)
+                        break
+                    first = False
                     try:
                         self.log(f"Data received from {self.client_address}: [{len(self.data)}] - {self.data.decode()}")
                     except Exception:

@@ -62,6 +62,9 @@ class ARQFrameHandler(frame_handler.FrameHandler):
                 if self.ctx.state_manager.check_if_running_arq_session():
                     self.logger.warning("DISCARDING SESSION OPEN because of ongoing ARQ session ", frame=frame)
                     return
+                if not self.ctx.state_manager.make_room_for_irs_session():
+                    self.logger.warning("DISCARDING SESSION OPEN: too many receive sessions", frame=frame)
+                    return
                 session = ARQSessionIRS(self.ctx, frame["origin"], session_id)
                 self.ctx.state_manager.register_arq_irs_session(session)
 
