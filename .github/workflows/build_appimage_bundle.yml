@@ -15,20 +15,18 @@ on:
 # The AppImage needs at least the glibc of the runner image it was built on.
 
 jobs:
-  build-and-release:
-    # The fork's default workflow token is read-only; creating the draft
-    # release and uploading its files needs write access to contents. The
-    # other three let actions/attest sign the build provenance.
+  build:
+    # installs packages and runs their code: no write access and no signing
+    # identity (the publish job has those, and runs none of it)
     permissions:
-      contents: write
-      id-token: write
-      attestations: write
-      artifact-metadata: write
+      contents: read
     runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
 
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Python 3.14
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -42,7 +40,9 @@ jobs:
 
       - name: Build GUI
         working-directory: freedata_gui
-        run: npm run build
+        run: |
+          npm ci
+          npm run build
 
       - name: Install Linux dependencies
         run: |
@@ -167,7 +167,33 @@ jobs:
         working-directory: freedata_server/server.dist
         run: zip -qr ../../freedata-server_ubuntu.zip .
 
-      # lets users check a download: sha256sum -c SHA256SUMS-linux.txt
+      - name: Upload server zip artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: 'FreeDATA-server-linux'
+          path: freedata-server_ubuntu.zip
+
+  publish:
+    needs: build
+    # a push to main only tests the build
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    # The fork's default workflow token is read-only; creating the draft
+    # release and uploading its files needs write access to contents. The
+    # other three let actions/attest sign the build provenance.
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download the build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          merge-multiple: true
+
+      # lets users check a download: sha256sum -c, or Get-FileHash on Windows
       - name: Write SHA-256 sums
         run: sha256sum FreeDATA-x86_64.AppImage freedata-server_ubuntu.zip freedata-sbom_linux.cdx.json | tee SHA256SUMS-linux.txt
 
