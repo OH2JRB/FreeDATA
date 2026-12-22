@@ -46,6 +46,10 @@
 #
 #
 # Changelog:
+# 2.19:	22 Dec 2026
+#	Install the GUI's packages exactly as package-lock.json lists them
+#	(npm ci)
+#
 # 2.17:	27 Nov 2026
 #	"develop" installs main: this fork has no develop branch, and cloning
 #	it failed
@@ -518,9 +522,7 @@ echo "Building the FreeDATA GUI frontend"
 echo "*************************************************************************"
 cd ../../../..
 cd freedata_gui
-npm i
-#npm audit fix --force
-#npm i
+npm ci
 npm run build
 
 # Install only now: pip copies freedata_server, with the codec2 library built
