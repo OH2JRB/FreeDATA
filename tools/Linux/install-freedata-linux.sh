@@ -46,6 +46,9 @@
 #
 #
 # Changelog:
+# 2.18:	22 Dec 2026
+#	Build codec2 1.3.0, which fixes memory safety errors in the decoders
+#
 # 2.17:	27 Nov 2026
 #	"develop" installs main: this fork has no develop branch, and cloning
 #	it failed
@@ -192,11 +195,12 @@ else
 fi
 
 # SHA-256 of the files downloaded below, from their release pages, and the
-# codec2 commit to build (its only release, 1.2.0, predates the modes
-# FreeDATA uses). Update them together with the versions.
+# codec2 commit to build (release 1.3.0; not 2.0.0, which removes the FSK
+# modem and FSK_LDPC that FreeDATA uses). Update them together with the
+# versions.
 nvmsha256="48a0eee9a60e07422dce0eb5774754c83889570ca1ee2566c516acbe8af03a9e"
 hamlibsha256_472="ae1fcf2dbc80ea0786ea8f047b09399c3f7737d1930442f61a031708ed33e88f"
-codec2commit="310777b1c6f1af0bc7c72f5b32f80f6fd9136962"
+codec2commit="78bad410515690eac071865dd564f1cf1c44f8db"
 
 osname=`grep -E '^(NAME)=' /etc/os-release | cut -d\" -f2`
 osversion=`grep -E '^(VERSION_ID)=' /etc/os-release | cut -d\" -f2`
@@ -507,7 +511,7 @@ echo "*************************************************************************"
 cmake ..
 make -j4
 
-if [ ! -f "src/libcodec2.so.1.2" ];
+if [ ! -f "src/libcodec2.so.1.3" ];
 then
 	echo "Something went wrong.  Codec2 software not built."
 	exit 1
