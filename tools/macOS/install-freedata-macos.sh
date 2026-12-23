@@ -28,6 +28,9 @@
 #	Install the GUI's packages exactly as package-lock.json lists them
 #	(npm ci)
 #
+# 2.7:	22 Dec 2026
+#	Build codec2 1.3.0
+#
 # 2.6:	27 Nov 2026
 #	"develop" installs main: this fork has no develop branch, and cloning
 #	it failed
@@ -477,8 +480,8 @@ then
 fi
 
 echo "*************************************************************************"
-# a fixed commit: codec2's only release (1.2.0) predates the modes FreeDATA uses
-codec2commit="310777b1c6f1af0bc7c72f5b32f80f6fd9136962"
+# a fixed commit: release 1.3.0 (not 2.0.0, which removes the FSK modem)
+codec2commit="78bad410515690eac071865dd564f1cf1c44f8db"
 echo "Downloading the codec2 library, commit" $codec2commit
 echo "*************************************************************************"
 git clone https://github.com/drowe67/codec2.git
@@ -508,7 +511,7 @@ echo "*************************************************************************"
 cmake ..
 make -j $ncpu
 
-if [ ! -f "src/libcodec2.1.2.dylib" ];
+if [ ! -f "src/libcodec2.1.3.dylib" ];
 then
 	echo "Something went wrong.  Codec2 software not built."
 	exit 1

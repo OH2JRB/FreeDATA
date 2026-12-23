@@ -28,7 +28,7 @@ FROM python:3.15-slim-trixie AS server
 # page), and the codec2 commit to build: change them together
 ARG HAMLIB_VERSION=4.7.2
 ARG HAMLIB_SHA256=ae1fcf2dbc80ea0786ea8f047b09399c3f7737d1930442f61a031708ed33e88f
-ARG CODEC2_COMMIT=310777b1c6f1af0bc7c72f5b32f80f6fd9136962
+ARG CODEC2_COMMIT=78bad410515690eac071865dd564f1cf1c44f8db
 
 RUN apt-get update && \
   apt-get install -y --no-install-recommends build-essential cmake git portaudio19-dev && \
@@ -45,8 +45,8 @@ RUN tar -xf hamlib.tar.gz && \
   make -j"$(nproc)" && \
   make install
 
-# codec2, at a fixed commit: its only release (1.2.0) predates the modes
-# FreeDATA uses
+# codec2, at a fixed commit: release 1.3.0. Not 2.0.0, which removes the
+# FSK modem and FSK_LDPC that FreeDATA uses
 RUN git init -q /src/codec2 &&   git -C /src/codec2 fetch -q --depth 1 https://github.com/drowe67/codec2.git ${CODEC2_COMMIT} &&   git -C /src/codec2 checkout -q FETCH_HEAD && \
   cmake -S /src/codec2 -B /src/codec2/build_linux && \
   make -C /src/codec2/build_linux codec2 -j"$(nproc)"
