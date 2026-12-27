@@ -63,6 +63,13 @@ class TestModesThroughChannel(unittest.TestCase):
             result = cs.run_mode(mode, cs.CHANNELS["awgn"], 20, frames=3)
             self.assertEqual(result.frames_ok, 3, mode.name)
 
+    def test_whitened_mode_decodes(self):
+        # data_fsk4_50 is whitened on the air; the payloads compared must not be
+        mode = cs.codec2.FREEDV_MODE.data_fsk4_50
+        for preamble in (False, True):
+            result = cs.run_mode(mode, cs.CHANNELS["awgn"], 20, frames=3, fsk_restart=True, fsk_preamble=preamble)
+            self.assertEqual(result.frames_ok, 3, f"fsk_preamble={preamble}")
+
     def test_fsk_candidate_decodes(self):
         candidate = next(c for c in cs.FSK_CANDIDATES if c.name == "fsk4_100")
         self.assertEqual(candidate.bandwidth_hz, 500)
