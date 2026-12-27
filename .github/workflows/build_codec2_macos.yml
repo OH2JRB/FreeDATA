@@ -1,0 +1,78 @@
+name: Build codec2 for macOS
+on:
+  workflow_dispatch:
+  # workflow_dispatch works only once this file is on main; this also runs the
+  # job when the file itself changes on a branch
+  push:
+    paths: [.github/workflows/build_codec2_macos.yml]
+
+# Builds the two macOS libraries of freedata_server/lib/codec2 and uploads them
+# as artifacts. It commits nothing: download them, check the log and replace
+# the files by hand (CONTRIBUTING.md).
+
+permissions:
+  contents: read
+
+env:
+  # release 1.3.0, the same commit as the Dockerfile and the install scripts
+  CODEC2_COMMIT: 78bad410515690eac071865dd564f1cf1c44f8db
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+            file: arm64_libcodec2.1.3.dylib
+          - arch: x86_64
+            runner: macos-15-intel
+            file: libcodec2.1.3.dylib
+    runs-on: ${{ matrix.runner }}
+
+    steps:
+      - name: Fetch codec2
+        run: |
+          git init -q codec2
+          git -C codec2 fetch -q --depth 1 https://github.com/drowe67/codec2.git "$CODEC2_COMMIT"
+          git -C codec2 checkout -q FETCH_HEAD
+
+      - name: Build
+        run: |
+          cmake -S codec2 -B build -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+          cmake --build build --target codec2 -j "$(sysctl -n hw.ncpu)"
+          mkdir out
+          cp -L build/src/libcodec2.1.3.dylib "out/${{ matrix.file }}"
+
+      - name: Check the library
+        env:
+          ARCH: ${{ matrix.arch }}
+          LIB: out/${{ matrix.file }}
+        run: |
+          test "$(lipo -archs "$LIB")" = "$ARCH"
+          # only the library itself and macOS system libraries
+          otool -L "$LIB"
+          if otool -L "$LIB" | tail -n +3 | grep -vE '^[[:space:]]+(/usr/lib|/System)/'; then
+            exit 1
+          fi
+          python3 - <<'EOF'
+          import ctypes, os
+
+          lib = ctypes.CDLL(os.path.abspath(os.environ["LIB"]))
+          lib.freedv_get_hash.restype = ctypes.c_char_p
+          built = lib.freedv_get_hash().decode()
+          print("freedv_get_hash:", built)
+          assert os.environ["CODEC2_COMMIT"].startswith(built) and len(built) >= 7
+          EOF
+          shasum -a 256 "$LIB"
+          clang --version
+          sw_vers
+
+      - name: Upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: codec2-macos-${{ matrix.arch }}
+          path: out/${{ matrix.file }}
+          if-no-files-found: error

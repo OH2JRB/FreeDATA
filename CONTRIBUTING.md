@@ -117,7 +117,7 @@ its checksum or commit together:
 | --- | --- | --- |
 | Hamlib Windows zip | `build_nsis_bundle.yml`: `HAMLIB_VERSION`, `HAMLIB_SHA256` | SHA-256 from the Hamlib release page |
 | Hamlib source | `Dockerfile`: `HAMLIB_VERSION`, `HAMLIB_SHA256`; Linux installer: `hamlibsha256_472` (other versions are checked against the release's `SHA256SUM-<version>`); macOS installer: 4.7.2, with its SHA-256 in the script | SHA-256 |
-| codec2 source | `Dockerfile`: `CODEC2_COMMIT`; Linux and macOS installers: `codec2commit` | git commit (release 1.3.0; 2.0.0 removes the FSK modem and FSK_LDPC, which FreeDATA uses) |
+| codec2 source | `Dockerfile` and `build_codec2_macos.yml`: `CODEC2_COMMIT`; Linux and macOS installers: `codec2commit` | git commit (release 1.3.0; 2.0.0 removes the FSK modem and FSK_LDPC, which FreeDATA uses) |
 | nvm installer | Linux installer: `nvmsha256` | SHA-256 of `install.sh` |
 | appimagetool | `build_appimage_bundle.yml` | release 1.9.1 and its SHA-256 |
 | GitHub Actions | all workflows | commit hash, with the version as a comment; Dependabot updates both |
@@ -135,7 +135,9 @@ script builds.
 | `arm64_libcodec2.1.2.dylib` | macOS arm64 | **older**: 96e8a19, 2025-02-22 | not recorded | `68a5facec7c43765e6926fb4f24e12d667f1dd204335f079fae4204a1e64bb7d` |
 
 The two macOS libraries lack the memory safety fixes of 1.3.0 and still need
-rebuilding on a Mac.
+rebuilding on a Mac. The `Build codec2 for macOS` workflow
+(`build_codec2_macos.yml`) builds both on GitHub's runners and uploads them as
+artifacts; it commits nothing.
 
 The commit a library was built from is what `freedv_get_hash()` returns. To
 replace one, build the `codec2` target of the `codec2commit` above (`cmake`,
