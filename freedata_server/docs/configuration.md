@@ -98,8 +98,8 @@ A value of `ignore` (or `0`) leaves that rigctld argument out. Every action that
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
-| `ip` | str | `127.0.0.1` | rigctld's address. *Rigctld IP* |
-| `port` | int | `4532` | rigctld's port. *Rigctld Port* |
+| `ip` | str | `127.0.0.1` | rigctld's address: where FreeDATA connects, and with `rigctld_bundle` also the only address the bundled rigctld listens on (`-T`; empty or `localhost` means `127.0.0.1`), unless `arguments` has `-T` or `--listen-addr`. rigctld has no login. *Rigctld IP* |
+| `port` | int | `4532` | rigctld's port; the bundled rigctld listens on it (`-t`), unless `arguments` has `-t` or `--port`. *Rigctld Port* |
 | `path` | str | (empty) | Not used |
 | `command` | str | (empty) | Not used |
 | `arguments` | str | (empty) | Extra arguments for the bundled rigctld, space separated. *Rigctld custom arguments* |
