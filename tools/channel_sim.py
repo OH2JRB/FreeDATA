@@ -206,6 +206,8 @@ def _burst(modulator, mode, freedv, payload, gap_ms, fsk_preamble=False):
         # FSK_LDPC is sent without preamble and postamble, like data_vhf_1 and
         # data_fsk4_50, unless fsk_preamble asks for codec2's FSK preamble
         burst = modulator.transmit_add_preamble(bytes(), freedv) if fsk_preamble else bytes()
+        if not isinstance(mode, FskCandidate):
+            payload = codec2.whiten(mode.value, payload)  # as create_burst does
         burst = modulator.transmit_create_frame(burst, freedv, bytearray(payload))
         burst = modulator.transmit_add_silence(burst, gap_ms)
     else:
@@ -306,6 +308,8 @@ def run_mode(
         nin = codec2.api.freedv_nin(rx)
         if nbytes == bytes_per_frame:
             payload = bytes_out.raw[:payload_bytes]
+            if not isinstance(mode, FskCandidate):
+                payload = codec2.whiten(mode.value, payload)  # as the demodulator does
             if payload in expected:
                 duplicates += payload in decoded
                 decoded.add(payload)
