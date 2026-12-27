@@ -36,7 +36,7 @@ GUI = ROOT / "freedata_gui"
 NATIVE = [
     {
         "name": "codec2",
-        "version": "1.2",  # freedata_server/lib/codec2/libcodec2.1.2.*
+        "version": "1.3.0",  # the commit in CONTRIBUTING.md
         "type": "library",
         "license": "LGPL-2.1-only",
         "supplier": "David Rowe and the codec2 contributors",

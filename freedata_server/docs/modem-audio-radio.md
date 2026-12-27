@@ -108,8 +108,8 @@ Bundled binaries in `lib/codec2/`:
 |---|---|
 | `libcodec2.dll` | Windows |
 | `libcodec2.so` | Linux |
-| `libcodec2.1.2.dylib` | macOS |
-| `arm64_libcodec2.1.2.dylib` | macOS arm64 |
+| `libcodec2.1.3.dylib` | macOS |
+| `arm64_libcodec2.1.3.dylib` | macOS arm64 |
 
 On macOS both `.dylib` files match the glob; whichever `CDLL` accepts first is used.
 
