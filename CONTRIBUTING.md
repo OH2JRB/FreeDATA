@@ -117,7 +117,7 @@ its checksum or commit together:
 | --- | --- | --- |
 | Hamlib Windows zip | `build_nsis_bundle.yml`: `HAMLIB_VERSION`, `HAMLIB_SHA256` | SHA-256 from the Hamlib release page |
 | Hamlib source | `Dockerfile`: `HAMLIB_VERSION`, `HAMLIB_SHA256`; Linux installer: `hamlibsha256_472` (other versions are checked against the release's `SHA256SUM-<version>`); macOS installer: 4.7.2, with its SHA-256 in the script | SHA-256 |
-| codec2 source | `Dockerfile`: `CODEC2_COMMIT`; Linux and macOS installers: `codec2commit` | git commit (release 1.3.0; 2.0.0 removes the FSK modem and FSK_LDPC, which FreeDATA uses) |
+| codec2 source | `Dockerfile` and `build_codec2_macos.yml`: `CODEC2_COMMIT`; Linux and macOS installers: `codec2commit` | git commit (release 1.3.0; 2.0.0 removes the FSK modem and FSK_LDPC, which FreeDATA uses) |
 | nvm installer | Linux installer: `nvmsha256` | SHA-256 of `install.sh` |
 | appimagetool | `build_appimage_bundle.yml` | release 1.9.1 and its SHA-256 |
 | GitHub Actions | all workflows | commit hash, with the version as a comment; Dependabot updates both |
@@ -131,11 +131,13 @@ script builds.
 | --- | --- | --- | --- | --- |
 | `libcodec2.dll` | Windows x86-64 | 1.3.0 (78bad410) | MinGW GCC 14.2.1 (Fedora 42) | `bbb194d88bccc0a0af6582b551c0317b755189e89c1759595f36de008166b8a5` |
 | `libcodec2.so` | Linux x86-64 | 1.3.0 (78bad410) | GCC 11.4.0 (Ubuntu 22.04) | `99b0e57e86192a0520c3ded9a4fbe6e23811885939ae7a28f506d85d5735f5d0` |
-| `libcodec2.1.2.dylib` | macOS x86-64 | **older**: ff00a6e, 2024-07-18 | not recorded | `1a760ad2baa5cab9d2b861646f770080ea1f5d816c0b85166866c5ee0fd5ce9c` |
-| `arm64_libcodec2.1.2.dylib` | macOS arm64 | **older**: 96e8a19, 2025-02-22 | not recorded | `68a5facec7c43765e6926fb4f24e12d667f1dd204335f079fae4204a1e64bb7d` |
+| `libcodec2.1.3.dylib` | macOS x86-64 | 1.3.0 (78bad410) | Apple clang 17.0.0 (macOS 15) | `d212494fcc2b75c274715ab0ac33f405277d3f15682e9e486b29dcfee4e0ead2` |
+| `arm64_libcodec2.1.3.dylib` | macOS arm64 | 1.3.0 (78bad410) | Apple clang 17.0.0 (macOS 15) | `6524de6bdd8aa0554bcfb3f9cc410f4c57ccf8af1e150b8e3cf5371590f4a22b` |
 
-The two macOS libraries lack the memory safety fixes of 1.3.0 and still need
-rebuilding on a Mac.
+The two macOS libraries come from the `Build codec2 for macOS` workflow
+(`build_codec2_macos.yml`), which builds both on GitHub's runners and uploads
+them as artifacts; it commits nothing. Its jobs check the architecture, the
+linked libraries and the commit, not the modem.
 
 The commit a library was built from is what `freedv_get_hash()` returns. To
 replace one, build the `codec2` target of the `codec2commit` above (`cmake`,
