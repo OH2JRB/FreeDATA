@@ -40,7 +40,7 @@ dependencies = [
     "requests",
     "colorama",
     "sqlalchemy",
-    "fastapi[standard]>=0.166.0",
+    "fastapi>=0.166.0",
     "uvicorn[standard]",
     "cryptography",
     # minimum versions for security fixes in indirect dependencies
@@ -62,6 +62,8 @@ test = [
     "pytest",
     "pytest-cov",
     "pytest-rerunfailures",
+    # fastapi.testclient needs it
+    "httpx2",
 ]
 dev = [
     "freedata[test]",
