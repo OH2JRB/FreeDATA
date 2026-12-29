@@ -26,10 +26,10 @@ The environment variable `FREEDATA_CONFIG` names another file instead. The messa
 - **Every start:** settings that are missing are added, settings and sections
   the server does not know are removed, and the file is written back. Comments in the file do not
   survive this. Old `ptt_type` values that Hamlib does not know (`USB`, `MICDATA`) are changed to `RIG`.
-- **Value of an added setting:** `[CHANNEL]` settings and `MODEM.enable_high_rate` get the default
-  listed below. Any other missing setting is added as `False`, `0`, empty or `[]`, whatever the table
-  says (frequency presets excepted). After an upgrade, check new settings such as
-  `STATION.respond_to_cq` and `AUDIO.rx_auto_audio_level`.
+- **Value of an added setting:** the one in `config.ini.example`. The settings that name the station or
+  its devices (call sign, locator, audio devices, serial port, Wavelog host and key) are added empty.
+  Versions up to 0.30.5 added most missing settings as `False`, `0` or empty; a value stored that way
+  stays, so check settings such as `STATION.respond_to_cq` and `AUDIO.rx_auto_audio_level`.
 - **Values:** booleans are `True` / `False`, numbers are integers, and lists are JSON
   (`allowed_hosts = ["shackpc"]`, `callsign_blacklist = ["AA1AAA"]`). A list may hold `#` or `%` only
   inside a JSON string; the server writes them as `#` / `%`.

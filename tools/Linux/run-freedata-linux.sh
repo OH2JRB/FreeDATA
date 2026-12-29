@@ -7,10 +7,9 @@
 # "FreeDATA-venv", and "FreeDATA-hamlib" directories 
 # created by the install-freedata-linux.sh script
 #
-# Two log files are created in this directory:
+# A log file is created in this directory:
 # FreeDATA-server.log: debug output from the server process
-# FreeDATA-client.log: debug output from the GUI front end
-# To view live, "tail -f FreeDATA-server.log" or "tail -f FreeDATA-client.log"
+# To view live, "tail -f FreeDATA-server.log"
 #
 # We expect the config.ini file to be at $HOME/.config/FreeDATA/config.ini
 # If it isn't found, we copy config.ini.example there

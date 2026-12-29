@@ -529,7 +529,7 @@ class ARQSessionISS(arq_session.ARQSession):
         """
         # check if we received an abort flag
         if irs_frame["flag"]["ABORT"]:
-            return self.transmission_aborted(irs_frame=irs_frame)
+            return self.aborted_by_peer(irs_frame)
 
         # whether the IRS has the FSK modes on (None: an older IRS)
         self.peer_fsk = self.peer_fsk_from_flags(irs_frame["flag"])
@@ -603,8 +603,7 @@ class ARQSessionISS(arq_session.ARQSession):
 
         # check if we received an abort flag
         if irs_frame["flag"]["ABORT"]:
-            self.transmission_aborted(irs_frame=irs_frame)
-            return None, None
+            return self.aborted_by_peer(irs_frame)
 
         if irs_frame["flag"]["FINAL"]:
             if self.confirmed_bytes == self.total_length and irs_frame["flag"]["CHECKSUM"]:
@@ -957,6 +956,29 @@ class ARQSessionISS(arq_session.ARQSession):
         if self.state is ISS_State.ABORTING:
             self.log("No stop ack received, finishing abort", isWarning=True)
             self.transmission_aborted()
+
+    def aborted_by_peer(self, irs_frame):
+        """Ends a session the IRS aborted or refused (a frame with the ABORT flag).
+
+        Unlike after a local Stop, which has already marked the unsent messages,
+        the data handler is told here, so the message does not stay 'transmitting'.
+
+        Args:
+            irs_frame: The received frame from the IRS.
+
+        Returns:
+            Tuple[None, None]: Returns None for both data and type_byte.
+        """
+        if self.state in [ISS_State.ABORTED, ISS_State.ENDED]:
+            return None, None
+        self.transmission_aborted(irs_frame=irs_frame)
+        self.arq_data_type_handler.aborted(
+            self.type_byte,
+            self.data,
+            statistics=self.calculate_session_statistics(self.confirmed_bytes, self.total_length),
+            dxcall=self.dxcall,
+        )
+        return None, None
 
     def transmission_aborted(self, irs_frame=None):
         """Handles the abortion of the transmission.

@@ -3,7 +3,7 @@
 ### Preface
 
 The installation requires an already working MacPorts or Homebrew installation on your Mac, please follow the corresponding instructions on https://www.macports.org/install.php or https://brew.sh  
-The install script supports macOS 14 and 15 and stops on other versions.\
+The install script supports macOS 14, 15 and 26 (not yet tried on 26) and stops on other versions.\
 The scripts run on Apple Silicon. They are not tested on Intel Macs.\
 Short instructions for installing MacPorts and Homebrew follow. Please install only one of them!
 

@@ -160,8 +160,35 @@ class CONFIG:
         int: "0",
         str: "",
     }
-    # settings added to an existing config with another value than default_values
+    # settings added to an existing config with another value than default_values:
+    # those of config.ini.example, except the ones that name the station or its
+    # devices (call sign, locator, audio and serial devices, Wavelog), which stay
+    # empty (tests/test_config_defaults.py)
     setting_defaults = {
+        ("NETWORK", "modemaddress"): "127.0.0.1",
+        ("NETWORK", "modemport"): "5000",
+        ("STATION", "myssid"): "1",
+        ("STATION", "ssid_list"): "[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]",
+        ("STATION", "respond_to_cq"): "True",
+        ("AUDIO", "rx_auto_audio_level"): "True",
+        ("RADIO", "control"): "disabled",
+        ("RADIO", "model_id"): "1001",
+        ("RADIO", "serial_speed"): "38400",
+        ("RADIO", "data_bits"): "8",
+        ("RADIO", "stop_bits"): "1",
+        ("RADIO", "serial_handshake"): "ignore",
+        ("RADIO", "ptt_port"): "ignore",
+        ("RADIO", "ptt_mode"): "TX",
+        ("RADIO", "ptt_type"): "RIG",
+        ("RADIO", "serial_dcd"): "NONE",
+        ("RADIO", "serial_dtr"): "OFF",
+        ("RADIO", "serial_rts"): "OFF",
+        ("RIGCTLD", "ip"): "127.0.0.1",
+        ("RIGCTLD", "port"): "4532",
+        ("FLRIG", "ip"): "127.0.0.1",
+        ("FLRIG", "port"): "12345",
+        ("MODEM", "tx_delay"): "50",
+        ("MODEM", "maximum_bandwidth"): "2438",
         ("MODEM", "enable_high_rate"): "True",
         ("CHANNEL", "enable_listen_before_talk"): "True",
         ("CHANNEL", "listen_time"): "2",
@@ -173,6 +200,14 @@ class CONFIG:
         ("CHANNEL", "cq_reply_holdoff"): "1",
         ("CHANNEL", "cq_reply_max_wait"): "15",
         ("CHANNEL", "cq_reply_random_delay"): "5",
+        ("SOCKET_INTERFACE", "host"): "127.0.0.1",
+        ("SOCKET_INTERFACE", "cmd_port"): "9000",
+        ("SOCKET_INTERFACE", "data_port"): "9001",
+        ("MESSAGES", "enable_auto_repeat"): "True",
+        ("QSO_LOGGING", "adif_udp_host"): "127.0.0.1",
+        ("QSO_LOGGING", "adif_udp_port"): "2237",
+        ("GUI", "auto_run_browser"): "True",
+        ("GUI", "distance_unit"): "km",
     }
 
     def __init__(self, ctx, configfile: str):

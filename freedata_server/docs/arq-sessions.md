@@ -101,7 +101,7 @@ daemon thread:
 | Current state | Trigger | Action | Next state |
 |---|---|---|---|
 | `NEW` | `start()` (from a command) | event `arq_session_new`; send `ARQ_SESSION_OPEN(dxcall, id, MODEM.maximum_bandwidth, protocol_version)` in `signalling`, 4.5 s x 5 | `OPEN_SENT` |
-| `OPEN_SENT` | `ARQ_SESSION_OPEN_ACK` | `send_info`: if `ABORT` flag, `transmission_aborted`. Otherwise send `ARQ_SESSION_INFO(id, total_length, crc32, type_byte)` in `signalling`, 4.5 s x 10 | `INFO_SENT` (or `ABORTED`) |
+| `OPEN_SENT` | `ARQ_SESSION_OPEN_ACK` | `send_info`: if `ABORT` flag, `aborted_by_peer`. Otherwise send `ARQ_SESSION_INFO(id, total_length, crc32, type_byte)` in `signalling`, 4.5 s x 10 | `INFO_SENT` (or `ABORTED`) |
 | `INFO_SENT` | `ARQ_SESSION_OPEN_ACK` | `send_info` again | `INFO_SENT` |
 | `INFO_SENT` | `ARQ_SESSION_INFO_ACK` | `send_data` (see below) | `BURST_SENT` |
 | `BURST_SENT` | `ARQ_SESSION_INFO_ACK` or `ARQ_BURST_ACK` | `send_data` | `BURST_SENT` / `ENDED` / `FAILED` / `ABORTED` |
@@ -121,7 +121,8 @@ daemon thread:
    may be short of the end: an OFDM ACK has no offset, and a final ACK the IRS repeats may answer a burst
    resent from an earlier offset (its first final ACK lost, then the fallback speed level). Emit
    `arq_session_progress`.
-5. `ABORT` flag -> `transmission_aborted`.
+5. `ABORT` flag -> `aborted_by_peer`: `transmission_aborted`, then `arq_data_type_handler.aborted`, which marks a
+   message `aborted`.
 6. `FINAL` flag -> `transmission_ended` if `confirmed_bytes == total_length` and `CHECKSUM` is set,
    otherwise `transmission_failed`.
 7. Otherwise build `ARQ_BURST_FRAME`s of `get_data_payload_size()` bytes starting at `confirmed_bytes`, in

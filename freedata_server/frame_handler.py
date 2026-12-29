@@ -336,11 +336,8 @@ class FrameHandler:
                 event["distance_kilometers"] = 0
                 event["distance_miles"] = 0
 
-        if (
-            "flag" in self.details
-            and isinstance(self.details["flag"], (list, dict, Iterable))
-            and "AWAY_FROM_KEY" in self.details["frame"]["flag"]
-        ):
+        flag = self.details["frame"].get("flag")
+        if isinstance(flag, dict) and "AWAY_FROM_KEY" in flag:
             event["away_from_key"] = self.details["frame"]["flag"]["AWAY_FROM_KEY"]
 
         return event
