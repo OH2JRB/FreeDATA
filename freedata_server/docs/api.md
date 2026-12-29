@@ -10,7 +10,7 @@ Source files: [server.py](../server.py), [api/](../api/), [api_validations.py](.
 
 ### 1.1 App creation and lifespan
 
-[server.py](../server.py) works out the config file path (from the `FREEDATA_CONFIG` env var, falling back to the default app dir), sets up logging, then builds a single `AppContext` and calls `ctx.startup()` **at import time**, before the FastAPI app is created. The FastAPI `lifespan` hook does nothing on startup. On shutdown it calls `ctx.shutdown()` and then `os._exit(0)`.
+[server.py](../server.py) works out the config file path (from the `FREEDATA_CONFIG` env var, falling back to the default app dir), sets up logging, then builds a single `AppContext` and calls `ctx.startup()` **at import time**, before the FastAPI app is created. The FastAPI `lifespan` hook does nothing on startup. On shutdown it calls `ctx.shutdown()`.
 
 ```python
 app = FastAPI(title="FreeDATA API", version=str(API_VERSION), lifespan=lifespan)
@@ -24,7 +24,7 @@ app.state.ctx = ctx  # used by get_ctx()
 | Middleware | Behaviour |
 |---|---|
 | `RequestGuard` (`request_guard.py`, ASGI, runs first, HTTP and websockets) | Turns away other web sites, since the API has no authentication. **Host check:** the Host header's name must be an IP address, `localhost`, `*.localhost`, `*.local`, this computer's name, or listed in `NETWORK.allowed_hosts` (stops DNS rebinding). **Origin check:** if an `Origin` header is sent, its host must equal the Host header's name (any port, so the dev GUI on 8080 works) or be in `NETWORK.allowed_hosts`; `Origin: null` is refused. Requests without `Origin` (scripts, curl) pass. A refused HTTP request gets `403 {"error": "Forbidden: ..."}`, a refused websocket handshake 403 (close code 1008); both are logged as `[GUARD] Request rejected` with the name to add. `allowed_hosts` is read on every request. |
-| `CORSMiddleware` | `allow_origins=["*"]`, `allow_credentials=False`, `allow_methods=["*"]`, `allow_headers=["*"]`. Only requests from allowed origins get this far. |
+| `CORSMiddleware` | `allow_origins=["*"]`, `allow_credentials=False`, `allow_methods=["*"]`, `allow_headers=["*"]`, `expose_headers=["X-Total-Messages"]`. Only requests from allowed origins get this far. |
 | `nocache` (HTTP) | Sets `Cache-Control: no-store, no-cache, must-revalidate, private` and `Pragma: no-cache` on every response, and logs `[API] METHOD path -> status`. |
 
 ### 1.3 Router mounting
@@ -93,7 +93,7 @@ No error paths.
 | Method | Path | Body | Response | Errors |
 |---|---|---|---|---|
 | GET | `/config/` | none | The whole `ctx.config_manager.config` dict (sections such as `AUDIO`, `MODEM`, `NETWORK`, `RADIO`, `RIGCTLD`, `STATION`, ...) | 404 `Configuration not found` if config is `None` |
-| POST | `/config/` | The settings to change, by section (a partial config), or the whole config | The config as re-read after the write | 400 `Invalid configuration`, 500 `Error writing configuration` |
+| POST | `/config/` | The settings to change, by section (a partial config), or the whole config | The config as re-read after the write | 400 `Invalid configuration`, 400 `Invalid callsign blacklist entry (not a regular expression): ...`, 500 `Error writing configuration` |
 
 How `POST /config/` runs:
 1. The body must be a dict of sections, each a dict of settings, or 400. A `FREQUENCIES` section is dropped: the presets are saved through `POST /radio/frequencies` only.
@@ -123,7 +123,7 @@ Validation rewrites these to `"AA1AAA"` and `"JN48ea"`.
 
 | Method | Path | Body | Response | Errors |
 |---|---|---|---|---|
-| GET | `/radio/` | none | `state_manager.get_radio_status()`: `{radio_status, radio_frequency, radio_mode, radio_rf_level, s_meter_strength, radio_swr, radio_tuner}` | 404 `Radio parameters not found` if `None` (the method always returns a dict) |
+| GET | `/radio/` | none | `state_manager.get_radio_status()`: `{radio_status, radio_frequency, radio_amateur_band, radio_mode, radio_rf_level, s_meter_strength, radio_swr, radio_tuner}`; `radio_amateur_band` is `true` when the frequency is on an amateur band of `STATION.iaru_region` (0: of any region) | 404 `Radio parameters not found` if `None` (the method always returns a dict) |
 | POST | `/radio/` | Any subset of `radio_frequency`, `radio_mode`, `radio_rf_level`, `radio_tuner` | The request body, echoed back | 503 `Radio manager not running` if `ctx.radio_manager` is `None`. `int(radio_rf_level)` raising gives an unhandled 500 |
 | POST | `/radio/tune` | `{"enable_tuning": bool}` | The request body, echoed back | 503 `Modem not running` (only when enabling); 500 `Failed to start tuning tone.` if the command raises |
 | GET | `/radio/frequencies` | none | `{"slots": [{"frequency": 14093000, "band": "20m", "notes": "EU / US", "schedule": null}, null, ...], "frequencies": [{..., "slot": 0, "schedule_state": null}, ...], "slot_count": 10}`; `slots` has all slots, `null` for an empty one; `frequencies` the filled ones with their slot index and `schedule_state` (`{"state": "active"/"upcoming"/"ended"/"idle", "start", "end"}`, null without a schedule) | none; an invalid config value gives empty slots (logged); see [modem-audio-radio.md](modem-audio-radio.md#frequency-list-frequency_listpy) |
@@ -170,6 +170,7 @@ Validation rewrites these to `"AA1AAA"` and `"JN48ea"`.
   "audio_dbfs": -7.9,
   "activities": { "<id>": { "activity_type": "BEACON", "direction": "received", "...": "..." } },
   "is_modem_busy": false,
+  "rx_audio_loss": { "driver": 0, "queue": 0, "decoder": 0 },
   "temp_log_file": ""
 }
 ```
@@ -196,8 +197,8 @@ Each request builds a new DB manager instance (`DatabaseManagerMessages`, `...At
 
 | Method | Path | Body / params | Response | Errors |
 |---|---|---|---|---|
-| GET | `/freedata/messages` | optional `?attachment_data=false` (other query params are ignored) | `get_all_messages_json(filters=config["FILTERS"])`, for example `{"total_messages": N, "messages": [...]}`. With `attachment_data=false` each attachment comes without its base64 `data` and with its decoded `size` instead (name, type, checksums and `hash_sha512` stay); `GET /freedata/messages/attachment/{hash}` returns the data. The GUI uses it, since it reloads this list on every `message-db` event | none |
-| POST | `/freedata/messages` | `{"destination": str, "body": str, "attachments"?: [ {name,type,data} ], "id"?: str}` | The request body, echoed back | 500 `Failed to transmit message.` if the command raises |
+| GET | `/freedata/messages` | optional `?attachment_data=false` (other query params are ignored) | `get_all_messages_json(...)`, for example `{"total_messages": N, "messages": [...]}`. With `attachment_data=false` each attachment comes without its base64 `data` and with its decoded `size` instead (name, type, checksums and `hash_sha512` stay); `GET /freedata/messages/attachment/{hash}` returns the data. The GUI uses it, since it reloads this list on every `message-db` event | none |
+| POST | `/freedata/messages` | `{"destination": str, "body": str, "attachments"?: [ {name,type,data} ], "id"?: str}` | The request body, echoed back | 500 `Failed to store message.` if the command cannot be created |
 | GET | `/freedata/messages/{message_id}` | path `message_id: str` | The message as a JSON object (`get_message_by_id(...)`, i.e. `P2PMessage.to_dict()`) | 404 `Message not found` |
 | PATCH | `/freedata/messages/{message_id}` | `{"action": "retransmit"}` or any dict of fields to update | Retransmit sets `status` to `queued` and `priority` back to 10 (undoing a send last), increments `attempts` and returns `{"message_id", "status": "queued"}`. Otherwise returns the `update_message` result `{"status": "success", "message": ...}` | 404 `Message not found` (checked with `get_message_by_id` before updating); 500 `Error updating message` if `update_message` does not report `success` |
 | DELETE | `/freedata/messages/{message_id}` | none | `{"message": "<id> deleted", "status": "success"}` | 404 `Message not found`; 409 with the manager's failure message for any other failure (for example `Message is queued or transmitting`) |
@@ -214,7 +215,7 @@ Each request builds a new DB manager instance (`DatabaseManagerMessages`, `...At
 - runs `validate_message_attachment` on each attachment and base64-decodes `data`;
 - generates `id = "{origin}_{destination}_{utc iso timestamp}"` when `id` is absent.
 
-The message is stored with `status="queued"`, `direction="transmit"`. All of this runs in the command's constructor inside `enqueue_tx_command`. A validation failure (an invalid destination or attachment) makes it return `False`, and the endpoint aborts with 500 `Failed to transmit message.` Errors inside `SendMessageCommand.transmit()` are caught and logged by the command and do not change the response.
+The message is stored with `status="queued"`, `direction="transmit"`. All of this runs in the command's constructor inside `start_tx_command` (§4). A validation failure (an invalid destination or attachment) makes it return `False`, and the endpoint aborts with 500 `Failed to store message.` Errors inside `SendMessageCommand.transmit()` are caught and logged by the command and do not change the response.
 
 ```json
 {
@@ -297,6 +298,8 @@ These are produced by `EventManager.broadcast()` ([event_manager.py](../event_ma
 | Config changed | `{"type": "config", "config": "changed"}` after `POST /config/` wrote a change (not for a save that changed nothing). Open GUI tabs reload the config and take over the settings they have not changed themselves (`refreshRemote` / `mergeRemoteConfig` in `settingsStore.js`) |
 | Message DB change | `{"message-db": "changed", "message_id": <id or null>}` |
 | Logging | `{"type": "message-logging", "endpoint", "status", "message"}` |
+| Encryption key required | `{"type": "encryption", "status": "key_required", "callsign", "reason": "send" \| "receive" \| "wrong_key"}` |
+| Encrypted message not sent | `{"type": "encryption", "status": "amateur_band", "callsign", "frequency"}` (see [encryption.md](encryption.md#sending)) |
 | ARQ new / progress / finished | `{"type": "arq", "arq-transfer-outbound"\|"arq-transfer-inbound": {session_id, dxcall, ...}}`. *new* carries `total_bytes, state`. *progress* carries `received_bytes, total_bytes, state, speed_level, mode, statistics` (`mode` is the data mode of `speed_level` as a FREEDV_MODE name, such as `datac4` or `data_fsk4_50`); a *progress* event identical to the session's last one (all fields but `statistics`) is not sent, so a client sees each change once. *finished* carries `statistics, success, state, data` (no top-level `received_bytes`/`total_bytes`; the byte count is `statistics.total_bytes`) |
 | Custom | arbitrary kwargs passed to `send_custom_event(**data)` |
 
@@ -306,7 +309,7 @@ Produced by `StateManager` ([state_manager.py](../state_manager.py)):
 
 - `{"type": "state", ...}`: a full state snapshot, as `GET /modem/state` returns it (`get_state_event(False)`); the stream itself sends only the changes below.
 - `{"type": "state-change", ...}`: the same fields, sent by `set(key, value)` and `set_channel_slot_busy()` when the snapshot differs from the last one. Fields: `is_modem_running, is_beacon_running, is_away_from_key, is_pskreporter_enabled, radio_status, channel_busy, channel_busy_slot, is_codec2_traffic, audio_dbfs, activities, is_modem_busy, rx_audio_loss, temp_log_file` (`rx_audio_loss` is `{driver, queue, decoder}`: RX audio blocks lost since the modem started; `temp_log_file` is the path of the temp-directory log file being written, `""` when off; the GUI footer shows it). `channel_busy` is `true` while the channel is busy (`not channel_busy_event.is_set()`; the event is set while the channel is free).
-- `{"type": "radio-change", radio_status, radio_frequency, radio_rf_level, radio_mode, s_meter_strength, radio_swr, radio_tuner}`, sent by `set_radio()` when the value changes. `get_radio_event` can also build `type: "radio"`.
+- `{"type": "radio-change", radio_status, radio_frequency, radio_amateur_band, radio_rf_level, radio_mode, s_meter_strength, radio_swr, radio_tuner}`, sent by `set_radio()` when the value changes. `get_radio_event` can also build `type: "radio"`.
 
 ### 3.3 `/fft` messages
 

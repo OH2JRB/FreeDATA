@@ -4,15 +4,16 @@
 
 The backend of FreeDATA is built with python, with a couple dependencies written
 in C/C++, and the frontend is built with Vue 3 and Vite, so you will need Python
-(from 3.12 to 3.13) to work on the backend, and Node.js 22 or newer with npm to
-work on the frontend.
+3.12 or newer (the CI tests 3.12 to 3.15) to work on the backend, and Node.js 22
+or newer with npm to work on the frontend.
 
 System dependencies required:
 
 - python3 (with virtual environment support)
 - portaudio
-- hamlib (optional, there is a vendored version bundled with the freedata
-  server, or you can build it from source)
+- hamlib (optional, only for radio control through `rigctld`: a Windows build
+  is bundled in `freedata_server/lib/hamlib`; on Linux and macOS install your
+  system's package or build it from source)
 - Node.js 22 or newer, and npm (the GUI CI tests Node 22, 24 and 26; Node 20 can
   no longer build the GUI)
 

@@ -43,9 +43,6 @@ Open a terminal shell.
 
 cd ~/freedata
 
-To view the GUI debug output:
-tail -f FreeDATA-client.log
-
 To view the server debug output:
 tail -f FreeDATA-server.log
 

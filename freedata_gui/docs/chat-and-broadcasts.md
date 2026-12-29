@@ -30,6 +30,7 @@ Server-side storage and transport are documented in [../../freedata_server/docs/
 | [broadcast_modal.vue](../src/components/broadcast_modal.vue) | "New broadcast" modal: domain, type, MESSAGE or METAR form |
 | [messagesHandler.js](../src/js/messagesHandler.js) | Builds conversations from the message list; wrappers around chat API calls (returning their promises); `parseServerTimestamp`, `loadBeaconData` |
 | [broadcastsHandler.js](../src/js/broadcastsHandler.js) | Stores broadcast API responses; wrappers around broadcast API calls (returning their promises); UTF-8 helpers `utf8Bytes`, `encodeBroadcastText`, `decodeBroadcastText` and `BROADCAST_MAX_BYTES` |
+| [sanitize.js](../src/js/sanitize.js) / [attachmentCache.js](../src/js/attachmentCache.js) | `sanitizeMessageHtml()` for shown messages (2.8); image attachment data fetched once by hash (2.9) |
 | [encryptionHandler.js](../src/js/encryptionHandler.js) | Encryption API wrappers that update `encryptionStore`, `openEncryptionDialog`, `generateEncryptionKey` |
 | [metar.js](../src/js/metar.js) | METAR parser, flight category, formatters, SVG wind compass, `lookupAirport` |
 | [chatStore.js](../src/store/chatStore.js) | Pinia store for chat (plus beacon/speed chart arrays used by modals) |
@@ -73,8 +74,9 @@ chat_screen.vue
 | `messageInfoById` | Parsed message shown in the info modal (`null` while loading, if unknown, or on error) |
 | `loading` | Set by `getFreedataMessages()` |
 | `scrollTrigger` / `triggerScrollToBottom()` | Scroll signal |
+| `queue` | Messages waiting to be sent (`getFreedataQueue()`, used by the queue screen and its navbar badge) |
 | `beaconDataArray`, `beaconLabelArray` | Beacon SNR history for the selected callsign (written by `loadBeaconData`) |
-| `sorted_beacon_list`, `unsorted_beacon_list`, `chartSpeedPER*`, `arq_speed_list_*` | Used outside the chat components |
+| `sorted_beacon_list`, `unsorted_beacon_list`, `chartSpeedPER*`, `arq_speed_list_*` | Legacy, not used by any component |
 
 ### 2.3 Building conversations
 
@@ -124,6 +126,7 @@ The sent bubble badge ([chat_messages_sent.vue](../src/components/chat_messages_
 | `transmitting` | `text-bg-primary` | `grid.components.msgstatustransmitting` |
 | `transmitted` | `text-bg-secondary` | `grid.components.msgstatustransmitted` |
 | `queued` | `text-bg-secondary` | `grid.components.msgstatusqueued` |
+| `key_required` | `text-bg-warning` (a button that opens the encryption dialog) | `chat.encryption.key_required` |
 | anything else | no colour class | raw status string |
 
 Received bubbles show no status. Server-side status transitions (`queued` -> `transmitting` -> `transmitted`/`failed`, inbound `received`) are described in the server's message-system doc.
@@ -137,6 +140,9 @@ getFreedataDomains();
 getFreedataBroadcastsPerDomain(broadcast.selectedDomain);
 // getFreedataMessages() also updates the chat store
 getFreedataMessages();
+getFreedataQueue();
+// waiting encrypted messages may have changed
+loadEncryptionStatus(chat.selectedCallsign);
 ```
 
 So every chat **and** broadcast DB change reloads the full message list, the domain list and the selected domain's broadcasts. `message_id` is ignored. On connect (`/states` socket open), the same three loads run once through `loadAllData()`.
@@ -155,7 +161,7 @@ Libraries: `marked` ^18 and `dompurify` ^3.4 ([package.json](../package.json)).
 | Composer toasts (image prepared, attachment too large) | `file.name` passed through `escapeHtml` ([popupHandler.js](../src/js/popupHandler.js)) before it goes into the HTML string for `displayToast` | Yes |
 | Broadcast bubbles | `decodeBroadcastText(final)` -> `marked.parse` -> `sanitizeMessageHtml()` -> `v-html` | Yes, and nothing is loaded from the network (below) |
 
-Display-side sanitisation is what protects the GUI: received bodies come from remote stations and are always run through DOMPurify before `v-html`. Send-side sanitisation does not protect anyone, and it means bodies sent from the composer are HTML (e.g. `<p>Hi</p>\n`), which other clients receive verbatim. DOMPurify's default profile keeps tags such as `<img src="http://...">`, so the shown messages use `sanitizeMessageHtml()`, a DOMPurify instance of its own that also removes everything that would load from the network when the message is shown: `src` except `data:image/...` on `<img>`, `srcset`, `poster`, `background`, `href` except on `<a>`, `xlink:href`, `action`, `formaction`, `data`, `ping`, the `style` attribute and the tags `style`, `audio`, `video`, `source`, `track`, `picture`, SVG `image`, `form`, `input`, `button`. Otherwise a station could make the browser fetch an address of its choice, which tells it the operator's IP address and that the message was read. A blocked image shows as a broken image with its alt text; links stay, open in a new tab and are followed only when clicked. The composers still use plain `DOMPurify.sanitize()`, so what is sent is unchanged.
+Display-side sanitisation is what protects the GUI: received bodies come from remote stations and are always run through DOMPurify before `v-html`. Send-side sanitisation does not protect anyone, and it means bodies sent from the composer are HTML (e.g. `<p>Hi</p>\n`), which other clients receive verbatim. DOMPurify's default profile keeps tags such as `<img src="http://...">`, so the shown messages use `sanitizeMessageHtml()`, a DOMPurify instance of its own that also removes everything that would load from the network when the message is shown: `src` except `data:image/...` on `<img>`, `srcset`, `poster`, `background`, `href` except on `<a>`, `xlink:href`, `action`, `formaction`, `data`, `ping`, the `style` attribute and the tags `style`, `audio`, `video`, `source`, `track`, `picture`, `image`, `form`, `input`, `button`. It also keeps HTML only (no SVG or MathML) and drops the `class` and `data-*` attributes, which would reach the GUI's own styles and Bootstrap actions. Otherwise a station could make the browser fetch an address of its choice, which tells it the operator's IP address and that the message was read. A blocked image shows as a broken image with its alt text; links stay, open in a new tab and are followed only when clicked. The composers still use plain `DOMPurify.sanitize()`, so what is sent is unchanged.
 
 The composer's B/I/U buttons wrap the selection in `**...**`, `_..._` and `<u>...</u>`.
 
@@ -187,7 +193,7 @@ Download: `getFreedataAttachmentBySha512(hash)` -> `GET /freedata/messages/attac
 | Info | both bubbles | `requestMessageInfo(id)` -> `getFreedataMessageById` | `GET /freedata/messages/{id}` |
 | ADIF log | both bubbles | `sendADIFviaUDP(id)` -> `postFreedataMessageADIF` | `POST /freedata/messages/{id}/adif` `{action: "retransmit"}` |
 | Download attachment | both bubbles | `getMessageAttachment(hash)` | `GET /freedata/messages/attachment/{hash}` |
-| Message log | button next to "Start a new chat" (icon only below the `xl` breakpoint) | `writeMessageLog()` -> `writeFreedataMessageLog()`; shows the returned file name and full path in a dismissible alert above the conversation list | `POST /freedata/messages/log` |
+| Message log | button next to "Start a new chat" (icon only below the `xl` breakpoint) | `saveMessageLog()` -> `getFreedataMessageLog()`; saves the CSV on the browser's computer (save dialog where the browser has one, otherwise a download) and shows the file name and message count in a dismissible alert above the conversation list | `GET /freedata/messages/log` |
 | Beacon history | selecting a conversation, header graph button, desktop auto-select | `loadBeaconData(callsign)` -> `getBeaconDataByCallsign` | `GET /freedata/beacons/{callsign}` |
 
 The handlers return the API promise, but apart from `deleteCallsignFromDB` and `requestMessageInfo` the components do not use the result; the UI updates through the `message-db` websocket event. A failed POST/PATCH/DELETE shows an error toast with the server's message (4.1).
@@ -261,6 +267,10 @@ Per-station encryption is described on the server side in
   waiting to be sent (`send`), was received (`receive`) or couldn't be decrypted
   (`wrong_key`). [eventHandler.js](../src/js/eventHandler.js) shows a toast and opens the dialog
   for that station with a matching message.
+- **Amateur bands.** When an encrypted message is held back because the radio is on an amateur
+  band, the server sends `{"type": "encryption", "status": "amateur_band", "callsign",
+  "frequency"}`: the GUI shows a red toast and the frequency display turns red until the radio
+  leaves the amateur bands.
 - **Bubbles.** Sent messages with status `key_required` get a yellow *key required* badge that
   opens the dialog. Sent and received messages with `encrypted: true` show a lock icon.
 - **Common key** ([settings_chat.vue](../src/components/settings_chat.vue)). *Settings → Chat →
@@ -385,7 +395,7 @@ The handlers now return the API promise, so the components' `try/await` waits fo
 
 ### 4.1 Error handling in the GUI
 
-`apiGet/apiPost/apiPatch/apiDelete` in [api.js](../src/js/api.js) share `apiRequest()`, which catches every error and returns `undefined`. For a non-2xx response it reads the server's message from the FastAPI error body (`detail.error`, `detail` string or validation list) and logs it. Failed POST/PATCH/DELETE requests (send, retransmit, mark read, delete, ADIF) also show a "Server error" toast with method, endpoint and message (identical toasts are suppressed for 5 s); failed GETs (message list, domains, broadcasts, attachments, beacons) are only logged. Requests are sent regardless of the WebSocket connection state.
+`apiGet/apiPost/apiPatch/apiDelete` in [api.js](../src/js/api.js) share `apiRequest()`, which catches every error and returns `undefined`. For a non-2xx response it reads the server's message from the FastAPI error body (`detail.error`, `detail` string or validation list) and logs it. Failed POST/PATCH/DELETE requests (send, retransmit, mark read, delete, ADIF) also show a toast ("Not sent" for 409 and 503, otherwise "Server error") with method, endpoint and message (identical toasts are suppressed for 5 s); failed GETs (message list, domains, broadcasts, attachments, beacons) are only logged. Requests are sent regardless of the WebSocket connection state.
 
 ### 4.2 Endpoint table
 
@@ -397,6 +407,7 @@ The handlers now return the API promise, so the components' `try/await` waits fo
 | `DELETE /freedata/messages/{id}` | empty JSON body | 404 not found; **409** if `queued`/`transmitting` | Single-message delete button is disabled for those statuses. Delete conversation skips `queued`/`transmitting` messages and says so in a toast; any other refusal shows an error toast |
 | `GET /freedata/messages/{id}` | - | The message as a JSON object; 404 for an unknown id | Match. `requestMessageInfo` stores the object, or `null` on 404 |
 | `POST /freedata/messages/{id}/adif` | `{action: "retransmit"}` | Body ignored; 404 if ADIF unavailable | Harmless extra body |
+| `GET /freedata/messages/log` | - | The message log as CSV, `X-Total-Messages` header | Match |
 | `GET /freedata/messages/attachment/{hash}` | - | 404 if missing; `{id, name, type, data, checksum_crc32, hash_sha512}` | Match (`data`, `type` used). 404 -> `undefined.data` TypeError, caught and logged |
 | `POST /freedata/broadcasts` | `{origin, domain, gridsquare, type, priority, data}` | `Norm`: same keys, `priority` coerced to int (0-7, else 1); **409** if `EXP.enable_groupchat` is off; **400** for an origin or domain that cannot be sent; 500 if the constructor raises | Match. Both entry points send `priority: 1`. Errors show a toast |
 | `PATCH /freedata/broadcasts/{id}` | `{action: "retransmit"}` | 404 unknown id; 400 other actions | Match |
@@ -421,6 +432,6 @@ The handlers now return the API promise, so the components' `try/await` waits fo
 
 2. **Every `message-db` event reloads the lists**: the message list (without attachment data since images are fetched once by hash), the domain list and the selected domain's broadcasts. The `message_id` in the event is not used to load just that message.
 3. **Failed loads are silent.** GET errors (message list, domains, broadcasts, attachments, beacons) are only logged; only POST/PATCH/DELETE failures show a toast (4.1).
-4. **METAR**: the METAR type is still disabled in the modal. ICAO lookup now exists, but only 37 entries of `airports.json` carry an ICAO code, so most ICAO stations (e.g. `EFHK`) show no airport name.
+4. **METAR**: the METAR type is still disabled in the modal. ICAO lookup now exists, but only 35 entries of `airports.json` carry an ICAO code, so most ICAO stations (e.g. `EFHK`) show no airport name.
 5. **`stationStore`** is not used by these components.
 6. **Attachments**: the 100 KiB limit counts raw bytes per message; there is no limit on the number of files, and files are still read completely with `readAsBinaryString` + `btoa()`.

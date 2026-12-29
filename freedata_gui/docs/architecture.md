@@ -10,7 +10,7 @@ Server-side reference: [freedata_server/docs/api.md](../../freedata_server/docs/
 
 ### 1.1 Runtime dependencies
 
-From [package.json](../package.json). "Used in" lists the files that import the package (found by grepping `src/`).
+From [package.json](../package.json), except `@vue/devtools-api` (listed there, not imported in `src/`). "Used in" lists the files that import the package (found by grepping `src/`).
 
 | Package | Used for | Used in |
 |---|---|---|
@@ -33,16 +33,17 @@ From [package.json](../package.json). "Used in" lists the files that import the 
 
 ### 1.2 Dev dependencies and scripts
 
-Dev dependencies: `vite` and `@vitejs/plugin-vue` (build and dev server), `eslint`, `eslint-plugin-vue`, `globals`. Vite needs Node `^20.19` or `>=22.12`. `package.json` has `"type": "module"`.
+Dev dependencies: `vite` and `@vitejs/plugin-vue` (build and dev server), `eslint`, `eslint-plugin-vue`, `globals`, `@cyclonedx/cyclonedx-npm` (SBOM). Vite needs Node `^20.19` or `>=22.12`. `package.json` has `"type": "module"`.
 
 | Script | Command | Notes |
 |---|---|---|
 | `npm run serve` | `vite` | Dev server with hot reload at `http://localhost:8080/gui/`. Port 8080 is set in `vite.config.js`, which the URL logic in 3 relies on |
-| `npm run build` | `npm i && vite build` | Runs `npm i` first, then writes the production bundle to `dist/` |
+| `npm run build` | `vite build` | Writes the production bundle to `dist/`. Installs nothing: run `npm ci` first, as the install scripts and release workflows do |
 | `npm run preview` | `vite preview` | Serves the built `dist/` locally (without the FreeDATA server) |
 | `npm run lint` | `npx eslint .` | Uses [eslint.config.js](../eslint.config.js) |
+| `npm run sbom` | `cyclonedx-npm --omit dev ... --output-file freedata-gui.cdx.json` | CycloneDX bill of materials of the runtime dependencies |
 
-After the current round of bug fixes (working tree), `npm run build` and `npx eslint .` both completed without errors. The development commands in [README.md](README.md#development) (`npm install`, `npm run serve`, `npm run build`, `npm run lint`) match the scripts above. The top-level [../README.md](../README.md) lists the same commands; its heading "Lints and fixes files" overstates `npm run lint`, which does not pass `--fix`.
+The commands in [README.md](README.md#development) and [../README.md](../README.md) use these scripts.
 
 ### 1.3 Build configuration
 
@@ -65,7 +66,7 @@ After the current round of bug fixes (working tree), `npm run build` and `npx es
 2. `<freedata_server>/../freedata_gui/dist` (pip install / repo layout)
 3. `../freedata_gui/dist`, `freedata_gui/dist`, `FreeDATA/freedata_gui/dist` (cwd-relative fallbacks)
 
-If none exists, the server logs a warning and runs API-only. When a GUI directory exists and `GUI.auto_run_browser` is true, `main()` opens `http://<modemaddress>:<modemport>/gui` after 2 s. The GUI build's `publicPath: "/gui/"` matches this mount point.
+If none exists, the server logs a warning and runs API-only. When a GUI directory exists and `GUI.auto_run_browser` is true, `main()` opens `http://<modemaddress>:<modemport>/gui` after 2 s. The GUI build's `base: "/gui/"` matches this mount point.
 
 ---
 
@@ -232,7 +233,7 @@ Runs when the `/states` socket opens, on `hello-client` (never sent, see 8.4), o
 | `type` | stateStore fields written |
 |---|---|
 | `state` or `state-change` | `modem_connection = "connected"`, `busy_state <- is_modem_busy`, `channel_busy <- channel_busy` (`true` while the channel is busy), `is_codec2_traffic`, `is_modem_running`, `dbfs_level = round(audio_dbfs)`, `dbfs_level_percent = round(10^(audio_dbfs/20) * 100)`, `radio_status`, `channel_busy_slot`, `beacon_state <- is_beacon_running`, `away_from_key <- is_away_from_key`, `rx_audio_loss` (only when sent), `temp_log_file` (`""` when the temp-folder log is off), the PSK Reporter switch in `encryptionStore.pskreporter.enabled <- is_pskreporter_enabled` (when a boolean), `activities = Object.entries(activities).reverse()`, then `build_HSL()` merges received activities into `heard_stations` (one entry per `origin`, newest timestamp wins, sorted newest first) |
-| `radio-change` or `radio` | `s_meter_strength_raw = round(s_meter_strength)`, `s_meter_strength_percent = round(10^(s/20) * 100)`, `radio_status`, `frequency <- radio_frequency`, `mode <- radio_mode`, `swr_raw = radio_swr.toFixed(2)`, `swr_percent = swr/6*100` if `0 <= swr <= 6` else `0`, `tuner <- radio_tuner`, `rf_level = round(radio_rf_level/5)*5` |
+| `radio-change` or `radio` | `s_meter_strength_raw = round(s_meter_strength)`, `s_meter_strength_percent = round(10^(s/20) * 100)`, `radio_status`, `frequency <- radio_frequency`, `amateur_band <- radio_amateur_band` (leaving the amateur bands also clears `encryption_band_blocked`), `mode <- radio_mode`, `swr_raw = radio_swr.toFixed(2)`, `swr_percent = swr/6*100` if `0 <= swr <= 6` else `0`, `tuner <- radio_tuner`, `rf_level = round(radio_rf_level/5)*5` |
 
 Other `type` values are ignored.
 
@@ -243,15 +244,18 @@ Checked in this order; the first match returns.
 | Match | Action |
 |---|---|
 | `data.scatter !== undefined` | `stateStore.scatter = JSON.parse(data.scatter)` |
-| `data["message-db"] === "changed"` | `getFreedataDomains()`, `getFreedataBroadcastsPerDomain(selectedDomain)`, `getFreedataMessages()` (which also updates the chat store). `message_id` is ignored |
+| `data["message-db"] === "changed"` | `getFreedataDomains()`, `getFreedataBroadcastsPerDomain(selectedDomain)`, `getFreedataMessages()` (which also updates the chat store), `getFreedataQueue()`, `loadEncryptionStatus(chat.selectedCallsign)`. `message_id` is ignored |
 | `data.ptt` is `true`/`false` | `stateStore.ptt_state = data.ptt` |
-| `data.freedata_server ?? data.modem` is `started` / `stopped` / `restarted` / `failed` | Toasts; `started` and `restarted` also call `loadAllData()`. The server sends `{"freedata_server": ...}`; the `modem` key is kept for older servers |
+| `data.freedata_server ?? data.modem` is `started` / `stopped` / `restarted` / `failed` | Toasts; `started` and `restarted` also call `loadAllData()`; `stopped` and `restarted` clear the ARQ role fields. The server sends `{"freedata_server": ...}`; the `modem` key is kept for older servers |
 | `type: "config"`, `config: "changed"` | Another tab or client saved the config: `refreshRemote()` takes over its values for the settings this tab has not changed itself (6.7). No toast |
 | `type: "hello-client"` | Toast "connected to server", `modem_connection = "connected"`, `loadAllData()`. **The server never emits `hello-client`** |
 | `type: "message-logging"` with `endpoint` `wavelog` or `udp` | Success or warning toast with `data.message` (escaped) |
 | `type: "frame-handler"`, `received` = `CQ`, `QRV`, `PING`, `PING_ACK` | Toast with `dxcallsign`, `snr` and (except PING) `gridsquare`, all escaped. Other frame types are logged as `unknown event data received: <received>`. No store writes |
+| `type: "encryption"` | `key_required`: warning toast and the encryption dialog for that station. `amateur_band`: `encryption_band_blocked = true` and a red toast |
 | `type: "arq"` with `arq-transfer-outbound` | See table below. Sets `arq_is_receiving = false` first |
 | `type: "arq"` with `arq-transfer-inbound` | See table below. Sets `arq_is_receiving = true` first |
+
+Every `arq` event also updates `arq_role` (`"ISS"` outbound, `"IRS"` inbound), `arq_remote_call` and `arq_mode` (`updateArqRole`); `ENDED`, `FAILED` and `ABORTED` clear them.
 
 `buffer-overflow` events and any custom events are not handled.
 
@@ -315,6 +319,10 @@ All stores except settings are Pinia setup stores. "Writers" and "Readers" are f
 | `dxcallsign` | `""` | peer of current ARQ session | eventDispatcher | footer, modals |
 | `arq_is_receiving` | `false` | direction of current ARQ | eventDispatcher | components |
 | `arq_transmission_percent`, `arq_total_bytes`, `arq_bytes_per_minute`, `arq_bits_per_second`, `speed_level` | | ARQ progress | eventDispatcher | footer/stats |
+| `arq_role`, `arq_remote_call`, `arq_mode` | `""` | role, peer and data mode of the running ARQ session | eventDispatcher | `grid_arq_role.vue` |
+| `amateur_band` | `false` | radio frequency is inside an amateur band | radioHandler.js (`setAmateurBand`) | *unused* |
+| `encryption_band_blocked` | `false` | an encrypted message was held back on an amateur band | eventDispatcher, `setAmateurBand` (clears it) | footer, Frequency widget, Rig control (frequency shown red) |
+| `rx_audio_loss` | `{driver: 0, queue: 0, decoder: 0}` | RX audio blocks lost since the modem started | stateDispatcher | `main_startup_check.vue` |
 | `arq_speed_list_timestamp/bpm/snr` | `[]` | ARQ histograms | eventDispatcher (replaces the arrays on `BURST_SENT` / `BURST_REPLY_SENT`) | `grid_active_stats.vue`, `grid_stats_chart.vue` (plain arrays, read inside `computed` chart data) |
 | `api_version`, `modem_version`, `os_info`, `python_info` | | `/version` data | eventHandler.js, `main_startup_check.vue` | about/startup screens |
 
@@ -327,6 +335,7 @@ All stores except settings are Pinia setup stores. "Writers" and "Readers" are f
 | `totalUnreadMessages` | unread count over all messages | messagesHandler.js | navbars |
 | `selectedCallsign` | open conversation; auto-set to the first callsign on desktop | messagesHandler.js, components | chat components |
 | `loading` | `GET /freedata/messages` in flight | api.js | chat components |
+| `queue` | messages waiting to be sent, in sending order | api.js (`getFreedataQueue`) | `queue_screen.vue`, left navbar badge |
 | `messageInfoById` | message detail for the info modal | messagesHandler.js, `chat_messages_*.vue` | `main_modals.vue` |
 | `newChatCallsign`, `newChatMessage`, `inputText` | form inputs | components | components |
 | `scrollTrigger`, `triggerScrollToBottom()` | counter watched to scroll | messagesHandler.js | chat components |
@@ -377,6 +386,10 @@ Not a Pinia store: a module-level `reactive({ local, remote })`.
 
 Sending only the changed settings is what keeps two open tabs from undoing each other: a tab that posted its whole copy wrote back everything it had read earlier, including what another tab had changed meanwhile (on 2026-11-20 an older tab put an old call sign back when the SSID was changed in it). The server also compares the merged config with the stored one; it skips the write, the event and the restart when nothing changed.
 
+### 6.8 `encryptionStore` ([encryptionStore.js](../src/store/encryptionStore.js))
+
+Encryption status per callsign (`status`), common key status (`common`), PSK Reporter status (`pskreporter`) and the encryption dialog request (`dialogCallsign`, `dialogReason`, `dialogRequest`). See [chat-and-broadcasts.md](chat-and-broadcasts.md#encryption).
+
 ---
 
 ## 7. [api.js](../src/js/api.js) reference
@@ -388,12 +401,12 @@ Sending only the changed settings is what keeps two open tabs from undoing each 
 1. REST calls are **not** gated on the WebSocket state. The server may be reachable while a socket is reconnecting; a failed `fetch` simply returns `undefined`.
 2. A pending-request counter is incremented and `stateStore.is_network_traffic` is set to `counter > 0`, so the indicator stays on until the last concurrent request finishes.
 3. `fetch(buildURL(endpoint), {method})`. When there is a payload (POST, PATCH, DELETE; `{}` by default) it is sent as JSON with `Content-Type: application/json`. GET sends no body.
-4. If `!response.ok`, `getErrorMessage()` reads the FastAPI error body: `{"detail": {"error": "..."}}` (`api_abort`), `{"detail": "..."}` or a validation list `{"detail": [{"msg": ...}]}`. Non-JSON bodies fall back to `"<status> <statusText>"`. The message is logged, shown as a toast if `notify` is true, and the function returns `undefined`.
+4. If `!response.ok`, `getErrorMessage()` reads the FastAPI error body: `{"detail": {"error": "..."}}` (`api_abort`), `{"detail": "..."}` or a validation list `{"detail": [{"msg": ...}]}`. Non-JSON bodies fall back to `"<status> <statusText>"`. The message is logged, shown as a toast if `notify` is true (a yellow "Not sent" toast for 409 and 503, where the server refused on purpose, otherwise a red "Server error" one), and the function returns `undefined`.
 5. Network errors and JSON parse errors are handled the same way (logged; toast if `notify`).
 6. Otherwise the parsed JSON body is returned.
 7. Finally the counter is decremented.
 
-`showApiError(method, endpoint, message)` shows a red "Server error" toast with the method, endpoint and message, all passed through `escapeHtml`. Identical method/endpoint/message combinations are suppressed for 5 s to avoid toast floods. GET requests are mostly background loads and only log errors (no GET call in `src/` currently passes `notify = true`); every failed POST/PATCH/DELETE is reported to the user.
+`showApiError(method, endpoint, message, status)` shows the toast with the method, endpoint and message, all passed through `escapeHtml`. Identical method/endpoint/message combinations are suppressed for 5 s to avoid toast floods. GET requests are mostly background loads and only log errors (no GET call in `src/` currently passes `notify = true`); every failed POST/PATCH/DELETE is reported to the user.
 
 Callers still get `undefined` for any failure and cannot tell an HTTP error from a network error.
 
@@ -421,11 +434,14 @@ Callers still get `undefined` for any failure and cannot tell an HTTP error from
 | `setRadioParametersMode(m)` | POST `/radio` | `{radio_mode}` | Returns body |
 | `setRadioParametersRFLevel(l)` | POST `/radio` | `{radio_rf_level}` | Returns body |
 | `setRadioParametersTuner(s)` | POST `/radio` | `{radio_tuner}` | Returns body |
+| `setRadioClock()` | POST `/radio/clock` | `{}` | Returns body (sets the radio's date and clock; rigctld only) |
+| `setRadioFrequencies(slots)` / `resetRadioFrequencies()` | POST `/radio/frequencies` / `/radio/frequencies/reset` | `{slots}` / `{}` | Returns body |
 | `getRadioStatus()` | GET `/radio` | | Returns body |
 | `getFreedataMessages()` | GET `/freedata/messages?attachment_data=false` | | `chatStore.loading` around the call; passes body to `processFreedataMessages`. The list comes without attachment data (images: [attachmentCache.js](../src/js/attachmentCache.js)) |
 | `getFreedataMessageById(id)` | GET `/freedata/messages/{id}` | | Returns the message object (`undefined` for an unknown id, which the server answers with 404) |
 | `getFreedataAttachmentBySha512(h)` | GET `/freedata/messages/attachment/{h}` | | Returns body (`data` is base64) |
 | `sendFreedataMessage(destination, body, attachments)` | POST `/freedata/messages` | `{destination, body, attachments}` | Returns body |
+| `getFreedataMessageLog()` | GET `/freedata/messages/log` | | Returns `{blob, totalMessages}` (CSV); errors show a toast |
 | `postFreedataMessageADIF(id)` | POST `/freedata/messages/{id}/adif` | `{action: "retransmit"}` | Returns body |
 | `retransmitFreedataMessage(id)` | PATCH `/freedata/messages/{id}` | `{action: "retransmit"}` | Returns body |
 | `setFreedataMessageAsRead(id)` | PATCH `/freedata/messages/{id}` | `{is_read: true}` | Returns body |
@@ -435,6 +451,11 @@ Callers still get `undefined` for any failure and cannot tell an HTTP error from
 | `sendFreedataQueuedMessageLast(id)` | PATCH `/freedata/queue/{id}` | `{action: "send_last"}` | Returns body |
 | `getBeaconDataByCallsign(c)` | GET `/freedata/beacons/{c}` | | Returns list |
 | `getStationInfo(c)` | GET `/freedata/station/{c}` | | Returns body |
+| `getStationEncryption(c)` | GET `/freedata/station/{c}/encryption` | | Returns body |
+| `setStationEncryptionEnabled(c, on)` | PATCH `/freedata/station/{c}/encryption` | `{enabled}` | Returns `{ok, data}` or `{ok: false, error}`, no toast (also the four key calls below) |
+| `setStationEncryptionKey(c, key)` / `deleteStationEncryptionKey(c)` | PUT / DELETE `/freedata/station/{c}/encryption/key` | `{key}` / none | As above |
+| `getCommonEncryptionKey()` | GET `/freedata/encryption/common-key` | | Returns body |
+| `setCommonEncryptionKey(key)` / `deleteCommonEncryptionKey()` | PUT / DELETE `/freedata/encryption/common-key` | `{key}` / none | As `setStationEncryptionEnabled` |
 | `setStationInfo(c, info)` | POST `/freedata/station/{c}` | the whole `stationInfo` object (`{callsign, location, info}`) | Returns body |
 | `getFreedataBroadcastsPerDomain(d)` | GET `/freedata/broadcasts/{d}/` | | `broadcastStore.loading`; `processFreedataBroadcastsPerDomain`. Read-only: does not mark anything read |
 | `setFreedataBroadcastDomainAsRead(d)` | PATCH `/freedata/broadcasts/{d}/read` | none | Returns `{domain, marked_read, status}`. Called by `domainSelected()` in `broadcast_domains.vue` when the user opens a domain that has unread broadcasts, and by `processFreedataDomains()` when unread broadcasts arrive in the domain open on the Broadcasts screen |
@@ -522,5 +543,4 @@ The modem lifecycle event (`{"freedata_server": "started"|"restarted"|"stopped"|
 - **`displayToast` still takes HTML.** Server fields in `eventHandler.js`, API error messages and attachment file names are escaped with `escapeHtml`, but the function itself does not escape, so every new caller has to.
 - **GET errors are silent.** `apiGet` only logs failures (no call passes `notify = true`), so failed background loads (messages, domains, devices, config) give no user feedback beyond stale data.
 - **`getOverallHealth()`**: its result is discarded by `loadAllData()`. (Its `process.env.FDUpdateAvail` check, which nothing defined, was removed with the move to Vite.)
-- **Build tooling**: `npm run build` runs `npm i` every time. The AppImage workflow and the Linux and macOS install scripts rely on it to install the GUI's packages, so it stays.
 - Server-side mismatches that the GUI cannot fix are listed in section 8 (`hello-client` never sent, `buffer-overflow` not handled).

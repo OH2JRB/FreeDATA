@@ -37,9 +37,9 @@ Each frame goes out in a fixed codec2 mode, except ARQ data bursts, whose mode f
 | ARQ control | ARQ_SESSION_OPEN, ARQ_SESSION_INFO, ARQ_STOP and their ACKs | `signalling`; `data_fsk4_50` once the session is on FSK |
 | ARQ data | ARQ_BURST_FRAME | The mode of the current speed level (below) |
 | ARQ burst ACK | ARQ_BURST_ACK, 3 bytes with no type byte | `signalling_ack` (datac14); `data_fsk4_50` on FSK |
-| P2P control | P2P_CONNECTION_CONNECT, HEARTBEAT, DISCONNECT and their ACKs | `signalling` |
-| P2P payload | P2P_CONNECTION_PAYLOAD | `signalling` up to 11 bytes, `datac4` up to 32 bytes; larger data runs as an ARQ session inside the connection |
-| P2P payload ACK | P2P_CONNECTION_PAYLOAD_ACK | `signalling_ack` |
+| P2P control | P2P_CONNECTION_CONNECT, HEARTBEAT, DISCONNECT and their ACKs | `signalling`; `data_fsk4_50` once the connection is on FSK |
+| P2P payload | P2P_CONNECTION_PAYLOAD | `signalling` up to 11 bytes, `datac4` up to 32 bytes; larger data runs as an ARQ session inside the connection. On FSK: `data_fsk4_50` up to 26 bytes |
+| P2P payload ACK | P2P_CONNECTION_PAYLOAD_ACK | `signalling_ack`; `data_fsk4_50` on FSK |
 | NORM | NORM_DATA, NORM_NACK, NORM_REPAIR | `datac4`, 26 bytes of data per burst |
 
 ## ARQ session
@@ -76,6 +76,7 @@ From any state a session can also end early:
 - **Stop:** the user stops the ISS, which goes to `ABORTING` and sends `ARQ_STOP`; the IRS answers
   `ARQ_STOP_ACK` and both end `ABORTED`. An IRS that aborts sets the abort flag in its next ACK.
 - **Timeout:** a side whose retries run out, or whose wait for the other side expires, ends `FAILED`.
+- **Refused:** a receiver accepts at most 10 MiB per transfer; it answers a larger one with the abort flag.
 - **Lost final ACK:** an IRS in `ENDED` answers a repeated burst by resending its final ACK, without
   delivering the data again.
 
@@ -87,9 +88,9 @@ and the ISS builds the next burst in that mode. Level 0 is never chosen by SNR.
 
 ```mermaid
 flowchart TB
-    L4["4 · data_ofdm_2438 · 2438 Hz · SNR ≥ 8.5 dB"]
-    L3["3 · datac1 · 1700 Hz · SNR ≥ 3 dB"]
-    L2["2 · data_ofdm_500 · 500 Hz · SNR ≥ 0 dB"]
+    L4["4 · data_ofdm_2438 · 2438 Hz · SNR ≥ 8 dB"]
+    L3["3 · datac1 · 1700 Hz · SNR ≥ 4 dB"]
+    L2["2 · data_ofdm_500 · 500 Hz · SNR ≥ 1 dB"]
     L1["1 · datac4 · 250 Hz · SNR ≥ -10 dB"]
     L0["0 · data_fsk4_50 · about 550 Hz · fallback only"]
     L4 --- L3 --- L2 --- L1
@@ -97,6 +98,9 @@ flowchart TB
     IRS{{IRS: highest level the SNR fits}} --> L4
     ISS{{ISS: falls back after failures}} -.-> L0
 ```
+
+Levels 5 to 7 are higher code rates of the 250, 500 and 1700 Hz waveforms (SNR ≥ 2, 7 and 6 dB), used when
+both stations have them on ([arq-sessions.md](arq-sessions.md), section 4.2); the diagram leaves them out.
 
 The fallback to FSK follows failures, not SNR: auroral and other strongly fading paths defeat every OFDM
 mode even at a good SNR, while the 50-baud FSK mode still gets through. A session falls back when signalling
@@ -127,7 +131,8 @@ stateDiagram-v2
 ```
 
 The ARQ session inside a connection uses the connection's id and is addressed to the callsign the
-connection was made to, which may be a `MYCALL` callsign of the socket interface. The responder enters
+connection was made to, which may be a `MYCALL` callsign of the socket interface. While connected, a
+`CONNECT` from another station is ignored. The responder enters
 `CONNECTED` directly when it answers `CONNECT`.
 
 ## NORM broadcast

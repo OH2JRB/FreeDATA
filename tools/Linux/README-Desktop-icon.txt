@@ -1,11 +1,13 @@
-Copy the file "FreeDATA.Desktop" to the "Desktop" directory under your home directory.
+These steps assume FreeDATA was installed in ~/freedata (see README.txt).
 
-cp FreeDATA.Desktop ~/Desktop
+Copy the file "FreeDATA.desktop" to the "Desktop" directory under your home directory:
 
-Edit ~/Desktop/FreeDATA.Desktop and change "USER" in the Icon line 
-to your login account name and adjust the path to the FreeDATA icon as needed.
+cp ~/freedata/FreeDATA/tools/Linux/FreeDATA.desktop ~/Desktop/
 
-If you are running on as Raspberry Pi, open the File Browser (the yellow "Folder" icon at the top of the screen).
+Edit ~/Desktop/FreeDATA.desktop and change the path on the Icon line to your
+own: replace "/home/deej" with your home directory, e.g. "/home/yourname".
+
+If you are running on a Raspberry Pi, open the File Browser (the yellow "Folder" icon at the top of the screen).
 
 Go to Edit, Preferences.
 

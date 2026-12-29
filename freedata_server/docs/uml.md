@@ -87,7 +87,7 @@ classDiagram
     transmit(mode, frames)
   }
   class DISPATCHER {
-    process_data(frame, snr)
+    process_data(bytes_out, freedv, ...)
   }
   class RadioManager {
     radio

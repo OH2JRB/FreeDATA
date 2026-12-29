@@ -25,12 +25,12 @@ Terminology: **ISS** = Information Sending Station (sender), **IRS** = Informati
 | Aspect | Behaviour |
 |---|---|
 | Creation | `__init__` calls `state_manager.setARQ(True)` (modem "busy" flag) and sets `protocol_version = constants.ARQ_PROTOCOL_VERSION` (= 2 in [constants.py](../constants.py); 2 since `data_fsk4_50` became level 0), `speed_level = 1` (datac4), `fsk = False` (section 4.1), `frames_per_burst = 1` and `session_max_age = 500` s |
-| Frame input | `on_frame_received(frame)` sets `event_frame_received`, then looks up `STATE_TRANSITION[state][frame_type_int]` and calls the named method. Each action returns `(data, type_byte)`. If `data` is a `bytearray` and `type_byte` an `int`, `ARQDataTypeHandler.dispatch(type_byte, data, stats, session_id=self.id)` is called. Unknown (state, frame) pairs are logged and ignored. A frame received in `data_fsk4_50` first moves the session to FSK (`fall_back_to_fsk()`, section 4.1) |
-| Output | `transmit_frame(frame, mode="auto")` calls `rf_modem.transmit(mode, 1, 1, frame)`. `"auto"` means the mode of the current speed level |
+| Frame input | `on_frame_received(frame)` sets `event_frame_received`, then looks up `STATE_TRANSITION[state][frame_type_int]` and calls the named method. Each action returns `(data, type_byte)`. If `data` is a `bytearray` and `type_byte` an `int`, `ARQDataTypeHandler.dispatch(type_byte, data, stats, session_id=self.id, dxcall=self.dxcall)` is called. Unknown (state, frame) pairs are logged and ignored. A frame received in `data_fsk4_50` first moves the session to FSK (`fall_back_to_fsk()`, section 4.1) |
+| Output | `transmit_frame(frame, mode="auto")` waits while the other station is still on the air (`wait_for_clear_channel`, section 4.1), then calls `rf_modem.transmit(mode, 1, 1, frame)`. `"auto"` means the mode of the current speed level. Without a modem (stopped or restarting) it returns `False` and the caller ends the session |
 | State | `set_state()` updates `last_state_change_timestamp` (used by the scheduler, see 2.4) |
 | Statistics | `calculate_session_statistics(confirmed, total)` returns `total_bytes`, `duration`, `bytes_per_minute`, `bits_per_second` and time/SNR/BPM/BPS histograms. `update_histograms()` appends one sample and keeps the last 20 |
 | Cleanup | `is_session_outdated()`: state in `FAILED/ENDED/ABORTED` and `session_ended` older than 500 s. It is used by `state_manager.check_if_running_arq_session()`, which removes such sessions while it looks for a running one (iterating over a copy of the ids) |
-| `reset_session()` | Clears received data/CRC/length, `delivered_crc`, histograms, `maximum_bandwidth` and `abort` |
+| `reset_session()` | Clears received data/CRC/length, `delivered_crc`, histograms, `maximum_bandwidth`, `abort`, and the FSK, higher-code-rate and SNR history state |
 
 ---
 
@@ -86,10 +86,13 @@ daemon thread:
 * Signalling fallback: after `RETRIES_BEFORE_FSK` (2) unanswered attempts of a signalling frame, the session
   moves to FSK and the remaining attempts go in `data_fsk4_50` (section 4.1).
 * Burst fallback: when `isARQBurst`, the session is not on FSK and two timeouts have occurred
-  (`retries == RETRIES_DATA - 2`), it steps down: from a level above datac4 to datac4 (level 1), from
+  (`retries == RETRIES_DATA - 2`), it steps down: from a higher-code-rate level to its fallback level
+  (section 4.2), from another level above datac4 to datac4 (level 1), from
   datac4 to the FSK level 0 (`fall_back_to_fsk()`). Then it calls `send_data(..., fallback=True)` (rebuilds
   the burst at the new level from `confirmed_bytes` with a fresh retry thread), and returns. On FSK there is
   no further fallback.
+* A retry of `ARQ_SESSION_OPEN` first goes through the channel gate (`open_retry_clear`); if FreeDATA
+  traffic does not end, the session fails. It also fails at once if the modem is gone.
 * When the loop ends: if the state is `ABORTED`/`ABORTING` nothing more happens (an abort is not
   overridden). Otherwise `set_state(FAILED)` and `transmission_failed()`.
 
@@ -226,7 +229,7 @@ On creation, if a P2P connection with the same session id exists, the IRS links 
 | `INFO_ACK_SENT` | - | `send_info_ack` | `receive_data` | `send_stop_ack` |
 | `BURST_REPLY_SENT` | - | - | `receive_data` | `send_stop_ack` |
 | `ENDED` | - (handler resets, see 3.3) | - | `receive_data` | `send_stop_ack` |
-| `FAILED` | - (handler resets to `NEW`) | - | `receive_data` | `send_stop_ack` |
+| `FAILED` | - (handler resets to `NEW`) | `send_info_ack` | `receive_data` | `send_stop_ack` |
 | `ABORTED` | - (handler resets to `NEW`) | `answer_aborted` | `answer_aborted` | `send_stop_ack` |
 | `RESUME` | `send_open_ack` | - | `receive_data` | `send_stop_ack` |
 
@@ -235,7 +238,7 @@ Actions:
 | Action | Behaviour | Resulting state |
 |---|---|---|
 | `send_open_ack` | Negotiated bandwidth = `min(frame.maximum_bandwidth, MODEM.maximum_bandwidth)`. Event `arq_session_new`. If `protocol_version` differs, `abort = True` and state `ABORTED`. Sends `ARQ_SESSION_OPEN_ACK(id, dxcall, version, flag_abort)` in `signalling`, waits 55 s. On a version mismatch it then ends the session like the other aborts: `arq_session_finished` event (success false, state `ABORTED`) and `setARQ(False)` | `OPEN_ACK_SENT` (or `ABORTED`) |
-| `send_info_ack` | A session that already holds data resumes only the same data: if `total_length` or `total_crc` differ from what it holds, it starts over (`received_bytes = 0`, warning logged). Session ids repeat, so a new transfer can get the id of a session still held aborted or failed; on the air (2026-11-09) such a transfer was told 8428 of its bytes were in, which were another message's. If nothing has been received yet, allocates `received_data = bytearray(total_length)`. Stores `total_length`, `total_crc` (hex), `type_byte`. `calibrate_speed_settings()`. Sends `ARQ_SESSION_INFO_ACK(id, offset=received_bytes, speed_level, frames_per_burst=1, flag_abort)` in `signalling`, waits 55 s | `INFO_ACK_SENT` (unless `abort`) |
+| `send_info_ack` | A `total_length` above `limits.MAX_TRANSFER_BYTES` (10 MiB, [limits.py](../limits.py)) is refused before any buffer is allocated (`refuse_transfer`): state `ABORTED`, an `ARQ_SESSION_INFO_ACK` with the `ABORT` flag, `arq_session_finished` (success false) and `setARQ(False)`. A session that already holds data resumes only the same data: if `total_length` or `total_crc` differ from what it holds, it starts over (`received_bytes = 0`, warning logged). Session ids repeat, so a new transfer can get the id of a session still held aborted or failed; on the air (2026-11-09) such a transfer was told 8428 of its bytes were in, which were another message's. If nothing has been received yet, allocates `received_data = bytearray(total_length)`. Stores `total_length`, `total_crc` (hex), `type_byte`. `calibrate_speed_settings()`. Sends `ARQ_SESSION_INFO_ACK(id, offset=received_bytes, speed_level, frames_per_burst=1, flag_abort)` in `signalling`, waits 55 s | `INFO_ACK_SENT` (unless `abort`) |
 | `receive_data` (already delivered) | If `delivered_crc == total_crc`, the data was already handed to the data-type handler (the ISS probably missed the final ACK and repeats its last burst): resend `ARQ_BURST_ACK(FINAL, CHECKSUM)` in `signalling_ack`, return `(None, None)` | unchanged |
 | `receive_data` (no buffer) | If `received_data is None` (e.g. after `transmission_failed`), the burst is logged and ignored; the ISS has to re-open the session | unchanged |
 | `receive_data` (not complete) | `process_incoming_data` (see 3.4), histograms. If the frame is the last of its burst (`burst_info`), `send_burst_ack()`: `calibrate_speed_settings()`, `ARQ_BURST_ACK(id, speed_level, flag_abort)` in `signalling_ack` (in FSK with the offset), waits 90 s. Otherwise a timer sends it one frame length after the last frame should have been decoded (`schedule_burst_ack`, section 4.1) | `BURST_REPLY_SENT` |
@@ -280,7 +283,10 @@ session id:
 | others (e.g. `RESUME`) | unchanged |
 
 For an unknown id, the open is discarded when `state_manager.check_if_running_arq_session()` reports a
-running **ISS** session (the default `irs=False`). Otherwise a new IRS is created.
+running **ISS** session (the default `irs=False`), or when `state_manager.make_room_for_irs_session()` finds
+`MAX_RUNNING_RECEIVE_SESSIONS` (4) receive sessions still running. That call also removes outdated IRS
+sessions and all but the newest `MAX_KEPT_RECEIVE_SESSIONS` (4) done ones (`ENDED`, `FAILED`, `ABORTED`,
+`RESUME`). Otherwise a new IRS is created.
 
 For `ARQ_SESSION_INFO`, `ARQ_BURST_FRAME` and `ARQ_STOP` (IRS) and the ACK frames (ISS), the session is
 looked up with `get_arq_irs_session` / `get_arq_iss_session`. These return `None` for unknown ids, and
@@ -313,6 +319,8 @@ stateDiagram-v2
     ENDED --> ABORTED: STOP
     ENDED --> ENDED: BURST / resend final ACK (no re-delivery)
     FAILED --> NEW: OPEN (frame handler)
+    FAILED --> INFO_ACK_SENT: INFO / tx INFO_ACK
+    OPEN_ACK_SENT --> ABORTED: INFO over 10 MiB / tx INFO_ACK[ABORT]
     ABORTED --> NEW: OPEN (frame handler)
     ENDED --> NEW: OPEN (frame handler, reset_session)
     ENDED --> [*]: scheduler, 90 s idle (removed)
@@ -471,7 +479,7 @@ The triggers:
 * the session signalling (`ARQ_SESSION_OPEN`, `ARQ_SESSION_INFO`, `ARQ_STOP` and their answers) goes out
   `FSK_SIGNALLING_COPIES` (2) times in one transmission (`signalling_frames`); the receiver drops the second
   copy when it decoded the first (`Demodulator.fsk_is_new`). The ISS waits one more frame length for the
-  doubled answer. Once the signalling falls back to FSK it gets at least `RETRIES_FSK_SIGNALLING` (4)
+  doubled answer, and another one because its own request has two frames. Once the signalling falls back to FSK it gets at least `RETRIES_FSK_SIGNALLING` (4)
   attempts there. Since both copies may be answered, each `launch_twr` starts a new generation
   (`twr_generation`), and an older retry loop stops instead of retransmitting or failing the session;
 * when a burst goes unanswered, the ISS sends only its last frame again: the IRS answers it with what it
@@ -486,7 +494,7 @@ The triggers:
   has answered, goes through the channel gate again (`ARQSessionISS.open_retry_clear`), and FreeDATA traffic
   that does not end there fails the session instead of being sent over;
 * the IRS waits `FSK_TIMEOUT_FACTOR` (4) times its `TIMEOUT_CONNECT` / `TIMEOUT_DATA` on FSK, since one ISS
-  attempt there takes about 37 s; a session that failed in the meantime takes up an `ARQ_SESSION_INFO` again
+  attempt there takes about 43 s; a session that failed in the meantime takes up an `ARQ_SESSION_INFO` again
   (`FAILED` -> `send_info_ack`). The schedule manager's 90 s limit, after which it sets a quiet IRS session
   to `RESUME`, is also four times longer for FSK sessions.
 
@@ -497,8 +505,8 @@ waits on for the end of that transmission and its decoding, at most three FSK fr
 
 With the FSK modes on, the demodulator decodes `data_fsk4_50` at all times (unless `EXP.enable_vhf`); it costs less CPU than
 `datac4`. A session that cannot reach the other station at all now takes longer to fail: two `signalling`
-attempts (2.2 s of airtime + 4.5 s each) and four FSK attempts (2 x 5.44 s of airtime + 4.5 + 4 x 5.44 s
-each), about 162 s instead of about 34 s.
+attempts (2.2 s of airtime + 4.5 s each) and four FSK attempts (2 x 5.44 s of airtime + 4.5 + 5 x 5.44 s
+each), about 184 s instead of about 34 s.
 
 P2P connections ([p2p_connection.py](../p2p_connection.py)) fall back the same way for their own frames:
 after `RETRIES_BEFORE_FSK` (2) unanswered attempts of a frame that fits an FSK frame (then at least
@@ -617,19 +625,24 @@ python -I tools/speed_level_sweep.py sweep.json --frames 10 --modes data_ofdm_50
 
 Entry points:
 
-* `prepare(data, session_type)` returns `(prepared_bytes, session_type.value)`. It is called by
+* `prepare(data, session_type, dxcall=None)` returns `(prepared_bytes, session_type.value)`; `dxcall` selects
+  the encryption key. It is called by
   `ARQRawCommand`, `SendMessageCommand` and `P2PConnection.transmit_arq`.
-* `dispatch(type_byte, data, stats, session_id=None)` is called from `ARQSession.on_frame_received` when
+* `dispatch(type_byte, data, stats, session_id=None, dxcall=None)` is called from `ARQSession.on_frame_received` when
   the IRS returns data. `failed(...)` and `transmitted(...)` are called from the ISS terminal handlers.
   All three call `state_manager.setARQ(False)` first. Unknown types are logged as warnings.
 * All three pass the ARQ session id through `call_handler()`. Only `p2p_connection` handlers receive it
-  (as `session_id=`). The ARQ session id equals the id of the owning P2P connection, so
+  (as `session_id=`), and only `p2pmsg_zlib_aesgcm` handlers receive `dxcall`. The ARQ session id equals the id of the owning P2P connection, so
   `get_p2p_connection_sessions(session_id)` returns just that connection. If the id is not registered,
   or is `None`, a warning is logged and no connection is notified.
 
 For `raw*` types, the decompressed result of `handle_*` is returned to `on_frame_received` and discarded.
 The IRS's `arq_session_finished` event carries `received_data`, which is the bytes as received (still
 compressed for `raw_lzma`/`raw_gzip`).
+
+Decompression goes through [limits.py](../limits.py): data that is invalid or expands beyond
+`MAX_DECOMPRESSED_BYTES` (32 MiB) raises `DecompressionError`; `dispatch()` logs it and drops the received
+data.
 
 ---
 
@@ -758,6 +771,10 @@ Notes from the code:
   has connected). Other paths, such as `process_data_queue` and `received_disconnect_ack`, still
   dereference the socket interface without that check.
 * `transmit_frame(frame, mode)` takes the mode from its caller; P2P connections have no speed levels.
+* The frame handler discards a `CONNECT` while a connection with another station is active (not `NEW`,
+  `DISCONNECTED`, `ABORTED` or `FAILED`), and drops another station's closed connection that holds the same
+  id. `register_p2p_connection_session` removes connections that have been closed and quiet for
+  `CLOSED_KEEP_SECONDS` (500 s).
 
 ---
 
@@ -779,6 +796,7 @@ not name a reference protocol. Only the subset listed below is implemented.
 | Command port | `SOCKET_INTERFACE.cmd_port` (`0` -> 8300) |
 | Data port | `SOCKET_INTERFACE.data_port` (`0` -> 8301) |
 | Server class | `CustomThreadedTCPServer` (`ThreadingMixIn` + `TCPServer`, address/port reuse). Each server runs in a daemon thread |
+| HTTP requests | A connection that sends an HTTP request line is closed (the ports have no login, and a web page in this computer's browser could reach them): any line on the command port, the first chunk on the data port |
 | Handler registration | Each new command connection replaces `command_server.command_handler`. Each new data connection replaces `data_server.data_handler`, so only the most recent client of each port receives server-initiated messages |
 
 `config.ini.example` ships `cmd_port = 9000`, `data_port = 9001`.
@@ -870,7 +888,8 @@ Instantiated by `NORMFrameHandler` for every `NORM_DATA` and `NORM_REPAIR` frame
    `26 - (total_bursts*26 - payload_size)` bytes.
 3. Compute the broadcast id and store the burst with
    `DatabaseManagerBroadcasts.process_broadcast_message(direction="receive", status="assembling", expires_at=now+1d, ...)`.
-   Reassembly happens in the DB layer.
+   Reassembly happens in the DB layer, which ignores bursts that would change a broadcast this station sent
+   itself or one already complete (`final` present).
 
 `NormTransmissionIRS.__init__` does not call the base constructor, so it has no `frame_factory` or `state`.
 

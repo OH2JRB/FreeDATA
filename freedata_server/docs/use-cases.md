@@ -121,6 +121,8 @@ not. The GUI shows these as a "Not sent" warning, not as a server error.
 - The session fails (no answer, too many lost bursts): the message becomes `failed`. With
   `MESSAGES.enable_auto_repeat` on, it is queued again the next time the station is heard (beacon, CQ or
   ping, SNR at least -2 dB), up to 10 times. A manual **retransmit** queues it at once.
+- A transfer larger than 10 MiB (compressed) is refused by the receiving station, and the sender's session ends as
+  aborted.
 - The session is interrupted and the same message is sent again under the same session id: the receiver
   continues where it stopped, but only if the length and CRC match (other data starts over).
 - **Message log:** `GET /freedata/messages/log` downloads the completed messages as CSV.
@@ -239,7 +241,8 @@ two stations sending broadcasts right after the same ARQ session without overlap
 
 - **TCP interface** (`SOCKET_INTERFACE`, ports 9000 for commands and 9001 for data): a VARA-style interface.
   The program connects to another station, which opens a P2P connection, and sends and receives data over
-  it.
+  it. A connection request from a third station is ignored while one is active. The ports have no login; a
+  connection that sends an HTTP request (a web page in a browser) is closed.
 - **REST and WebSocket API:** everything the GUI does, with events on `/events`, state on `/states`, the
   spectrum on `/fft` and receive audio on `/audio_rx`. `POST /modem/send_arq_raw` sends raw data in an ARQ
   session.

@@ -52,14 +52,14 @@ flowchart LR
 ## Development
 
 ```bash
-npm install
+npm ci            # install the versions in package-lock.json
 npm run serve     # dev server
 npm run build     # production build into dist/
 npm run lint      # eslint
 ```
 
 When the dev server runs on port 8080, the GUI connects to the FreeDATA server on port 5000 on the
-same host. `npm run build` runs `npm i` first. `npm run lint` runs `npx eslint .` (no `--fix`).
+same host. `npm run build` only builds; it installs nothing. `npm run lint` runs `npx eslint .` (no `--fix`).
 See [architecture.md](architecture.md#1-tech-stack-and-build) for details.
 
 ## Reading order for new contributors
