@@ -10,7 +10,8 @@ The message system stores and moves FreeDATA peer-to-peer (P2P) chat messages, t
 | [message_system_db_attachments.py](../message_system_db_attachments.py) | `DatabaseManagerAttachments`: deduplicated attachment storage |
 | [message_system_db_beacon.py](../message_system_db_beacon.py) | `DatabaseManagerBeacon`: received beacons |
 | [message_system_db_broadcasts.py](../message_system_db_broadcasts.py) | `DatabaseManagerBroadcasts`: burst-based group broadcast messages |
-| [message_system_db_station.py](../message_system_db_station.py) | `DatabaseManagerStations`: station info/location |
+| [message_system_db_station.py](../message_system_db_station.py) | `DatabaseManagerStations`: station info/location, per-station encryption switch |
+| [message_system_db_encryption.py](../message_system_db_encryption.py) | `DatabaseManagerEncryption`: received messages waiting for a key ([encryption.md](encryption.md)) |
 | [message_p2p.py](../message_p2p.py) | `MessageP2P` wire object and ARQ callbacks (`message_received`, `message_transmitted`, `message_failed`) |
 | [command_message_send.py](../command_message_send.py) | `SendMessageCommand`: queues a message and starts an ARQ transfer |
 
@@ -66,7 +67,7 @@ DatabaseManagerAttachments(self).clean_orphaned_attachments()
 ### Default values
 
 `initialize_default_values()` inserts any missing rows in `status`:
-`transmitting`, `transmitted`, `received`, `failed`, `failed_checksum`, `aborted`, `queued`, `receiving`, `assembling`.
+`transmitting`, `transmitted`, `received`, `failed`, `failed_checksum`, `aborted`, `queued`, `receiving`, `assembling`, `key_required`.
 
 Additional statuses are created on demand by `get_or_create_status()`: the broadcast manager uses `expired` and `max_attempts_reached`.
 
@@ -109,6 +110,7 @@ erDiagram
         String checksum
         JSON location
         JSON info
+        Boolean encryption_enabled
     }
     beacon {
         Integer id PK
@@ -133,6 +135,15 @@ erDiagram
         String direction
         JSON statistics
         Boolean is_read
+        Boolean encrypted
+    }
+    pending_encrypted_message {
+        Integer id PK
+        String callsign
+        LargeBinary data
+        JSON statistics
+        Integer frequency
+        DateTime received_at
     }
     attachment {
         Integer id PK
@@ -186,6 +197,7 @@ erDiagram
 | `checksum` | String | nullable | `helpers.get_crc_24(callsign).hex()`, set on creation; used to resolve CRC-only frame origins (`get_callsign_by_checksum`) |
 | `location` | JSON | nullable | Dict; manager code writes `{"gridsquare": ...}` |
 | `info` | JSON | nullable | Free-form, set via `update_station_info` |
+| `encryption_enabled` | Boolean | default False | Encrypt messages sent to this station |
 
 Relationship: `beacons` -> `Beacon` (ordered by `Beacon.id`, back-populates `station`).
 
@@ -223,10 +235,11 @@ Backrefs: `p2p_messages`, `broadcast_messages`.
 | `direction` | String | | `"transmit"` or `"receive"` |
 | `statistics` | JSON | nullable | ARQ session statistics; `frequency` merged in |
 | `is_read` | Boolean | default True | Local UI read flag |
+| `encrypted` | Boolean | default False | Sent or received encrypted |
 
 Relationships: `message_attachments` -> `MessageAttachment` (`cascade="all, delete-orphan"`), `status` -> `Status`.
 
-`to_dict()` returns `id, timestamp (ISO), attempt, origin, via, destination, direction, body, attachments[], status (name), priority, is_read, statistics`.
+`to_dict(attachment_data=True)` returns `id, timestamp (ISO), attempt, origin, via, destination, direction, body, attachments[], status (name), priority, is_read, statistics, encrypted`. Without `attachment_data` the attachments carry their `size` instead of `data`.
 
 ### `attachment` (`Attachment`)
 
@@ -247,6 +260,10 @@ Association table (many-to-many between messages and attachments).
 |---|---|---|
 | `message_id` | String | PK, FK -> `p2p_message.id` `ON DELETE CASCADE` |
 | `attachment_id` | Integer | PK, FK -> `attachment.id` `ON DELETE CASCADE` |
+
+### `pending_encrypted_message` (`PendingEncryptedMessage`)
+
+Received encrypted messages kept until the key is entered: `id` (PK), `callsign` (indexed), `data` (still encrypted), `statistics`, `frequency`, `received_at`.
 
 ### `broadcast_messages` (`BroadcastMessage`)
 
@@ -276,7 +293,7 @@ Index: `idx_broadcast_domain_received (domain, received_at)` via `__table_args__
 
 ### Indexes
 
-All indexes are declared via `__table_args__`, so they are attached to their tables and created by `create_all`:
+The indexes are declared in the models (`__table_args__`, or `index=True`), so `create_all` creates them with their tables:
 
 | Table | Index | Columns |
 |---|---|---|
@@ -284,9 +301,10 @@ All indexes are declared via `__table_args__`, so they are attached to their tab
 | `station` | `idx_station_callsign_checksum` | `callsign`, `checksum` |
 | `p2p_message` | `idx_p2p_message_origin_timestamp` | `origin_callsign`, `via_callsign`, `destination_callsign`, `timestamp` |
 | `attachment` | `idx_attachments_id_message_id` | `id`, `hash_sha512` |
+| `pending_encrypted_message` | `ix_pending_encrypted_message_callsign` | `callsign` |
 | `broadcast_messages` | `idx_broadcast_domain_received` | `domain`, `received_at` |
 
-`create_all` only creates indexes for tables it creates. On an existing database, missing indexes are not added (the schema migration only adds tables and columns).
+`create_all` only creates indexes for tables it creates. On an existing database `update_indexes_schema()` adds the missing ones at every start (section 1).
 
 ---
 
@@ -296,10 +314,11 @@ All indexes are declared via `__table_args__`, so they are attached to their tab
 
 | Status | Set by |
 |---|---|
+| `key_required` | `SendMessageCommand` (`set_params_from_api`, `transmit`): the message is to be encrypted and no key is known; queued again once it is entered ([encryption.md](encryption.md)) |
 | `queued` | `SendMessageCommand.set_params_from_api` (new outgoing); `set_message_to_queued_for_callsign` (auto-repeat); API PATCH `action: retransmit` ([api/freedata.py](../api/freedata.py)) |
 | `transmitting` | `SendMessageCommand.transmit` once the channel is free |
 | `transmitted` | `message_transmitted` (ARQ ISS success callback) |
-| `failed` | `message_failed` (ARQ ISS failure callback); `database_repair_and_cleanup` for stale `transmitting` |
+| `failed` | `message_failed` (ARQ ISS failure callback); `blocked_on_amateur_band` (encrypted message on an amateur band); `database_repair_and_cleanup` for stale `transmitting` |
 | `received` | `message_received` (ARQ IRS success callback) |
 | `aborted` | `abort_unsent_messages` (the Stop button) for `queued` and `transmitting` messages |
 | `failed_checksum`, `receiving`, `assembling` | Seeded, but not assigned to P2P messages by the files in scope |
@@ -310,7 +329,11 @@ All indexes are declared via `__table_args__`, so they are attached to their tab
 stateDiagram-v2
     [*] --> queued: POST /messages (add_message, direction=transmit)
     queued --> queued: channel busy / codec2 signal seen (transmit returns)
-    queued --> transmitting: channel free for 10 s
+    queued --> transmitting: channel gate passed
+    [*] --> key_required: encryption on, no key
+    queued --> key_required: key gone
+    key_required --> queued: key entered
+    queued --> failed: encrypted, on an amateur band
     transmitting --> transmitted: ARQ ISS success (message_transmitted)
     transmitting --> failed: ARQ ISS failure (message_failed)
     transmitting --> failed: server restart (database_repair_and_cleanup)
@@ -329,7 +352,7 @@ stateDiagram-v2
 2. `TxCommand.__init__` ([command.py](../command.py)) calls `set_params_from_api(payload)`:
    - origin = `"{STATION.mycall}-{STATION.myssid}"` from config,
    - `MessageP2P.from_api_params(origin, payload)` validates and builds the message,
-   - `DatabaseManagerMessages.add_message(msg.to_dict(), statistics={}, direction="transmit", status="queued", frequency=radio_frequency)`.
+   - `DatabaseManagerMessages.add_message(msg.to_dict(), statistics={}, direction="transmit", status="queued", frequency=radio_frequency)` (status `key_required` when the message is to be encrypted and the key is unknown).
 3. `TxCommand.run()` -> `SendMessageCommand.transmit()` (see below).
 
 `add_message` creates/gets origin and destination `Station` rows, resolves the `Status`, parses `timestamp` with `datetime.fromisoformat(id.rsplit("_", 1)[1])` (falling back to the current UTC time, with a warning, if the id does not have that shape), stores `frequency` into `statistics` (unless `None` or `"---"`), adds attachments, commits and fires `event_manager.freedata_message_db_change(message_id=...)`. A duplicate `id` raises `IntegrityError` -> rollback, warning, returns `None`.
@@ -338,8 +361,8 @@ stateDiagram-v2
 
 1. Return early if an ARQ session is active (`state_manager.getARQ()`) or `ctx.rf_modem` is not set.
 2. `get_first_queued_message()` - the next `queued` message in `QUEUE_ORDER`: highest `priority` first, then oldest `timestamp`. Every message has priority 10 unless it was moved with send last.
-3. Reload it with `get_message_by_id` and rebuild a `MessageP2P` with `from_api_params(message_dict["origin"], message_dict)` (keeps the stored `id`).
-4. `payload = message.to_payload().encode("utf-8")`, then `arq_data_type_handler.prepare(payload, ARQ_SESSION_TYPES.p2pmsg_zlib)`.
+3. Claim its id (`state_manager.claim_message_transmit`; return if another command is sending it), reload it with `get_message_by_id` and rebuild a `MessageP2P` with `from_api_params(message_dict["origin"], message_dict)` (keeps the stored `id`). Without the key it needs, the message becomes `key_required`; an encrypted one on an amateur band becomes `failed`.
+4. `payload = message.to_payload().encode("utf-8")`, then `arq_data_type_handler.prepare(payload, session_type, destination)` with `ARQ_SESSION_TYPES.p2pmsg_zlib`, or `p2pmsg_zlib_aesgcm` when it is to be encrypted.
 5. Listen before talk, right before the session ([protocol-overview.md](protocol-overview.md#listen-before-talk)): `channel_gate.wait_for_clear_channel`, with `freedata_max_wait` (60 s) when sent from the API and `beacon_max_wait` (10 s) from the scheduler, whose thread it holds. If FreeDATA traffic goes on that long, or Stop is pressed, return and leave the message `queued`. `run()` does not gate before `transmit()` (`LISTEN_BEFORE_TALK = False`), so the decision is not stale when the session opens. Until 2026-11-20 this step was a random 0-9 s wait and a 10 s codec2 check after the gate, and the session then waited up to 12 s more on the SignalDetector: a message keyed up over another station's ping on the air.
 6. Return with the message `queued` if another ARQ session started meanwhile; set status `transmitting`.
 7. Create `ARQSessionISS(ctx, message.destination, data, data_type)` - the destination comes from the same queued message as the payload - set `skip_next_clear_channel_wait` (its first `ARQ_SESSION_OPEN` goes out at once), register it with the state manager and `start()` it.
@@ -405,7 +428,7 @@ Messages and broadcasts received meanwhile are not touched, and nothing is held:
 
 ### Storage of received messages
 
-On IRS success, `ARQSession` dispatches to `ARQDataTypeHandler.dispatch()` -> `handle_p2pmsg_zlib` (raw-deflate decompress) -> `message_received(ctx, data, statistics)`, which decodes UTF-8 JSON via `MessageP2P.from_payload`, re-encodes with `to_dict()`, and calls `add_message(..., direction="receive", status="received", is_read=False, frequency=state_manager.radio_frequency)`. A re-received message with the same `id` is rejected by the PK (`IntegrityError` path).
+On IRS success, `ARQSession` dispatches to `ARQDataTypeHandler.dispatch()` -> `handle_p2pmsg_zlib` (raw-deflate decompress, at most `limits.MAX_DECOMPRESSED_BYTES`) -> `message_received(ctx, data, statistics)`, which decodes UTF-8 JSON via `MessageP2P.from_payload`, re-encodes with `to_dict()`, replaces characters in the sender's `id` that are unsafe in a URL (`safe_message_id`), and calls `add_message(..., direction="receive", status="received", is_read=False, frequency=state_manager.radio_frequency)`. A re-received message with the same `id` is rejected by the PK (`IntegrityError` path).
 
 ### Sequence diagram
 
@@ -479,7 +502,9 @@ Defined in [message_p2p.py](../message_p2p.py).
 `ARQ_SESSION_TYPES.p2pmsg_zlib = 20` ([arq_data_type_handler.py](../arq_data_type_handler.py)):
 
 - Compress: `zlib.compressobj(level=6, wbits=-zlib.MAX_WBITS, strategy=zlib.Z_FILTERED)` - raw DEFLATE, no zlib header/trailer.
-- Decompress: `zlib.decompressobj(wbits=-zlib.MAX_WBITS)`.
+- Decompress: `limits.inflate()` (`zlib.decompressobj(wbits=-zlib.MAX_WBITS)`, at most 32 MiB, else `DecompressionError` and the data is dropped).
+- A receiving station refuses a transfer of more than 10 MiB compressed (`limits.MAX_TRANSFER_BYTES`).
+- `p2pmsg_zlib_aesgcm = 21` is the same, then encrypted ([encryption.md](encryption.md)).
 
 ### Checksum
 
@@ -523,7 +548,7 @@ Stores one row per received beacon (`timestamp`, `snr`, `callsign`). `add_beacon
 `DatabaseManagerBroadcasts` ([message_system_db_broadcasts.py](../message_system_db_broadcasts.py)) stores group/"domain" broadcasts that are transferred as numbered bursts (used by the NORM transmission code in `norm/`, gated in the scheduler by `EXP.enable_groupchat`).
 
 - Constants: `MAX_ATTEMPTS = 20`, `DEFAULT_EXPIRY_HOURS = 24`.
-- **Assembly** (`process_broadcast_message`): first burst creates the row with `payload_data = {"bursts": {"<index>": <b64>}}` and default status `queued`; `expires_at` defaults to now + 24 h. Later bursts are added under `bursts` (`flag_modified`). When bursts `1..total_bursts` are all present they are base64-decoded, concatenated, and the CRC-24 hex compared with `checksum`:
+- **Assembly** (`process_broadcast_message`): first burst creates the row with `payload_data = {"bursts": {"<index>": <b64>}}` and default status `queued`; `expires_at` defaults to now + 24 h. Later bursts are added under `bursts` (`flag_modified`); they are ignored for a broadcast that already has `final`, and received ones for one of our own (`direction == "transmit"`). When bursts `1..total_bursts` are all present they are base64-decoded, concatenated, and the CRC-24 hex compared with `checksum`:
   - mismatch -> status `failed_checksum`;
   - match -> `payload_data["final"]` = base64 of full payload, `payload_size` set, status `received`;
   - `checksum` `None` -> warning only.
@@ -542,6 +567,7 @@ All managers take `ctx` (the `AppContext`) in `__init__`. Methods marked "event"
 
 | Method | Args | Returns | Purpose |
 |---|---|---|---|
+| `get_database_path()` | - | `str` file path | `FREEDATA_DATABASE` or the app dir |
 | `get_database()` | - | `str` SQLAlchemy URL | Resolve DB path from `FREEDATA_DATABASE` or app dir |
 | `initialize_default_values()` | - | `None` | Seed `status` rows |
 | `database_repair_and_cleanup()` | - | `None` | `transmitting`->`failed`, VACUUM, REINDEX, integrity check |
@@ -554,19 +580,24 @@ All managers take `ctx` (the `AppContext`) in `__init__`. Methods marked "event"
 | `update_database_schema()` | - | `bool` | Add missing tables and columns |
 | `update_tables_schema()` | - | `bool` | Create missing tables |
 | `update_columns_schema()` | - | `bool` | `ALTER TABLE ADD COLUMN` for missing columns |
+| `update_indexes_schema()` | - | `bool` | Create model indexes an existing table lacks |
 
 ### `DatabaseManagerMessages` ([message_system_db_messages.py](../message_system_db_messages.py))
 
 | Method | Args | Returns | Purpose |
 |---|---|---|---|
-| `add_message(message_data, statistics, direction="receive", status=None, is_read=True, frequency=None)` | dict, dict, str, str, bool, float | `str` id or `None` | Insert message + stations + attachments (event) |
-| `get_all_messages(filters=None)` | dict | `list[dict]` | All messages; filters `id` (exact), `callsign` (substring in origin/via/destination), `origin_callsign`/`via_callsign`/`destination_callsign`/`direction` (substring) |
-| `get_all_messages_json(filters=None)` | dict | `dict` `{total_messages, messages}` | Wrapper with count |
+| `add_message(message_data, statistics, direction="receive", status=None, is_read=True, frequency=None, encrypted=False)` | dict, dict, str, str, bool, float, bool | `str` id or `None` | Insert message + stations + attachments (event) |
+| `get_all_messages(filters=None, attachment_data=True)` | dict, bool | `list[dict]` | All messages; filters `id` (exact), `callsign` (substring in origin/via/destination), `origin_callsign`/`via_callsign`/`destination_callsign`/`direction` (substring) |
+| `get_all_messages_json(filters=None, attachment_data=True)` | dict, bool | `dict` `{total_messages, messages}` | Wrapper with count |
 | `get_message_by_id(message_id)` | str | `dict` or `None` | Single message |
 | `get_message_by_id_adif(message_id)` | str | `str` ADIF or `None` | ADIF record: CALL (remote base call), QSO_DATE, TIME_ON, TIME_OFF (+`statistics.duration`), FREQ (MHz, default `14.000000`), MODE `DYNAMIC`, SUBMODE `FREEDATA`, COMMENT, GRIDSQUARE (origin station) |
-| `delete_message(message_id)` | str | `dict` `{status, message}` | Refuse with `{"status": "failure", "message": "Message is queued or transmitting"}` if `queued`/`transmitting`; otherwise delete attachments/links, then the message (event). Unknown id -> `"Message not found"` |
-| `update_message(message_id, update_data, frequency=None)` | str, dict, float | `dict` `{status, message}` | Update `status` (by name), `statistics` (+frequency), `body`, `is_read`, `attempt`, `priority` (event) |
-| `get_first_queued_message()` | - | `dict` or `None` | Oldest `queued` message by timestamp |
+| `delete_message(message_id, allow_queued=False)` | str, bool | `dict` `{status, message}` | Refuse with `{"status": "failure", "message": "Message is queued or transmitting"}` if `transmitting`, or `queued` without `allow_queued`; otherwise delete attachments/links, then the message (event). Unknown id -> `"Message not found"` |
+| `update_message(message_id, update_data, frequency=None)` | str, dict, float | `dict` `{status, message}` | Update `status` (by name), `statistics` (+frequency), `body`, `is_read`, `attempt`, `priority`, `encrypted` (event) |
+| `get_first_queued_message()` | - | `dict` or `None` | Next `queued` message in `QUEUE_ORDER` (priority, then timestamp) |
+| `get_queue()` | - | `list[dict]` | `transmitting` and `queued` outgoing messages, in sending order |
+| `send_last(message_id)` | str | `dict` `{status, message}` | Lower a queued message's priority below the others (event) |
+| `abort_unsent_messages()` | - | `list[str]` ids | `queued`/`transmitting` -> `aborted` (event) |
+| `message_log_csv()` | - | `dict` `{csv, file_name, total_messages}` | Message log (section 3) |
 | `increment_message_attempts(message_id, session=None)` | str, session | `None` | `attempt += 1` |
 | `set_message_to_queued_for_callsign(callsign)` | str | `dict` `{status, message}` | First `failed` message to callsign with `attempt < 10` -> `queued`, `attempt += 1` |
 
@@ -597,6 +628,9 @@ All managers take `ctx` (the `AppContext`) in `__init__`. Methods marked "event"
 | `get_station(callsign)` | str | `dict` or `None` (not found or error) | Station by callsign |
 | `update_station_info(callsign, new_info)` | str, any JSON | `bool` | Set `info` (creates station if needed) |
 | `update_station_location(callsign, gridsquare)` | str, str | `bool` | Set `location["gridsquare"]` with `flag_modified` (creates station if needed) |
+| `is_encryption_enabled(callsign)` | str | `bool` | Encryption switch of a station |
+| `any_encryption_enabled()` | - | `bool` | True if it is on for any station |
+| `set_encryption_enabled(callsign, enabled)` | str, bool | | Set the switch |
 
 ### `DatabaseManagerBroadcasts` ([message_system_db_broadcasts.py](../message_system_db_broadcasts.py))
 
@@ -610,6 +644,7 @@ All managers take `ctx` (the `AppContext`) in `__init__`. Methods marked "event"
 | `delete_broadcast_message_or_domain(id)` | str | `dict` | Delete one message by id, else all messages of domain `id` (event). `status` is `success`, `not_found` (neither matched) or `error` (exception) |
 | `check_missing_bursts()` | - | `dict` or `None` | First incomplete received broadcast due for a NACK |
 | `get_broadcast_per_id(id, get_object=False)` | str, bool | `dict`, with `get_object` a `SimpleNamespace` of the same fields, or `None` | Single broadcast, a snapshot read while the session is open |
+| `abort_queued_broadcasts()` | - | `list[str]` ids | Stop button: end the repeats (section 3) |
 | `increment_attempts(message_id)` | str | `None` | `attempts += 1` |
 | `increment_attempts_and_update_next_transmission(message_id)` | str | `None` | Attempts + backoff schedule; `max_attempts_reached` at 20 |
 | `mark_domain_as_read(domain)` | str | `int` | Set `is_read=True` for unread rows in domain (event only if something changed). Called by `PATCH /freedata/broadcasts/{domain}/read` |
@@ -624,16 +659,16 @@ All managers take `ctx` (the `AppContext`) in `__init__`. Methods marked "event"
 | `get_id()` | `str` | `origin_destination_timestamp` |
 | `to_dict()` | `dict` | Wire/DB dict with base64 attachments |
 | `to_payload()` | `str` | JSON string |
-| `message_received(ctx, data, statistics)` | `None` | Store received message |
-| `message_transmitted(ctx, data, statistics)` | `None` | Mark `transmitted`, store stats |
+| `message_received(ctx, data, statistics, encrypted=False, frequency=None, sender=None)` | `str` id or `None` | Store received message |
+| `message_transmitted(ctx, data, statistics, encrypted=False)` | `None` | Mark `transmitted`, store stats |
 | `message_failed(ctx, data, statistics)` | `None` | Mark `failed`, store stats |
 
 ### `SendMessageCommand` ([command_message_send.py](../command_message_send.py))
 
 | Method | Purpose |
 |---|---|
-| `set_params_from_api(apiParams)` | Build `MessageP2P` and insert it as `queued` |
-| `transmit()` | Pick oldest queued message, check channel, set `transmitting`, start ARQ ISS |
+| `set_params_from_api(apiParams)` | Build `MessageP2P` and insert it as `queued` (or `key_required`) |
+| `transmit()` | Pick the next queued message, check channel, set `transmitting`, start ARQ ISS |
 
 ---
 

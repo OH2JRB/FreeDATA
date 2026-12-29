@@ -46,7 +46,7 @@ If you need to change your default output then this can be done by specifying th
 pacmd set-default-sink 1
 ```
 
-As will above, setup the the audio source.
+As above, set up the audio source.
 
 ```bash
 pacmd list-sources | grep -e 'name:' -e 'index:' -e 'card:'
@@ -93,7 +93,7 @@ docker run --rm -it \
 
 The API has no login: anyone who can reach the port can key the transmitter, change the config and read or delete messages. To use the GUI from another computer, publish the port on the network with `-p 5000:5000` (or `5000:5000` in compose) only on a network you trust, or put an HTTPS reverse proxy with a login in front of it.
 
-A slightly more tidy method of provding the same config is via `docker compose`. Create a `docker-compose.yml` file with the following content:
+A slightly more tidy method of providing the same config is via `docker compose`. Create a `docker-compose.yml` file with the following content:
 
 ```yaml
 services:
@@ -114,13 +114,13 @@ services:
 This can then be run with:
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 And its logs viewed with:
 
 ```bash
-docker-compose logs -f
+docker compose logs -f
 ```
 
 ### Building the image yourself

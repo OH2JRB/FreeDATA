@@ -24,7 +24,7 @@ pytest works too (`testpaths = ["tests"]` is set in `pyproject.toml`):
 python -m pytest tests
 ```
 
-A full run takes about a minute. Both commands exit non-zero when a test fails.
+A full run takes about five minutes. Both commands exit non-zero when a test fails.
 
 > Before the shutdown change described in [architecture.md](architecture.md#13-appcontextstartup--shutdown),
 > `AppContext.shutdown()` called `os._exit(0)`, so the first `tearDownClass` ended the run with
@@ -111,13 +111,19 @@ A full run takes about a minute. Both commands exit non-zero when a test fails.
 | `test_shutdown_guard.py` | The exit guard names threads that would keep the server process alive, and a second SIGINT right after the first does not force the exit (`Server`: one Ctrl-C arrives twice through a launcher; a later one still forces it) ([architecture.md](architecture.md), section 1.2) | no |
 | `test_signal_detector.py` | `SignalDetector` finds transmissions by their power, and ARQ sessions use it where codec2 reports nothing (on `hl_disturbed` the OFDM modes do not sync) | no |
 | `test_stop_all.py` | The Stop button (`stop_all`): every transmission stops, the transmit queues are emptied, queued and transmitting messages and broadcasts become `aborted`; no NORM burst after the stop | no (mock context) |
+| `test_security_limits.py` | Limits on what other stations and web pages send: decompressed size, transfer size and number of receive sessions, safe received message ids, the sender check of encrypted messages, own broadcasts left unchanged, a second P2P `CONNECT` ignored and closed connections removed, HTTP requests on the socket interface; the bundled rigctld's listen address | no (mocks, temporary database) |
+| `test_irs_protocol_mismatch.py` | An IRS answering `ARQ_SESSION_OPEN` of another protocol version with the abort flag ends the session (finished event, modem no longer busy) | no (mock context) |
+| `test_log_to_temp.py` | The temp-directory log file: command line and environment switch, config value, file name, control characters removed, switching at runtime | no (subprocess) |
+| `test_codec2_bytes_per_frame.py` | `codec2.get_bytes_per_frame` closes the codec2 instance it opens, also on an error | no |
+| `test_kill_and_execute.py` | `helpers.kill_and_execute` kills only processes that run the binary, not ones with its path among their arguments | no (fake processes) |
 
 ## 3. Test environment isolation
 
 [`tests/testenv.py`](../../tests/testenv.py) creates a temporary directory per test process and:
 
 - sets `FREEDATA_DATABASE` to a database file inside it (only if the variable isn't already set);
-- provides `testenv.config_path()`, which returns a temporary copy of `config.ini.example`.
+- provides `testenv.config_path()`, which returns a temporary copy of `config.ini.example` with
+  `MODEM.enable_fsk` on (it is off by default).
 
 Every test module imports it **before** any `freedata_server` import and passes
 `testenv.config_path()` to `AppContext` / `CONFIG`. Without it, tests would rewrite the tracked
@@ -184,4 +190,4 @@ an ARQ transfer shows up as `{"arq-transfer-outbound": {...}}` on the ISS and
 
 ## 6. Gaps
 
-- The socket interface and radio backends are only partly covered (the TCP data port target, rigctld connecting, flrig connecting and polling, the set commands' results and logging); the command port has no tests, and the REST endpoints are tested only for `/`, `/config` and a few handlers called directly (`test_api_fixes.py`).
+- The socket interface and radio backends are only partly covered (the TCP data port target, recognising HTTP requests, rigctld connecting, flrig connecting and polling, the set commands' results and logging); the command port's commands have no tests, and only some REST endpoints are tested (through `test_server.py`, `TestClient` or handlers called directly).

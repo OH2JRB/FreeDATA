@@ -13,6 +13,7 @@ Files covered: [server.py](../server.py), [context.py](../context.py), [constant
 [explorer.py](../explorer.py), [adif_udp_logger.py](../adif_udp_logger.py),
 [wavelog_api_logger.py](../wavelog_api_logger.py), [helpers.py](../helpers.py), [install_paths.py](../install_paths.py),
 [frequency_list.py](../frequency_list.py),
+[limits.py](../limits.py), [callsign_blacklist.py](../callsign_blacklist.py),
 [maidenhead.py](../maidenhead.py), [exceptions.py](../exceptions.py), [serial_ports.py](../serial_ports.py),
 [list_ports_winreg.py](../list_ports_winreg.py), [\_\_init\_\_.py](../__init__.py) (empty).
 
@@ -45,7 +46,7 @@ file) or threads that hung at shutdown.
    - If the file does not exist, the directory is created and the bundled
      [config.ini.example](../config.ini.example) is copied there (message to stderr). If the template
      is missing or an `OSError` occurs, the process exits with code 1.
-2. **Logging** - `setup_logging(filename=<config dir>/freedata_server.log, level="INFO")`
+2. **Logging** - `setup_logging(filename=<config dir>/freedata_server.log, level="INFO", temp_filename=...)`
    ([log_handler.py](../log_handler.py)). The log file always lives next to the config file.
    A second log file, `<temp dir>/freedata_server_<YYYYMMDD_HHMMSS>.log` (plain text, no colour
    codes), is written when `--log-to-temp` is given, `FREEDATA_LOG_TO_TEMP` is 1/true/yes/on, or
@@ -91,6 +92,8 @@ file) or threads that hung at shutdown.
 
 ### 1.2 `main()`
 
+- On Windows `helpers.raise_process_priority()` moves a process at normal priority to above normal
+  (steadier RX audio, see [modem-audio-radio.md](modem-audio-radio.md)).
 - `host = config["NETWORK"]["modemaddress"] or "127.0.0.1"`, `port = int(config["NETWORK"]["modemport"])`
   (default 5000). A host that is not loopback (`helpers.is_loopback`) logs a `[NETWORK]` warning,
   as the API has no login.
@@ -128,13 +131,16 @@ file) or threads that hung at shutdown.
 [context.py](../context.py)
 
 `startup()`:
-1. `config_manager.read()`
+1. `config_manager.read()`, then `bandplan.check_bandplan()` and
+   `frequency_list.check_frequency_list()`.
 2. `websocket_manager.startWorkerThreads(self)` - starts the four WebSocket push threads.
 3. `modem_service.put("start")` - the service-manager runner thread then starts radio manager,
    modem and (optionally) socket interface.
 4. Database setup: `DatabaseManager(self)` -> `check_database_version()`,
    `initialize_default_values()`, `database_repair_and_cleanup()`; then
    `DatabaseManagerAttachments(self).clean_orphaned_attachments()`.
+5. If encryption is on for any station or the common key, `disable_reporting()` switches Explorer
+   and PSK Reporter reporting off ([encryption.md](encryption.md)).
 
 `shutdown()`:
 1. For every IRS session: `transmission_aborted()`; for every ISS session:
@@ -160,7 +166,7 @@ component. Construction order matters because several managers start threads in 
 |---|---|---|
 | `config_manager` | `CONFIG(self, config_file)` | Created first; reads + validates the config file. |
 | `constants` | the `constants` module | e.g. `ctx.constants.MODEM_VERSION`. |
-| `p2p_data_queue` | `Queue()` | No producer/consumer in the package outside `context.py`; referenced only by tests. |
+| `p2p_data_queue` | `Queue()` | Nothing in the package puts into it; `stop_all()` empties it. |
 | `state_queue` | `Queue()` | State/radio updates (see 2.2). |
 | `modem_events` | `Queue()` | Event bus output (see 2.2). |
 | `modem_fft` | `Queue()` | FFT data for the waterfall. |
@@ -174,6 +180,7 @@ component. Construction order matters because several managers start threads in 
 | `radio_manager` | `None` | Created only by the service manager (`start_radio_manager()` on `start`/`restart`); reset to `None` on `stop`/`restart`. API code must handle `None` (e.g. `POST /radio/` returns 503). |
 | `socket_interface_manager` | `None` | Set by the service manager if `SOCKET_INTERFACE.enable`. |
 | `rf_modem` | `None` (then `False` from `SM.__init__`) | `modem.RF` instance once started; `None` after stop. |
+| `station_keys` | `StationKeyStore(...)` | Pre-shared encryption keys, in memory only ([encryption.md](encryption.md)). |
 | `pskreporter` | `PSKReporter(self)` | PSK Reporter uploader; `enabled` is runtime only and `False` at every start. See [pskreporter.md](pskreporter.md). |
 | `message_system_db_manager` | `DatabaseManager(self)` | |
 | `message_system_db_attachments` | `DatabaseManagerAttachments(self)` | |
@@ -239,9 +246,8 @@ flowchart LR
     WS1 & WS2 & WS3 & WS4 --> CL[WebSocket clients]
 ```
 
-The WebSocket worker threads call `asyncio.run(client.send_text(...))` /
-`asyncio.run(client.send_bytes(...))` from the worker thread for each client; a client that raises is
-removed from its set.
+The WebSocket worker threads hand each send (`send_text` / `send_bytes`) to the server's event loop;
+a client whose send fails or times out is removed from its set (section 4.5).
 
 ---
 
@@ -253,7 +259,7 @@ Broadcasts dict events into a list of queues (in practice only `ctx.modem_events
 
 - `broadcast(data)`: if `ctx.TESTMODE`, also puts into `TESTMODE_EVENTS`. For each queue: while
   `qsize() > 10` the **oldest** event is removed (`get_nowait()`), then `put(data)`.
-- State: `lastpttstate` (dedupes PTT events).
+- State: `lastpttstate` (dedupes PTT events), `last_progress` (dedupes ARQ progress events).
 
 Event payloads are listed in section 6.
 
@@ -270,6 +276,10 @@ Holds mutable runtime state and pushes state snapshots to `state_queue`.
 | `is_modem_running` | `False` | |
 | `is_modem_busy` | Event, set (= not busy) | Managed via `setARQ/getARQ`. |
 | `is_beacon_running`, `is_away_from_key` | `False` | |
+| `is_pskreporter_enabled` | `False` | PSK Reporter uploads on (runtime only). |
+| `temp_log_file` | `temp_log_path()` | Temp-directory log file being written, `""` if none. |
+| `last_codec2_traffic` | `None` | `time.monotonic()` of the last codec2 signal heard; `channel_gate` holds off after it. |
+| `messages_in_transmit` | empty set | Message ids a `SendMessageCommand` is sending (`claim_/release_message_transmit`). |
 | `transmitting_event` | Event, set (= not transmitting) | Managed via `setTransmitting/isTransmitting`. |
 | `audio_dbfs` | `0` | |
 | `rx_audio_loss` | `{driver: 0, queue: 0, decoder: 0}` | RX audio blocks lost since the modem started (`modem.RF.publish_rx_audio_loss`) |
@@ -287,8 +297,8 @@ Holds mutable runtime state and pushes state snapshots to `state_queue`.
 | `set(key, value)` | `setattr`, then builds a `state-change` event and enqueues it only if it differs from the last one (`newstate`). |
 | `set_radio(key, value)` | Same for `radio-change` events (`newradio`). |
 | `sendStateUpdate(state)` | Raw enqueue. |
-| `get_state_event(changed)` | `{"type": "state"\|"state-change", is_modem_running, is_beacon_running, is_away_from_key, radio_status, channel_busy_slot, is_codec2_traffic, audio_dbfs, activities, is_modem_busy, rx_audio_loss}` |
-| `get_radio_event(changed)` | `{"type": "radio"\|"radio-change", radio_status, radio_frequency, radio_rf_level, radio_mode, s_meter_strength, radio_swr, radio_tuner}` |
+| `get_state_event(changed)` | `{"type": "state"\|"state-change", is_modem_running, is_beacon_running, is_away_from_key, is_pskreporter_enabled, radio_status, channel_busy_slot, channel_busy, is_codec2_traffic, audio_dbfs, activities, is_modem_busy, rx_audio_loss, temp_log_file}` |
+| `get_radio_event(changed)` | `{"type": "radio"\|"radio-change", radio_status, radio_frequency, radio_amateur_band, radio_rf_level, radio_mode, s_meter_strength, radio_swr, radio_tuner}` |
 | `get_radio_status()` | Same radio fields without `type`. |
 | `set_channel_slot_busy(array)` | Replaces `channel_busy_slot` and enqueues a `state-change` if any slot differs. |
 | `setTransmitting(bool)` / `isTransmitting()` / `waitForTransmission()` | `transmitting_event` cleared while transmitting; `waitForTransmission()` blocks until set. |
@@ -303,7 +313,8 @@ Holds mutable runtime state and pushes state snapshots to `state_queue`.
 | `stop_transmission(stop_retries=None)` | IRS: `transmission_aborted()` (kept for resume). ISS: `abort_transmission(send_stop=True, stop_retries=...)`; a session that sends `ARQ_STOP` ends itself and is removed by the schedule manager, any other is `transmission_aborted()` and removed. Sessions already `ABORTING`/`ABORTED` are skipped. |
 | `stop_count` | Counted up by each `stop_all()` (the Stop button). `SendMessageCommand.transmit` and `NormTransmissionISS.transmit_bursts` read it when they start and do not send once it has changed. |
 | `add_activity(data)` | Adds `timestamp` / `frequency` if missing, stores under random id, enqueues `self.newstate`. |
-| `register_/get_p2p_connection_session` | Dict management keyed by `session.session_id`; `get_*` returns `None` for unknown ids. |
+| `register_/get_p2p_connection_session` | Dict management keyed by `session.session_id`; `get_*` returns `None` for unknown ids. Registering first drops connections closed longer than `CLOSED_KEEP_SECONDS` (500 s). |
+| `make_room_for_irs_session()` | Called before a new IRS session: removes outdated ones and all but the newest `MAX_KEPT_RECEIVE_SESSIONS` (4) finished ones; `False` when `MAX_RUNNING_RECEIVE_SESSIONS` (4) are running ([limits.py](../limits.py)). |
 | `get_dxcall_by_session_id(id)` | Looks in ISS, IRS (`.dxcall`), then P2P (`.destination`); `None` if not found. |
 
 ### 4.3 ServiceManager (`SM`) - [service_manager.py](../service_manager.py)
@@ -361,13 +372,17 @@ Selects a rig backend from `RADIO.control` and mirrors radio parameters into the
 ### 4.5 WebsocketManager (`wsm`) - [websocket_manager.py](../websocket_manager.py)
 
 - Client sets: `events_client_list`, `fft_client_list`, `states_client_list`, `audio_rx_client_list`.
-- `handle_connection(websocket, client_list, event_queue)` (async): adds the client, then loops on
-  `receive_text()` until an exception, then removes it. `event_queue` is unused.
+- `handle_connection(websocket, client_list, event_queue)` (async): remembers the server's event loop,
+  adds the client, then loops on `receive_text()` until an exception, then removes it. `event_queue`
+  is unused.
 - `transmit_sock_data_worker(client_list, queue)`: JSON-encodes each non-empty item and sends text.
 - `transmit_sock_audio_worker(client_list, queue)`: sends `np.ndarray` items as raw bytes
   (`ndarray.tobytes()`); other item types are ignored.
 - `startWorkerThreads(app)`: events <- `modem_events`, states <- `state_queue`, fft <- `modem_fft`,
   audio <- `audio_rx_queue`.
+- `send_to_clients()`: each send runs on the server's event loop
+  (`asyncio.run_coroutine_threadsafe`); a client whose send fails or takes longer than
+  `SEND_TIMEOUT` (5 s) is dropped and its websocket closed, so the browser reconnects.
 - `shutdown()`: sets `shutdown_flag`, joins each thread with 0.5 s timeout.
 
 ### 4.6 ScheduleManager - [schedule_manager.py](../schedule_manager.py)
@@ -407,7 +422,8 @@ Defined in `CONFIG.config_types`; example values from [config.ini.example](../co
 | | `respond_to_cq` | bool | `True` |
 | | `iaru_region` | int | `0` (all regions; 1, 2 or 3 for one IARU region, used by the amateur band check for encrypted messages) |
 | | `enable_callsign_blacklist` | bool | `False` |
-| | `callsign_blacklist` | list | `[]` |
+| | `callsign_blacklist` | list | `[]` - case-insensitive regular expressions ([callsign_blacklist.py](../callsign_blacklist.py)) |
+| | `enable_log_to_temp` | bool | `False` |
 | AUDIO | `input_device` | str | `5a1c` |
 | | `output_device` | str | `bd6c` |
 | | `rx_audio_level` | int | `0` |
@@ -441,6 +457,16 @@ Defined in `CONFIG.config_types`; example values from [config.ini.example](../co
 | | `tx_delay` | int | `50` |
 | | `enable_fsk` | bool | `False` (the FSK modes, see [arq-sessions.md](arq-sessions.md), section 4.1) |
 | | `enable_high_rate` | bool | `True`, also when added to an older config (`CONFIG.setting_defaults`; the higher code rates, see [arq-sessions.md](arq-sessions.md), section 4.2) |
+| CHANNEL | `enable_listen_before_talk` | bool | `True` (listen before talk; times in seconds) |
+| | `listen_time` | int | `2` |
+| | `freedata_holdoff` | int | `8` |
+| | `random_delay` | int | `3` |
+| | `freedata_max_wait` | int | `60` |
+| | `other_busy_wait` | int | `5` |
+| | `beacon_max_wait` | int | `10` |
+| | `cq_reply_holdoff` | int | `1` |
+| | `cq_reply_max_wait` | int | `15` |
+| | `cq_reply_random_delay` | int | `5` |
 | SOCKET_INTERFACE | `enable` | bool | `False` |
 | | `host` | str | `127.0.0.1` |
 | | `cmd_port` | int | `9000` |
@@ -470,8 +496,8 @@ Defined in `CONFIG.config_types`; example values from [config.ini.example](../co
 2. `config_exists()` - `parser.read(file)`; returns `True` if a file was read.
 3. `validate_config()` - **rewrites the file structure**:
    - removes sections and keys not present in `config_types` (logged);
-   - adds missing sections/keys with defaults by type: `list -> "[]"`, `bool -> "False"`,
-     `int -> "0"`, `str -> ""`;
+   - adds missing sections/keys with the value in `setting_defaults` (`MODEM.enable_high_rate` and
+     `[CHANNEL]`), else by type: `list -> "[]"`, `bool -> "False"`, `int -> "0"`, `str -> ""`;
    - writes the file (`write_to_file()`).
 4. `read()` - builds `{section: {key: value}}` and converts each value via `handle_setting()`.
 
@@ -495,8 +521,9 @@ Unknown keys log `[CFG] key error ...` and return `None`.
   and raises `ValueError` on mismatch; then each value is converted with `handle_setting(..., True)`,
   stored in the parser and `write_to_file()` is called (creates the directory if needed, writes,
   re-reads, sets `ctx.config`, returns the dict or `False`).
-- Runtime application: the config API route (`api/config.py`) writes the new config and then puts
-  `"restart"` into `ctx.modem_service`. The service manager's restart handler stops modem, radio
+- Runtime application: the config API route (`api/config.py`) merges the sent settings into the
+  stored config, writes it and, unless only the `GUI` section or `NO_RESTART_SETTINGS`
+  (`STATION.enable_log_to_temp`, `respond_to_cq`) changed, puts `"restart"` into `ctx.modem_service`. The service manager's restart handler stops modem, radio
   manager and socket interface, calls `config_manager.read()`, and starts them again. Components
   that read `ctx.config_manager.config[...]` on each use (scheduler jobs, explorer, loggers) see the
   new values immediately after the write.
@@ -517,6 +544,8 @@ clients on the events WebSocket.
 | `send_arq_session_new(outbound, session_id, dxcall, total_bytes, state)` | `{"type": "arq", "arq-transfer-<outbound\|inbound>": {session_id, dxcall, total_bytes, state}}` |
 | `send_arq_session_progress(outbound, session_id, dxcall, received_bytes, total_bytes, state, speed_level, statistics=None, mode=None)` | `{"type": "arq", "arq-transfer-<dir>": {session_id, dxcall, received_bytes, total_bytes, state, speed_level, mode, statistics}}` - `mode` is the FREEDV_MODE name of the speed level's data mode (`SPEED_LEVEL_DICT`). An event identical to the session's last one (all fields but `statistics`) is not sent: the receiving station reports each burst both at its last frame and at the burst ACK, and resent bursts repeat; `send_arq_session_new` and `send_arq_session_finished` reset it (`forget_progress`) |
 | `send_arq_session_finished(outbound, session_id, dxcall, success, state, data=False, statistics=None)` | `{"type": "arq", "arq-transfer-<dir>": {session_id, dxcall, statistics, success, state, data}}` - `data` is base64 (dicts are JSON-encoded first); `False` if no data. |
+| `send_encryption_key_required(callsign, reason)` | `{"type": "encryption", "status": "key_required", "callsign": callsign, "reason": reason}` - `reason` is `send`, `receive` or `wrong_key` |
+| `send_encryption_amateur_band(callsign, frequency)` | `{"type": "encryption", "status": "amateur_band", "callsign": callsign, "frequency": frequency}` |
 | `config_changed()` | `{"type": "config", "config": "changed"}`, from `POST /config/` after a write |
 | `modem_started()` | `{"freedata_server": "started"}` |
 | `modem_restarted()` | `{"freedata_server": "restarted"}` |
@@ -542,7 +571,7 @@ when the scheduler starts.
 | `pskreporter_upload` | 60 | `ctx.pskreporter.enabled`; `flush()` itself uploads at most every 300 s | `ctx.pskreporter.flush()` sends pending spots to PSK Reporter |
 | `transmitting_beacon` | 600 | not ARQ busy, `is_beacon_running`, modem running | `command_beacon.BeaconCommand(ctx).run()` |
 | `beacon_cleanup` | 600 | always | `DatabaseManagerBeacon.beacon_cleanup_older_than_days(2)` |
-| `update_transmission_state` | 10 | always | IRS sessions idle > 90 s: removed from the state manager if `ENDED`, otherwise set to `RESUME` (unless already `RESUME`). ISS sessions idle > 90 s in `ABORTED`/`FAILED` are removed. |
+| `update_transmission_state` | 10 | always | IRS sessions idle > 90 s (4 times that on FSK, `FSK_TIMEOUT_FACTOR`): removed from the state manager if `ENDED`, otherwise set to `RESUME` (unless already `RESUME`). ISS sessions idle > 90 s in `ABORTED`/`FAILED` are removed. |
 | `check_missing_broadcast_bursts` | 20 | `EXP.enable_groupchat`, modem running and no ARQ session or P2P connection (`norm_may_transmit()`) | `DatabaseManagerBroadcasts.check_missing_bursts()`; if any, increment attempts and send a NORM NACK burst via `NormTransmission.create_and_transmit_nack_burst()` |
 | `check_queued_messages` | 20 | `EXP.enable_groupchat`, modem running and no ARQ session or P2P connection (`norm_may_transmit()`) | First queued broadcast -> increment attempts -> `NormTransmissionISS.retransmit_data(msg)` |
 
@@ -552,11 +581,13 @@ Most jobs catch exceptions and `print()` them.
 
 ## 8. Logging
 
-[log_handler.py](../log_handler.py) `setup_logging(filename="", level="DEBUG")`:
+[log_handler.py](../log_handler.py) `setup_logging(filename="", level="DEBUG", temp_filename="")`:
 - stdlib `dictConfig` with a colored structlog `ConsoleRenderer` on stdout and, when `filename` is
   given, a `RotatingFileHandler` (10 MB, 10 backups) with a plain renderer.
 - structlog configured with log level, positional-argument formatting, ISO timestamps, stack/exception
   rendering, stdlib `LoggerFactory`/`BoundLogger`, logger caching.
+- `temp_filename`, and later `set_temp_logging()`, add a plain file in the temp directory with control
+  characters stripped (section 1.1).
 - Installs `sys.excepthook` that logs uncaught exceptions (except `KeyboardInterrupt`).
 - Returns a structlog logger. `server.py` calls it with level `INFO`.
 
@@ -601,7 +632,14 @@ Most jobs catch exceptions and `print()` them.
   `return_key_from_object`, `bool_to_string`; HMAC token-file helpers (`get_hmac_salt`,
   `search_hmac_salt`, `delete_last_line_from_hmac_list`, `check_if_file_exists`) using `hmac/` files;
   bit/flag helpers (`set_bit`, `get_bit`, `set_flag`, `get_flag`); `find_binary_paths()` (the install's
-  `lib/hamlib/bin/`, then optionally PATH/Hamlib dirs, default `rigctld`); `kill_and_execute()` and `kill_process()` via psutil.
+  `lib/hamlib/bin/`, then optionally PATH/Hamlib dirs, default `rigctld`); `kill_and_execute()` (first kills the processes that run that same binary, `is_process_of_binary()`) and `kill_process()` via psutil;
+  `is_loopback()`, `browsable_host()`, `raise_process_priority()`.
+- **[limits.py](../limits.py)** - bounds on data from other stations: `MAX_TRANSFER_BYTES` (10 MiB, a
+  larger ARQ transfer is refused), `MAX_DECOMPRESSED_BYTES` (32 MiB; `inflate()`, `gunzip()`, `unlzma()`
+  raise `DecompressionError`), and the receive session limits (4 running, 4 finished kept).
+- **[callsign_blacklist.py](../callsign_blacklist.py)** - `matching_entry()`: each entry is a
+  case-insensitive regular expression that must match the whole call sign, with or without its SSID;
+  `invalid_entries()` is used by `POST /config/`.
 - **[install_paths.py](../install_paths.py)** - `base_dir()`, `lib_dir(*parts)`, `data_dir(*parts)`: where
   the bundled `lib/` and `data/` files are. The package directory from source or pip; its parent in a
   Nuitka standalone build (modules in `<dist>/freedata_server/`, data files in `<dist>/lib/` and

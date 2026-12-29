@@ -31,6 +31,7 @@ data was sent.
 | [command_message_send.py](../command_message_send.py) | Picks the encrypted type when `encryption_wanted()`, holds messages without a key |
 | [message_system_db_encryption.py](../message_system_db_encryption.py) | `DatabaseManagerEncryption`: pending received messages, messages waiting for a key |
 | [message_system_db_station.py](../message_system_db_station.py) | `is_encryption_enabled`, `set_encryption_enabled` |
+| [bandplan.py](../bandplan.py) | `on_amateur_band`: keeps encrypted messages off the amateur bands |
 | [api/freedata.py](../api/freedata.py) | `/freedata/station/{callsign}/encryption` and `/freedata/encryption/common-key` endpoints |
 | [api/config.py](../api/config.py) | Calls `common_key_changed()` when `POST /config` switches the common key setting on |
 
@@ -123,6 +124,11 @@ flowchart TD
     R -. PUT key .-> Q
 ```
 
+- **Amateur bands.** An encrypted message is not sent while the radio frequency is on an
+  amateur band of `STATION.iaru_region` (0, not set: of any region). It is set to `failed`
+  and the event `{"type": "encryption", "status": "amateur_band", "callsign", "frequency"}`
+  is sent. The frequency is checked before and again after the wait for a clear channel.
+  Without a known frequency (no rig control) nothing is blocked.
 - Whether to encrypt is decided when the message is **transmitted**, not when it is
   queued. A message queued before encryption was turned on is sent encrypted.
 - `key_required` is a message status that `get_first_queued_message()` skips, so a
@@ -151,6 +157,10 @@ key decrypts is stored as a received message, keeping its original statistics an
 frequency, and removed from the pending table. If messages are pending and the key
 decrypts **none** of them, the key is rejected (400) and not stored. Decrypting
 received messages doesn't require turning encryption on for the station.
+
+A decrypted message that names another station than its sender as origin is stored, but not
+marked as encrypted. One that expands beyond 32 MiB when inflated is dropped
+([limits.py](../limits.py)).
 
 ## Database (schema version 2)
 

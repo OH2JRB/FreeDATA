@@ -158,7 +158,7 @@ What the user sees on failure: the modal just shows red badges ("disconnected", 
 | Modal id | Opened by | What it does | API |
 |---|---|---|---|
 | `#modemCheck` | on page load when a check is not green (section 2); left-navbar health button | Startup/system check (section 2) | `GET /version`, `/modem/start`, `/modem/stop`, `GET /radio` (Test Hamlib), `POST /config` |
-| `#dxStationInfoModal` | `chat_screen.vue`, `grid/grid_active_heard_stations.vue` | Read-only list of `station.stationInfo.info` for a remote station, plus a "preview" note | (data loaded by the opener) |
+| `#dxStationInfoModal` | `chat_screen.vue`, `grid/grid_active_heard_stations.vue` (both buttons are hard-coded `disabled`) | Read-only list of `station.stationInfo.info` for a remote station, plus a "preview" note | (data loaded by the opener) |
 | `#deleteChatModal` | graph button in the `chat_screen.vue` header (also reloads the beacon data of the selected callsign with `loadBeaconData()`) | Beacon SNR histogram (Bar chart from `chat.beaconLabelArray` / `beaconDataArray`) and "Delete chat" button -> `deleteCallsignFromDB(chat.selectedCallsign)` | via [messagesHandler.js](../src/js/messagesHandler.js) |
 | `#deleteBroadcastModal` | graph button in the `broadcasts_screen.vue` header (opens the modal only) | Header shows `broadcast.selectedDomain`; "Delete broadcast domain" -> `deleteBroadcastDomainFromDB(broadcast.selectedDomain)` | via [broadcastsHandler.js](../src/js/broadcastsHandler.js) |
 | `#messageInfoModal` | `chat_messages_sent.vue`, `chat_messages_received.vue` (clear `messageInfoById`, then await `requestMessageInfo()`) | Statistics of `chat.messageInfoById` (bpm/bps, duration, size) and SNR/speed line+bar chart | `GET /freedata/messages/{id}` |
@@ -166,6 +166,7 @@ What the user sees on failure: the modal just shows red badges ("disconnected", 
 | `#broadcastMessageInfoModal` | `broadcast_message_*` components | Details of `broadcast.selectedMessage` (id, type, timestamps, origin, grid, payload size, bursts) | - |
 | `#audioModal` | `grid/grid_tune.vue` | Audio tuning: "Transmit test frame" (`#audioModalSendTestFrame`, `sendModemTestFrame()`, `POST /modem/send_test_frame`), RX/TX level sliders (`#audioModalLevelRX` / `#audioModalLevelTX`, -30..20 dB, `AUDIO.rx_audio_level` / `tx_audio_level`, `@change=onChange`), sine tone start/stop (`#audioModalSineToneStart` / `Stop`, `sendSineTone(true/false)`) | `POST /config` on slider release |
 | `#stationInfoModal` | left-navbar station button (disabled) | Edit own station info (name, city, age, radio, antenna, website, email, social media, comments); fetch on `show.bs.modal` and on mount; Save -> `setStationInfoByCallsign("<mycall>-<myssid>")` | `GET/POST /freedata/station/{callsign}` via [stationHandler.js](../src/js/stationHandler.js) |
+| `#encryptionModal` | the lock button in the chat header, *key required* badges, `key_required` events | Separate component [chat_encryption_modal.vue](../src/components/chat_encryption_modal.vue) (documented with chat) | `/freedata/station/{callsign}/encryption` |
 | `#newBroadcastModal` | `broadcast_domains.vue` | Separate component [broadcast_modal.vue](../src/components/broadcast_modal.vue) (documented with broadcasts) | - |
 
 Note: `main_modals.vue` calls `fetchMyStationInfo()` in `onMounted`, i.e. a `GET /freedata/station/<mycall>-<myssid>` at startup (with whatever `mycall` is in the store at that time).
@@ -346,7 +347,7 @@ No settings; buttons open external sites with `window.open(url, "_blank")` (webs
 
 ### 4.4 Server keys not editable in the GUI
 
-`STATION.ssid_list`, `STATION.enable_stats`, `RIGCTLD.path`, `RIGCTLD.command`, `MODEM.enable_morse_identifier`, the whole `SOCKET_INTERFACE` section. They round-trip unchanged through `GET`/`POST /config`. (`STATION.enable_stats` is in the GUI `defaultConfig` as `false`.)
+`STATION.ssid_list`, `STATION.enable_stats`, `RIGCTLD.path`, `RIGCTLD.command`, `MODEM.enable_morse_identifier`, `NETWORK.allowed_hosts`, the whole `SOCKET_INTERFACE` and `CHANNEL` sections (`FREQUENCIES` is edited in the dashboard's frequency selection, not here). They round-trip unchanged through `GET`/`POST /config`. (`STATION.enable_stats` is in the GUI `defaultConfig` as `false`.)
 
 ### 4.5 serialStore ([serialStore.js](../src/store/serialStore.js))
 
@@ -374,7 +375,7 @@ Chat / Broadcast badges: `chat.totalUnreadMessages`, `broadcast.totalUnreadMessa
 | PTT (`bi-broadcast-pin`) | `state.ptt_state` | red when true |
 | Modem busy (`bi-cpu`) | `state.busy_state` | red when true |
 | Temp-folder log (`bi-journal-text`) | `state.temp_log_file` | green with "Logging also to <path>" in its tooltip while the server's temp-folder log is on, grey otherwise (Settings, Station) |
-| Frequency (lg+ only) | `state.frequency / 1000` | "N kHz" |
+| Frequency (lg+ only) | `state.frequency / 1000` | "N kHz"; red while `state.encryption_band_blocked` (an encrypted message was held back on an amateur band) |
 | Speed level (lg+ only) | `state.speed_level` 0-7 | `bi-reception-0..4` icon; the high-rate levels 5, 6, 7 show the bars of their fallback levels 1, 2, 3 |
 | Total bytes (lg+ only) | `state.arq_total_bytes` | number |
 | Direction | `state.arq_is_receiving` | "from" / "to" |
@@ -389,7 +390,7 @@ Observed in code; not runtime-verified unless stated.
 
 1. **Every non-GUI setting change restarts the modem.** `POST /config` queues a restart whenever a section other than `GUI` changed (server side, [config.py](../../freedata_server/api/config.py)); GUI-only keys, the temp-folder log switch and Respond to CQ do not restart. There is no debounce or batching; each `@change` posts the changed settings at once, and the resulting `restarted` event runs `loadAllData()` again.
 2. **Config reloads are frequent.** `getRemote()` no longer POSTs, but it still runs through `loadAllData()` on every `/states` (re)connect, on modem `started`/`restarted` and on every left-navbar click, so the full config (and messages, devices, radio status) is re-fetched each time.
-3. **Unreachable or dead UI**: the station info button in the left navbar is hard-coded `disabled`, so `#stationInfoModal` cannot be opened from the UI. The Hamlib "Rigctld command" field is disabled and never filled, and its copy button has no handler.
+3. **Unreachable or dead UI**: the station info button in the left navbar is hard-coded `disabled`, so `#stationInfoModal` cannot be opened from the UI; the callsign buttons that would open `#dxStationInfoModal` are disabled too. The Hamlib "Rigctld command" field is disabled and never filled, and its copy button has no handler.
 4. **Shared keys across tabs**: `RADIO.ptt_port`, `serial_dtr` and `serial_rts` are edited both in Hamlib and in Serial PTT, with different labels (`OFF`/`ON` vs `LOW`/`HIGH`). `RADIO.serial_port` / `ptt_port` each have both a select and a free-text input bound to the same key.
 5. **Invalid callsign revert depends on the server.** `validateCall()` reverts an invalid callsign by calling `getRemote()`. If that GET fails, the invalid value stays in the store; the next save is then rejected by the server (400, shown as a toast) and the config is reloaded.
 6. **Number fields**: only the four port fields use the shared `rememberNumber` / `onNumberChange` helper; other numeric values are selects or ranges and are not covered.

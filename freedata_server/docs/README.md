@@ -5,8 +5,8 @@
 FastAPI REST/WebSocket API (consumed by `freedata_gui`) and an optional
 VARA-style TCP socket interface.
 
-These documents describe the code as it currently is. Each one ends with a list
-of known issues and oddities that remain in the source.
+These documents describe the code as it currently is. Most end with a list
+of known issues, limitations or gaps that remain in the source.
 
 ## Contents
 

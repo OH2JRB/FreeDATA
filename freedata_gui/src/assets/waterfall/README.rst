@@ -2,12 +2,6 @@
 HTML Canvas/WebSockets Waterfall
 ********************************
 
-This is a small experiment to create a waterfall plot with HTML Canvas and WebSockets to stream live FFT data from an SDR:
+``spectrum.js`` draws a waterfall plot on an HTML canvas. It is a copy of Jeppe Ledet-Pedersen's "HTML Canvas/WebSockets Waterfall", released under the MIT license (see ``LICENSE``), with changes made for FreeDATA. It is an ES module (``export function Spectrum``), and the colormaps are at the end of the same file.
 
-.. image:: img/waterfall.png
-
-``spectrum.js`` contains the main JavaScript source code for the plot, while ``colormap.js`` contains colormaps generated using ``make_colormap.py``.
-
-``index.html``, ``style.css``, ``script.js`` contain an example page that receives FFT data on a WebSocket and plots it on the waterfall plot.
-
-``server.py`` contains a example `Bottle <https://bottlepy.org/docs/dev/>`_ and `gevent-websocket <https://pypi.org/project/gevent-websocket/>`_ server that broadcasts FFT data to connected clients. The FFT data is generated using `GNU radio <https://www.gnuradio.org/>`_ using a USRP but it should be fairly easy to change it to a different SDR.
+The FreeDATA GUI does not use the original experiment's example page or server. ``../../js/waterfallHandler.js`` creates a ``Spectrum`` for each waterfall canvas and feeds it the FFT data that the FreeDATA server sends on its ``/fft`` WebSocket. See `the dashboard documentation <../../../docs/dashboard-grid.md>`_.

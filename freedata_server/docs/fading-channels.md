@@ -58,7 +58,8 @@ conditions, not a worst case.
 Share of frames decoded, 20 frames per cell, seed 1. Payload bps is the payload
 bit rate of one burst on the air, preamble and postamble included. The modes of
 the ARQ speed levels (`arq_session.SPEED_LEVEL_DICT`) are in bold.
-`signalling` is DATAC13 and `signalling_ack` is DATAC14.
+`signalling` is DATAC13 and `signalling_ack` is DATAC14. The higher-code-rate modes of speed levels 5 to 7
+were added later and are not in these tables; see [arq-sessions.md](arq-sessions.md), sections 4.2 and 4.3.
 
 ### `awgn`: no fading, noise only (Doppler spread 0 Hz, delay 0 ms)
 
@@ -163,7 +164,7 @@ the ARQ speed levels (`arq_session.SPEED_LEVEL_DICT`) are in bold.
 
 - **The OFDM modes stop working between 3 and 7 Hz of Doppler spread**, whatever the
   SNR. That covers every HF mode FreeDATA uses, including the ARQ signalling
-  modes (DATAC13, DATAC14) and the most robust speed level (DATAC4). On the
+  modes (DATAC13, DATAC14) and the most robust OFDM speed level (DATAC4). On the
   auroral presets (10 and 30 Hz) nothing decodes, so no ARQ session can even
   start. More SNR does not help: the receiver cannot follow the channel.
 - **Up to about 2 Hz the modes behave as designed**; the mid-latitude presets
@@ -178,6 +179,7 @@ the ARQ speed levels (`arq_session.SPEED_LEVEL_DICT`) are in bold.
   most promising way to get through auroral paths.
 - Because the speed level is chosen from the SNR alone, FreeDATA would pick
   DATAC1 or faster on a strong auroral signal, which then fails completely.
+  (Since then, sessions also step down after failures, to FSK if enabled: section 8, "In ARQ".)
 - `data_ofdm_250` (a copy of DATAC4, not used by the ARQ speed levels) used to
   decode nothing, even on a clean channel at 30 dB. Its config took DATAC4's
   `timing_mx_thresh` of 0.5, but codec2's DATAC4 also has a receive bandpass
@@ -214,7 +216,7 @@ the ARQ speed levels (`arq_session.SPEED_LEVEL_DICT`) are in bold.
 The FSK finding above suggests an FSK mode with longer symbols for auroral
 paths. `tools/channel_sim.py` has a list of candidates, `FSK_CANDIDATES`, opened
 directly from codec2's FSK_LDPC mode (`freedv_open_advanced`); FreeDATA itself
-has none of them. All fit in about 500 Hz, like `data_ofdm_500`.
+had none of them then (`fsk4_50w` is now `data_fsk4_50`, section 8). All fit in about 500 Hz, like `data_ofdm_500`.
 
 | Candidate | Tones | Symbol rate | Symbol length | Tone spacing | LDPC code | Bandwidth | Payload | Payload bps |
 |---|---|---|---|---|---|---|---|---|
@@ -225,7 +227,7 @@ has none of them. All fit in about 500 Hz, like `data_ofdm_500`.
 | `fsk4_25` | 4 | 25 baud | 40 ms | 100 Hz | H_256_512_4 | 350 Hz | 30 bytes | 22 |
 | `fsk4_100_long` | 4 | 100 baud | 10 ms | 100 Hz | H_1024_2048_4f | 500 Hz | 126 bytes | 97 |
 
-For comparison, `datac4` (the most robust ARQ speed level) carries 80 bps and
+For comparison, `datac4` (the most robust OFDM speed level) carries 80 bps and
 `data_vhf_1` (4FSK, 200 baud, 400 Hz spacing) 176 bps.
 
 ### Measurements
@@ -503,7 +505,7 @@ The `fsk4_50w` candidate is now a FreeDATA mode, `FREEDV_MODE.data_fsk4_50`
 | Bandwidth | about 550 Hz, FFT slot 3 like `datac4` and `data_ofdm_500` |
 | LDPC code | `H_256_512_4` |
 | Frame | 32 bytes (30 of payload, 2 of CRC), 5.44 s, no preamble or postamble |
-| Payload rate | 44 bps; 34 bps as an ARQ burst (7 bytes of burst header) |
+| Payload rate | 44 bps; 31 bps as an ARQ burst (9 bytes of burst header) |
 
 Where it is:
 
@@ -684,9 +686,10 @@ by one and the burst frames gained two bytes.
 - **Fallback from failures.** The ISS moves the session to FSK when a signalling
   frame (`ARQ_SESSION_OPEN`, `ARQ_SESSION_INFO`) goes unanswered twice in DATAC13,
   or when two bursts at `datac4` fail; failed bursts at the higher levels step
-  down to `datac4` first. The IRS steps down as well when OFDM frames arrive but
-  fail to decode (rx status 10, twice since its last answer): to `datac4`, held
-  there for three answers whatever the SNR says, or from `datac4` to FSK. In the
+  down to `datac4` first (a higher-code-rate level to its lower code rate). The
+  IRS steps down as well when OFDM frames arrive but fail to decode (rx status
+  10, twice since its last answer): one level at a time, held at or below it for
+  three answers whatever the SNR says, and from `datac4` to FSK. In the
   simulator that happens on `hl_moderate`. On `hl_disturbed` the OFDM modes do
   not even sync, so codec2 reports nothing; there the IRS hears the burst by its
   power instead (see "Detecting frames codec2 does not see" below) and falls
@@ -719,7 +722,7 @@ by one and the burst frames gained two bytes.
   frame length is added for the IRS's ACK timer. These are the longest waits;
   with the early decoder the answer usually comes much sooner. The IRS waits
   four times its `TIMEOUT_CONNECT` (55 s) and `TIMEOUT_DATA` (90 s) on FSK, since
-  one ISS attempt there takes about 37 s, and the schedule manager keeps quiet
+  one ISS attempt there takes about 43 s, and the schedule manager keeps quiet
   FSK sessions four times as long before it sets them to `RESUME`.
 - **Session setup.** On FSK the session open, info and stop frames and their
   answers go out twice in one transmission; the receiver drops the second copy

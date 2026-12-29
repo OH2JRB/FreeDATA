@@ -7,9 +7,9 @@ Files covered:
 | Area | Files |
 |---|---|
 | Modem orchestration | [modem.py](../modem.py) |
-| TX / RX DSP | [modulator.py](../modulator.py), [demodulator.py](../demodulator.py) |
+| TX / RX DSP | [modulator.py](../modulator.py), [demodulator.py](../demodulator.py), [fsk_early.py](../fsk_early.py), [signal_detector.py](../signal_detector.py) |
 | codec2 binding | [codec2.py](../codec2.py), [codec2_filter_coeff.py](../codec2_filter_coeff.py), `lib/codec2/` |
-| Audio | [audio.py](../audio.py), [audio_buffer.py](../audio_buffer.py) |
+| Audio | [audio.py](../audio.py), [audio_buffer.py](../audio_buffer.py), [audio_backend.py](../audio_backend.py) |
 | CW / test tone | [cw.py](../cw.py), [command_transmit_sine.py](../command_transmit_sine.py) |
 | Radio control | [radio_manager.py](../radio_manager.py), [rigctld.py](../rigctld.py), [flrig.py](../flrig.py), [serial_ptt.py](../serial_ptt.py), [rigdummy.py](../rigdummy.py) |
 
@@ -135,7 +135,7 @@ On macOS both `.dylib` files match the glob; whichever `CDLL` accepts first is u
 
 Because `datac13`/`datac14` share values with `signalling`/`signalling_ack`, Python's `Enum` makes them aliases: iterating `FREEDV_MODE` (and `len(FREEDV_MODE)`) yields 13 members, and `FREEDV_MODE.datac13 is FREEDV_MODE.signalling`.
 
-Helpers: `freedv_get_mode_value_by_name(name)`, `freedv_get_mode_name_by_value(value)`, `open_instance(mode)`, `get_bytes_per_frame(mode)` (opens a new instance on every call; the code has a `TODO add close session`).
+Helpers: `freedv_get_mode_value_by_name(name)`, `freedv_get_mode_name_by_value(value)`, `open_instance(mode)`, `get_bytes_per_frame(mode)` (opens an instance for the query and closes it).
 
 `FREEDV_MODE_USED_SLOTS` maps modes to a 5-element boolean list matching the 5 FFT slots in `audio.SLOT_RANGES`; used by ARQ speed levels.
 
@@ -172,7 +172,7 @@ BPF prototypes come from `codec2_filter_coeff.generate_filter_coefficients(Fs, b
 | `freedv_gen_crc16` | modulator CRC (`argtypes = [c_char_p, c_int]`, `restype = c_ushort`) |
 | `freedv_nin`, `freedv_rawdatarx`, `freedv_get_rx_status` | demodulator loop |
 | `freedv_set_frames_per_burst`, `freedv_set_sync` | demodulator setup / sync reset (OFDM modes only) |
-| `freedv_close` | closing FSK instances replaced by the receiver restart |
+| `freedv_close` | closing FSK instances replaced by the receiver restart, and the one `get_bytes_per_frame` opens |
 | `freedv_get_modem_stats` | SNR |
 | `freedv_get_mode`, `freedv_get_modem_symbol_rate` | converting the FSK modes' SNR to 3 kHz (`snr_correction_db`) |
 | `freedv_get_modem_extended_stats` (`MODEMSTATS` struct) | frequency offset (`foff`) and scatter (`rx_symbols`) |
@@ -292,15 +292,16 @@ Initial state (constructor):
 
 | `EXP.enable_vhf` | Decoded modes |
 |---|---|
-| false | `signalling`, `signalling_ack`, `datac4`, `data_fsk4_50` |
+| false | `signalling`, `signalling_ack`, `datac4`, and `data_fsk4_50` with `MODEM.enable_fsk` |
 | true | `data_vhf_1`, `signalling`, `signalling_ack` |
 
 `set_decode_mode(modes_to_decode=None, is_arq_irs=False, is_p2p_connection=False)` resets all to false, then:
 
 - `signalling` always on; `data_vhf_1` on if `enable_vhf`
 - `signalling_ack` off only when `is_arq_irs and not is_p2p_connection`
-- `datac4` always on; `data_fsk4_50` always on unless `enable_vhf` (0.05 s of CPU per minute of audio, `datac4` 0.31 s)
+- `datac4` always on; `data_fsk4_50` on unless `enable_vhf` (0.05 s of CPU per minute of audio, `datac4` 0.31 s)
 - applies the `{mode_value: bool}` overrides in `modes_to_decode`
+- `data_fsk4_50` off whatever was asked when `MODEM.enable_fsk` is off (`config.fsk_modes_enabled`)
 
 Callers: [arq_session_irs.py](../arq_session_irs.py), [arq_session_iss.py](../arq_session_iss.py), [p2p_connection.py](../p2p_connection.py).
 
@@ -482,7 +483,7 @@ The backends add the details of a failure: rigctld logs `rigctld did not set <wh
 
 - Config: `RIGCTLD.ip`, `RIGCTLD.port`, `RADIO.ptt_mode`; socket timeout 3 s.
 - On init, `start_connecting(start_bundled_service=True)` starts the `rigctld connect` daemon thread and returns. In it, `rigctld_bundle` first restarts the service (`restart_service()`: `stop_service()` + `start_service()`, skipped or undone after `disconnect()`), then `connect()` runs.
-- `rigctld_bundle`: `start_service` finds `rigctld` via `helpers.find_binary_paths(..., search_system_wide=True)` (the bundled `lib/hamlib/bin/` of the install first, then PATH and the usual system and Hamlib folders) and launches it with `helpers.kill_and_execute(path, args)`. `format_rigctld_args()` builds args from `RADIO` config: `-m model_id`, `-r serial_port`, `-s serial_speed`, `-p ptt_port`, `-P ptt_type` (through `config.normalize_ptt_type`: `USB` and `MICDATA`, which Hamlib does not know and took as NONE, become `RIG`), `-D serial_dcd`, `--set-conf dtr_state/rts_state/data_bits/stop_bits`, `--vfo` if `RIGCTLD.enable_vfo`, then `RIGCTLD.arguments` split on spaces. Values `"ignore"` or integer `0` are skipped (the string `"0"` is not).
+- `rigctld_bundle`: `start_service` finds `rigctld` via `helpers.find_binary_paths(..., search_system_wide=True)` (the bundled `lib/hamlib/bin/` of the install first, then PATH and the usual system and Hamlib folders) and launches it with `helpers.kill_and_execute(path, args)`. `format_rigctld_args()` builds args from `RADIO` config: `-m model_id`, `-r serial_port`, `-s serial_speed`, `-p ptt_port`, `-P ptt_type` (through `config.normalize_ptt_type`: `USB` and `MICDATA`, which Hamlib does not know and took as NONE, become `RIG`), `-D serial_dcd`, `--set-conf dtr_state/rts_state/data_bits/stop_bits`, `--vfo` if `RIGCTLD.enable_vfo`, `-T RIGCTLD.ip` (`127.0.0.1` when empty or `localhost`; without it rigctld listens on every interface) and `-t RIGCTLD.port`, then `RIGCTLD.arguments` split on whitespace. Arguments that set the listen address (`-T`, `--listen-addr`) or port (`-t`, `--port`) replace FreeDATA's. Values `"ignore"` or integer `0` are skipped (the string `"0"` is not).
 - `connect()`: up to 60 attempts (1 s apart), 2 s warm-up after connecting, then `\chk_vfo`, `v` and a PTT release still pending (below). While `\chk_vfo` and `v` run (`setup_running`), `get_parameters()` polls nothing and `set_ptt` waits up to 5 s: a rigctld started with `--vfo` takes the line after a command without a VFO as its VFO, so a poll's `f` swallowed the `\chk_vfo` and neither was answered, connect after connect. In bundle mode, rigctld is restarted every 10 failed attempts (5 s pause). Sets `radio_status` in state. Only one runs at a time (`connect_lock`). `disconnect()` sets `shutdown` and `stop_event`, which ends the attempts and their waits at once.
 - `get_parameters()` while not connected calls `start_connecting()`: a new connect thread, unless one is running, so the radio manager's poll loop is never held up.
 - Commands that change the radio (`set_ptt`, `set_frequency`, `set_mode`, `set_bandwidth`, `set_rf_level`, `set_tuner`) go through `send_set_command(what, command)`, which sends with `raw=True` and priority (below) and returns `True` only for `RPRT 0`. Any other reply (an error code, `None` on a timeout) logs a warning and the setter returns `False` without updating `parameters`.

@@ -14,7 +14,7 @@ the widgets in [src/components/grid/](../src/components/grid/), the waterfall
 ## 1. Gridstack setup
 
 The grid is created in `onMounted` with
-`GridStack.init(...)` (gridstack `^12.3.3`):
+`GridStack.init(...)` (gridstack `^14.1.1`):
 
 | Option | Value | Effect |
 |---|---|---|
@@ -22,7 +22,7 @@ The grid is created in `onMounted` with
 | `cellHeight` | `"5px"` | One row unit is 5 px, which is why widget heights are large numbers (8 to 92) |
 | `margin` | 5 | |
 | `minRow` | 50 | |
-| `float` | true | Widgets stay where they are dropped (no gravity) |
+| `mode` | `"float"` | Widgets stay where they are dropped (no gravity) |
 | `draggable` | `{ scroll: true }` | |
 | `resizable` | `{ handles: "se,sw" }` | Resize from the bottom corners only |
 
@@ -53,12 +53,14 @@ Size columns are `x,y,w,h` in grid units (w out of 24, h in 5 px rows).
 "QF" and "QF-SM" mark whether the widget is included by Fill grid and
 Fill grid (small screen).
 
+The Fill grid set is also the default layout.
+
 | ID | Picker text | Component | Size (QF) | Size (SM) | Category | QF | QF-SM | Shows | Store fields / API |
 |---|---|---|---|---|---|---|---|---|---|
 | 0 | Heard stations list (detailed) | [grid_active_heard_stations.vue](../src/components/grid/grid_active_heard_stations.vue) | 0,13,16,40 | 0,53,6,55 | Activity | yes | no | Table: time, frequency, callsign, grid, distance, activity icon, SNR, AFK | `state.heard_stations`; `settings.remote.STATION.mygrid`, `settings.remote.GUI.distance_unit`; ping button calls `sendModemPing` (POST `/modem/ping_ping`); chat button sets `chat.newChatCallsign` / `newChatMessage` and opens `#newChatModal`; row click dispatches `stationSelected` |
 | 1 | Stats (waterfall, etc) | [grid_active_stats.vue](../src/components/grid/grid_active_stats.vue) | 16,16,8,87 | 12,0,12,56 | Stats | yes | yes | Tabs: waterfall canvas, constellation scatter, speed/SNR chart; footer with busy-slot S1 to S5 and "data" indicators | `initWaterfall()`; `state.scatter`, `state.arq_speed_list_*`, `state.channel_busy_slot`, `state.is_codec2_traffic` |
 | 2 | Audio main | [grid_active_audio.vue](../src/components/grid/grid_active_audio.vue) | 16,0,8,20 | 0,114,6,20 | Audio | no | no | S-meter and dBFS bars side by side | `state.s_meter_strength_percent/raw`, `state.dbfs_level_percent`, `state.dbfs_level` |
-| 3 | Rig control main | [grid_active_rig_control.vue](../src/components/grid/grid_active_rig_control.vue) | 0,108,6,25 | 0,114,6,25 | Rig | yes | no | Frequency (opens frequency offcanvas), mode, RF power, tuner switch | `state.frequency`, `state.mode`, `state.rf_level`, `state.tuner`; the controls are disabled while `state.radio_status` is false (no radio control connected); POST `/radio` |
+| 3 | Rig control main | [grid_active_rig_control.vue](../src/components/grid/grid_active_rig_control.vue) | 0,108,6,25 | 0,114,6,25 | Rig | yes | no | Frequency (opens frequency offcanvas), mode, RF power, tuner switch, **Set radio clock** button (asks to confirm) | `state.frequency`, `state.mode`, `state.rf_level`, `state.tuner`; the controls are disabled while `state.radio_status` is false (no radio control connected); POST `/radio`, `setRadioClock` (POST `/radio/clock`) |
 | 4 | Broadcasts main (horizontal) | [grid_active_broadcasts.vue](../src/components/grid/grid_active_broadcasts.vue) | 6,70,6,25 | 6,70,6,25 | Broadcasts | no | no | DX call input, Ping, CQ, beacon toggle | `state.beacon_state`; `sendModemPing`, `sendModemCQ`, `setModemBeacon` |
 | 5 | Heard stations list (small) | [grid_active_heard_stations_mini.vue](../src/components/grid/grid_active_heard_stations_mini.vue) | 1,1,6,54 | 0,42,12,42 | Activity | no | yes | Time and callsign only | `state.heard_stations`; row click dispatches `stationSelected` |
 | 6 | S-Meter widget | [grid_s-meter.vue](../src/components/grid/grid_s-meter.vue) | 16,0,4,8 | 16,0,4,8 | Rig | yes | no | S-meter bar | `state.s_meter_strength_percent`, `state.s_meter_strength_raw` |
@@ -69,18 +71,21 @@ Fill grid (small screen).
 | 11 | My callsign widget | [grid_mycall.vue](../src/components/grid/grid_mycall.vue) | 7,0,9,13 | 7,0,9,13 | Other | yes | no | `MYCALL-SSID` heading | `settingsStore.remote.STATION.mycall/myssid` |
 | 12 | CQ button | [grid_CQ.vue](../src/components/grid/grid_CQ.vue) | 3,27,2,8 | 0,28,12,14 | Broadcasts | no | yes | CQ button, 3 s cooldown | `sendModemCQ` |
 | 13 | Ping widget | [grid_ping.vue](../src/components/grid/grid_ping.vue) | 3,27,4,9 | 0,84,12,9 | Broadcasts | no | yes | DX call input + Ping | `sendModemPing`; listens to `stationSelected` |
-| 14 | Frequency widget | [grid_frequency.vue](../src/components/grid/grid_frequency.vue) | 20,8,4,8 | 0,114,6,30 | Rig | yes | no | Current frequency in kHz; click opens `#offcanvasFrequency` | `state.frequency` |
+| 14 | Frequency widget | [grid_frequency.vue](../src/components/grid/grid_frequency.vue) | 20,8,4,8 | 0,114,6,30 | Rig | no | no | Current frequency in kHz; click opens `#offcanvasFrequency` | `state.frequency` |
 | 15 | Stop widget | [grid_stop.vue](../src/components/grid/grid_stop.vue) | 0,0,2,13 | 0,0,5,14 | Other | yes | yes | Stop sign button | `stopTransmission` (POST `/modem/stop_transmission`) |
 | 16 | Beacon button | [grid_beacon.vue](../src/components/grid/grid_beacon.vue) | 3,27,3,8 | 0,14,12,14 | Broadcasts | no | yes | Beacon toggle with spinner while active | `state.beacon_state`; `setModemBeacon(bool)` |
 | 17 | My callsign widget (small) | [grid_mycall small.vue](../src/components/grid/grid_mycall%20small.vue) | 8,40,4,10 | 8,40,4,8 | Other | no | no | Read-only call / SSID inputs | `settingsStore.remote.STATION.mycall/myssid` |
 | 18 | Tune widget | [grid_tune.vue](../src/components/grid/grid_tune.vue) | 16,8,2,8 | 16,8,2,8 | Audio | no | no | Button that opens `#audioModal` | none directly (see section 7) |
 | 19 | Scatter graph | [grid_scatter.vue](../src/components/grid/grid_scatter.vue) | 0,114,6,30 | 0,53,6,55 | Stats | no | no | Constellation scatter | `state.scatter` |
 | 20 | Speed/SNR graph | [grid_stats_chart.vue](../src/components/grid/grid_stats_chart.vue) | 0,114,6,30 | 0,114,6,30 | Stats | no | no | ARQ speed (bar) and SNR (line) | `state.arq_speed_list_timestamp/bpm/snr` |
-| 21 | SWR widget | [grid_swr_meter.vue](../src/components/grid/grid_swr_meter.vue) | 16,8,4,8 | 16,8,4,8 | Rig | yes | no | SWR bar and `SWR 1:x` | `state.swr_percent`, `state.swr_raw` |
+| 21 | SWR widget | [grid_swr_meter.vue](../src/components/grid/grid_swr_meter.vue) | 16,8,8,8 | 16,8,4,8 | Rig | yes | no | SWR bar and `SWR 1:x` | `state.swr_percent`, `state.swr_raw` |
 | 22 | Station Map | [grid_stations_map.vue](../src/components/grid/grid_stations_map.vue) | 6,53,10,92 | 12,56,12,92 | Other | yes | yes | d3 world map with own and heard stations | `state.heard_stations`, `settings.remote.STATION.mygrid` |
 | 24 | Audio Stream (listen to RX) | [grid_audio.vue](../src/components/grid/grid_audio.vue) | 16,8,5,30 | 16,8,5,30 | Audio | no | no | Listen/Stop, mute, volume and status for RX audio monitoring | `openAudioStream`, `RxAudioPlayer`, `state.ptt_state`, `state.is_modem_running` |
 | 25 | Clock (local/UTC) | [grid_clock.vue](../src/components/grid/grid_clock.vue) | 20,16,4,11 | 20,16,4,11 | Other | no | no | Local time (`HH:MM:SS`, label from `grid.clock_local`) and UTC, updated every second by a `setInterval` cleared on unmount. The text scales with the widget size (CSS container query units, minimum 10 px), so resizing the widget enlarges the clock | none (browser clock) |
 | 26 | ARQ role (ISS/IRS) and remote station | [grid_arq_role.vue](../src/components/grid/grid_arq_role.vue) | 20,27,4,18 | 20,27,4,18 | Stats | no | no | During an ARQ session: `ISS` (yellow, "sending to") or `IRS` (blue, "receiving from") the remote call sign and, once the first progress event names it, the data mode of the current speed level (such as `datac4`); otherwise "No session" (`grid.arq_role_*`). Text scales with the widget size like the clock | `state.arq_role`, `state.arq_remote_call`, `state.arq_mode`, set by `updateArqRole` in [eventHandler.js](../src/js/eventHandler.js) from the `arq-transfer-outbound` (ISS) / `arq-transfer-inbound` (IRS) events (`mode` from the progress events) and cleared on `ENDED`, `FAILED`, `ABORTED` or a modem stop/restart |
+
+Both heard-station lists show a station that speaks the old radio protocol (`protocol_version`
+1) as a red row with an explaining tooltip.
 
 [grid_button.vue](../src/components/grid/grid_button.vue) is not a widget. It is
 the picker button (see section 3).
@@ -249,6 +254,9 @@ colormaps pasted at the end of the file.
 | `resize()` | internal | Sizes the canvas to its parent. Falls back to 500x250 if the parent has zero size |
 | `setRange`, `setPaused`, `toggleColor`, `setMaxHold`, `toggleFullscreen`, `onKeypress`, ... | no | Present, but nothing in the GUI calls them and no key listener is attached |
 
+While the modem runs, a `/fft` socket that has delivered nothing for 10 s is closed and so
+reconnected (checked every 2 s), so the waterfall does not stay frozen.
+
 Because `spectrumPercent` is 0, only the waterfall is drawn (no spectrum
 trace or axes).
 
@@ -310,7 +318,7 @@ server /audio_rx websocket (binary frames, 800 samples of 8 kHz int16 PCM mono, 
 
 ## 8. Charts and meters
 
-All Chart.js charts use `vue-chartjs` (`chart.js ^4.5.1`). Each component
+All Chart.js charts use `vue-chartjs` (`chart.js ^4.6.1`). Each component
 registers the scales and elements it needs; the two speed/SNR charts mix a
 bar dataset into a `Line` chart, so they also register `BarController` and
 `BarElement`.
@@ -331,7 +339,7 @@ on the grid at the same time without duplicate DOM ids.
 ### Stations map
 
 [grid_stations_map.vue](../src/components/grid/grid_stations_map.vue) uses
-`d3` (`^7.9.0`), `topojson-client` and `qth-locator`:
+`d3` (`^7.9.2`), `topojson-client` and `qth-locator`:
 
 - The map fills the widget (the card is `h-100`, the map body grows with it,
   at least 150 px high). On mount, and when a `ResizeObserver` sees the map
@@ -372,6 +380,7 @@ server's message (see [architecture.md](architecture.md#71-transport-helpers)).
 | Widget(s) | Action | API call |
 |---|---|---|
 | Stop | `stopTransmission()` | POST `/modem/stop_transmission` |
+| Rig control | **Set radio clock**, after a confirm | POST `/radio/clock` |
 | CQ button, Broadcasts (both) | `sendModemCQ()`; the button is disabled or shows a "sending" label for 3 s | POST `/modem/cqcqcq` |
 | Ping widget, Broadcasts (both), Heard stations (detailed) | `sendModemPing(call)`: upper-cases the call and appends `-0` when there is no SSID; does nothing if the call is still invalid | POST `/modem/ping_ping` `{dxcall}` |
 | Beacon button, Broadcasts (horizontal) | `setModemBeacon(!state.beacon_state)` | POST `/modem/beacon` `{enabled, away_from_key:false}` |
