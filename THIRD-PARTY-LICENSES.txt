@@ -92,169 +92,134 @@ Airport list (airports.json)
 2. Python packages (server, all builds)
 ==============================================================================
 
-agent-detector 2.0.0                             MIT                                      text [12]
-annotated-doc 0.0.7                              MIT                                      text [13]
-annotated-types 0.8.0                            MIT                                      text [14]
-anyio 4.16.0                                     MIT                                      text [15]
-certifi 2026.11.20                               Mozilla Public License 2.0 (MPL 2.0)     text [16]
-cffi 2.1.1                                       MIT-0                                    text [17]
-charset-normalizer 3.5.3                         MIT                                      text [18]
-click 8.5.1                                      BSD-3-Clause                             text [19]
-colorama 0.4.6                                   BSD License                              text [20]
-cryptography 51.0.1                              Apache-2.0 OR BSD-3-Clause               text [21] [22] [23]
-detect-installer 0.2.1                           0BSD                                     text [24]
-dnspython 2.9.2                                  ISC                                      text [25]
-email-validator 2.4.0                            The Unlicense (Unlicense)                text [26]
-fastapi 0.167.0                                  MIT                                      text [27]
-fastapi-cli 0.0.34                               MIT                                      text [28]
-fastapi-cloud-cli 0.28.1                         MIT License                              text [28]
-fastar 0.12.0                                    MIT                                      text [29]
-googleapis-common-protos 1.76.0                  Apache-2.0                               text [30]
-h11 0.16.0                                       MIT License                              text [31]
-httpcore 1.0.9                                   BSD-3-Clause                             text [32]
-httpcore2 2.16.2                                 BSD-3-Clause                             text [33]
-httptools 0.9.0                                  MIT                                      text [34] [35] [36]
-httpx 0.29.0                                     BSD-3-Clause                             text [37]
-httpx2 2.16.2                                    BSD-3-Clause                             text [38]
-idna 3.20                                        BSD-3-Clause                             text [39]
-Jinja2 3.1.6                                     BSD License                              text [40]
-markdown-it-py 4.3.0                             MIT License                              text [41] [42]
-MarkupSafe 3.0.4                                 BSD-3-Clause                             text [43]
-mdurl 0.1.2                                      MIT License                              text [44]
-numpy 2.5.5                                      BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 text [45] [46] [47] [48] [49] [50] [51] [52] [53] [54] [55] [56] [57] [58] [59] [60] [61]
-opentelemetry-api 1.46.1                         Apache-2.0                               text [30]
-opentelemetry-exporter-http-transport 0.67b1     Apache-2.0                               text [30]
-opentelemetry-exporter-otlp-common 0.67b1        Apache-2.0                               text [30]
-opentelemetry-exporter-otlp-proto-common 1.46.1  Apache-2.0                               text [30]
-opentelemetry-exporter-otlp-proto-http 1.46.1    Apache-2.0                               text [30]
-opentelemetry-proto 1.46.1                       Apache-2.0                               text [30]
-opentelemetry-sdk 1.46.1                         Apache-2.0                               text [30]
-opentelemetry-semantic-conventions 0.67b1        Apache-2.0                               text [30]
-protobuf 7.36.2                                  3-Clause BSD License                     text [62]
-psutil 7.2.2                                     BSD-3-Clause                             text [63]
-pycparser 3.12                                   BSD-3-Clause                             text [64]
-pydantic 2.14.4                                  MIT                                      text [65]
-pydantic_core 2.50.5                             MIT                                      text [66]
-pydantic-extra-types 2.11.1                      MIT                                      text [67]
-pydantic-settings 2.16.3                         MIT                                      text [68]
-Pygments 2.21.0                                  BSD-2-Clause                             text [69] [70]
-pyserial 3.5                                     BSD License                              text [71]
-python-dotenv 1.2.4                              BSD-3-Clause                             text [72]
-python-multipart 0.0.34                          Apache-2.0                               text [30]
-PyYAML 6.0.4                                     MIT License                              text [73]
-requests 2.34.2                                  Apache Software License                  text [74] [75]
-rich 15.0.0                                      MIT License                              text [76]
-rich-toolkit 0.20.6                              MIT                                      text [77] [78]
-rignore 0.8.1                                    MIT                                      text [77]
-sentry-sdk 3.0.1                                 MIT                                      text [79]
-shellingham 1.5.4                                ISC License (ISCL)                       text [80]
-sounddevice 0.5.6                                MIT                                      text [81]
-SQLAlchemy 2.1.10                                MIT                                      text [82] [83]
-starlette 1.10.0                                 BSD-3-Clause                             text [84]
-structlog 26.1.0                                 MIT OR Apache-2.0                        text [85] [86] [87]
-truststore 0.10.5                                MIT                                      text [88]
-typer 0.29.3                                     MIT                                      text [89]
-typing_extensions 4.16.0                         PSF-2.0                                  text [90]
-typing-inspection 0.4.5                          MIT                                      text [91]
-urllib3 2.8.0                                    MIT                                      text [92]
-uvicorn 0.56.0                                   BSD-3-Clause                             text [93]
-watchfiles 1.3.0                                 MIT License                              text [94]
-websockets 17.4                                  BSD-3-Clause                             text [95]
+annotated-doc 0.0.7                              MIT                                      text [12]
+annotated-types 0.9.0                            MIT                                      text [13]
+anyio 4.16.0                                     MIT                                      text [14]
+certifi 2026.11.20                               Mozilla Public License 2.0 (MPL 2.0)     text [15]
+cffi 2.1.1                                       MIT-0                                    text [16]
+charset-normalizer 3.5.3                         MIT                                      text [17]
+click 8.5.1                                      BSD-3-Clause                             text [18]
+colorama 0.4.6                                   BSD License                              text [19]
+cryptography 51.0.1                              Apache-2.0 OR BSD-3-Clause               text [20] [21] [22]
+fastapi 0.170.2                                  MIT                                      text [23]
+h11 0.16.0                                       MIT License                              text [24]
+httptools 0.9.0                                  MIT                                      text [25] [26] [27]
+idna 3.22                                        BSD-3-Clause                             text [28]
+numpy 2.6.0                                      BSD-3-Clause AND 0BSD AND MIT AND CC0-1.0 text [29] [30] [31] [32] [33] [34] [35] [36] [37] [38] [39] [40] [41] [42] [43] [44]
+opentelemetry-api 1.46.2                         Apache-2.0                               text [45]
+psutil 7.2.2                                     BSD-3-Clause                             text [46]
+pycparser 3.12                                   BSD-3-Clause                             text [47]
+pydantic 2.14.4                                  MIT                                      text [48]
+pydantic_core 2.50.5                             MIT                                      text [49]
+pyserial 3.5                                     BSD License                              text [50]
+python-dotenv 1.2.5                              BSD-3-Clause                             text [51]
+PyYAML 6.0.5                                     MIT License                              text [52]
+requests 2.34.2                                  Apache Software License                  text [53] [54]
+sounddevice 0.5.6                                MIT                                      text [55]
+SQLAlchemy 2.1.10                                MIT                                      text [56] [57]
+starlette 1.11.2                                 BSD-3-Clause                             text [58]
+structlog 26.1.0                                 MIT OR Apache-2.0                        text [59] [60] [61]
+typing_extensions 4.16.0                         PSF-2.0                                  text [62]
+typing-inspection 0.4.5                          MIT                                      text [63]
+urllib3 2.8.1                                    MIT                                      text [64]
+uvicorn 0.58.0                                   BSD-3-Clause                             text [65]
+watchfiles 1.3.0                                 MIT License                              text [66]
+websockets 17.4                                  BSD-3-Clause                             text [67]
 
 
 3. JavaScript packages (built into the web GUI)
 ==============================================================================
 
-@babel/helper-string-parser 7.29.15              MIT                                      text [96]
-@babel/helper-validator-identifier 7.29.7        MIT                                      text [96]
-@babel/parser 7.29.15                            MIT                                      text [97]
-@babel/types 7.29.15                             MIT                                      text [96]
-@jridgewell/sourcemap-codec 1.6.0                MIT                                      text [98]
-@kurkle/color 0.6.6                              MIT                                      text [99]
-@popperjs/core 2.11.8                            MIT                                      text [100]
-@types/trusted-types 2.0.7                       MIT                                      text [101]
-@vue/compiler-core 3.5.46                        MIT                                      text [102]
-@vue/compiler-dom 3.5.46                         MIT                                      text [102]
-@vue/compiler-sfc 3.5.46                         MIT                                      text [102]
-@vue/compiler-ssr 3.5.46                         MIT                                      text [102]
-@vue/devtools-api 8.2.1                          MIT                                      text [103]
-@vue/devtools-kit 8.2.1                          MIT                                      text [103]
-@vue/devtools-shared 8.2.1                       MIT                                      text [103]
-@vue/reactivity 3.5.46                           MIT                                      text [102]
-@vue/runtime-core 3.5.46                         MIT                                      text [102]
-@vue/runtime-dom 3.5.46                          MIT                                      text [102]
-@vue/server-renderer 3.5.46                      MIT                                      text [102]
-@vue/shared 3.5.46                               MIT                                      text [102]
-birpc 2.9.0                                      MIT                                      text [104]
-bootstrap 5.3.9                                  MIT                                      text [105]
-bootstrap-icons 1.13.2                           MIT                                      text [106]
-chart.js 4.6.2                                   MIT                                      text [107]
-chartjs-plugin-annotation 3.1.0                  MIT                                      text [108]
-commander 7.2.0                                  MIT                                      text [109]
-commander 2.20.3                                 MIT                                      text [109]
-csstype 3.2.4                                    MIT                                      text [110]
-d3 7.9.2                                         ISC                                      text [111]
-d3-array 3.2.5                                   ISC                                      text [111]
-d3-axis 3.0.1                                    ISC                                      text [111]
-d3-brush 3.0.1                                   ISC                                      text [111]
-d3-chord 3.0.2                                   ISC                                      text [111]
-d3-color 3.1.1                                   ISC                                      text [111]
-d3-contour 4.0.3                                 ISC                                      text [112]
-d3-delaunay 6.0.6                                ISC                                      text [113]
-d3-dispatch 3.0.2                                ISC                                      text [111]
-d3-drag 3.0.1                                    ISC                                      text [111]
-d3-dsv 3.0.2                                     ISC                                      text [114]
-d3-ease 3.0.2                                    BSD-3-Clause                             text [115]
-d3-fetch 3.0.2                                   ISC                                      text [116]
-d3-force 3.0.1                                   ISC                                      text [111]
-d3-format 3.1.3                                  ISC                                      text [111]
-d3-geo 3.1.2                                     ISC                                      text [117]
-d3-hierarchy 3.1.3                               ISC                                      text [111]
-d3-interpolate 3.0.2                             ISC                                      text [111]
-d3-path 3.1.1                                    ISC                                      text [118]
-d3-polygon 3.0.2                                 ISC                                      text [111]
-d3-quadtree 3.0.2                                ISC                                      text [111]
-d3-random 3.0.2                                  ISC                                      text [111]
-d3-scale 4.0.3                                   ISC                                      text [111]
-d3-scale-chromatic 3.1.1                         ISC                                      text [119]
-d3-selection 3.0.1                               ISC                                      text [111]
-d3-shape 3.2.1                                   ISC                                      text [111]
-d3-time 3.1.1                                    ISC                                      text [111]
-d3-time-format 4.1.1                             ISC                                      text [111]
-d3-timer 3.0.2                                   ISC                                      text [111]
-d3-transition 3.0.2                              ISC                                      text [111]
-d3-zoom 3.0.1                                    ISC                                      text [111]
-delaunator 5.1.0                                 ISC                                      text [120]
-dompurify 3.5.0                                  (MPL-2.0 OR Apache-2.0)                  text [30] [121]
-emoji-picker-element 1.30.0                      Apache-2.0                               text [122]
-entities 7.0.1                                   BSD-2-Clause                             text [123]
-estree-walker 2.0.2                              MIT                                      text [124]
-gridstack 14.1.1                                 MIT                                      text [125]
-hookable 5.5.3                                   MIT                                      text [126]
-i18next 27.2.10                                  MIT                                      text [127]
-i18next-vue 5.4.0                                MIT                                      text [128]
-iconv-lite 0.6.3                                 MIT                                      text [129]
-internmap 2.0.3                                  ISC                                      text [130]
-js-image-compressor 2.0.0                        ISC                                      text [131]
-magic-string 0.30.21                             MIT                                      text [132]
-marked 18.3.0                                    MIT                                      text [133]
-nanoid 3.3.20                                    MIT                                      text [134]
-nostics 1.4.0                                    MIT                                      text [135]
-perfect-debounce 2.1.0                           MIT                                      text [136]
-picocolors 1.1.1                                 ISC                                      text [137]
-pinia 4.1.0                                      MIT                                      text [138]
-postcss 8.5.34                                   MIT                                      text [139]
-qth-locator 2.1.0                                MIT                                      text [140]
-robust-predicates 3.0.3                          Unlicense                                text [141]
-rw 1.3.3                                         BSD-3-Clause                             text [142]
-safer-buffer 2.1.2                               MIT                                      text [143]
-source-map-js 1.2.4                              BSD-3-Clause                             text [144]
-topojson-client 3.1.0                            ISC                                      text [145]
-uuid 14.0.3                                      MIT                                      text [146]
-vue 3.5.46                                       MIT                                      text [102]
-vue-chartjs 5.3.7                                MIT                                      text [147]
-vue-demi 0.14.10                                 MIT                                      text [148]
-vuemoji-picker 0.3.2                             MIT                                      text [149]
+@babel/helper-string-parser 7.29.15              MIT                                      text [68]
+@babel/helper-validator-identifier 7.29.7        MIT                                      text [68]
+@babel/parser 7.29.15                            MIT                                      text [69]
+@babel/types 7.29.15                             MIT                                      text [68]
+@jridgewell/sourcemap-codec 1.6.0                MIT                                      text [70]
+@kurkle/color 0.6.6                              MIT                                      text [71]
+@popperjs/core 2.11.8                            MIT                                      text [72]
+@types/trusted-types 2.0.7                       MIT                                      text [73]
+@vue/compiler-core 3.5.46                        MIT                                      text [74]
+@vue/compiler-dom 3.5.46                         MIT                                      text [74]
+@vue/compiler-sfc 3.5.46                         MIT                                      text [74]
+@vue/compiler-ssr 3.5.46                         MIT                                      text [74]
+@vue/devtools-api 8.2.1                          MIT                                      text [75]
+@vue/devtools-kit 8.2.1                          MIT                                      text [75]
+@vue/devtools-shared 8.2.1                       MIT                                      text [75]
+@vue/reactivity 3.5.46                           MIT                                      text [74]
+@vue/runtime-core 3.5.46                         MIT                                      text [74]
+@vue/runtime-dom 3.5.46                          MIT                                      text [74]
+@vue/server-renderer 3.5.46                      MIT                                      text [74]
+@vue/shared 3.5.46                               MIT                                      text [74]
+birpc 2.9.0                                      MIT                                      text [76]
+bootstrap 5.3.9                                  MIT                                      text [77]
+bootstrap-icons 1.13.2                           MIT                                      text [78]
+chart.js 4.6.2                                   MIT                                      text [79]
+chartjs-plugin-annotation 3.1.0                  MIT                                      text [80]
+commander 7.2.0                                  MIT                                      text [81]
+commander 2.20.3                                 MIT                                      text [81]
+csstype 3.2.4                                    MIT                                      text [82]
+d3 7.9.2                                         ISC                                      text [83]
+d3-array 3.2.5                                   ISC                                      text [83]
+d3-axis 3.0.1                                    ISC                                      text [83]
+d3-brush 3.0.1                                   ISC                                      text [83]
+d3-chord 3.0.2                                   ISC                                      text [83]
+d3-color 3.1.1                                   ISC                                      text [83]
+d3-contour 4.0.3                                 ISC                                      text [84]
+d3-delaunay 6.0.6                                ISC                                      text [85]
+d3-dispatch 3.0.2                                ISC                                      text [83]
+d3-drag 3.0.1                                    ISC                                      text [83]
+d3-dsv 3.0.2                                     ISC                                      text [86]
+d3-ease 3.0.2                                    BSD-3-Clause                             text [87]
+d3-fetch 3.0.2                                   ISC                                      text [88]
+d3-force 3.0.1                                   ISC                                      text [83]
+d3-format 3.1.3                                  ISC                                      text [83]
+d3-geo 3.1.2                                     ISC                                      text [89]
+d3-hierarchy 3.1.3                               ISC                                      text [83]
+d3-interpolate 3.0.2                             ISC                                      text [83]
+d3-path 3.1.1                                    ISC                                      text [90]
+d3-polygon 3.0.2                                 ISC                                      text [83]
+d3-quadtree 3.0.2                                ISC                                      text [83]
+d3-random 3.0.2                                  ISC                                      text [83]
+d3-scale 4.0.3                                   ISC                                      text [83]
+d3-scale-chromatic 3.1.1                         ISC                                      text [91]
+d3-selection 3.0.1                               ISC                                      text [83]
+d3-shape 3.2.1                                   ISC                                      text [83]
+d3-time 3.1.1                                    ISC                                      text [83]
+d3-time-format 4.1.1                             ISC                                      text [83]
+d3-timer 3.0.2                                   ISC                                      text [83]
+d3-transition 3.0.2                              ISC                                      text [83]
+d3-zoom 3.0.1                                    ISC                                      text [83]
+delaunator 5.1.0                                 ISC                                      text [92]
+dompurify 3.5.0                                  (MPL-2.0 OR Apache-2.0)                  text [45] [93]
+emoji-picker-element 1.30.0                      Apache-2.0                               text [94]
+entities 7.0.1                                   BSD-2-Clause                             text [95]
+estree-walker 2.0.2                              MIT                                      text [96]
+gridstack 14.1.1                                 MIT                                      text [97]
+hookable 5.5.3                                   MIT                                      text [98]
+i18next 27.2.10                                  MIT                                      text [99]
+i18next-vue 5.4.0                                MIT                                      text [100]
+iconv-lite 0.6.3                                 MIT                                      text [101]
+internmap 2.0.3                                  ISC                                      text [102]
+js-image-compressor 2.0.0                        ISC                                      text [103]
+magic-string 0.30.21                             MIT                                      text [104]
+marked 18.3.0                                    MIT                                      text [105]
+nanoid 3.3.20                                    MIT                                      text [106]
+nostics 1.4.0                                    MIT                                      text [107]
+perfect-debounce 2.1.0                           MIT                                      text [108]
+picocolors 1.1.1                                 ISC                                      text [109]
+pinia 4.1.0                                      MIT                                      text [110]
+postcss 8.5.34                                   MIT                                      text [111]
+qth-locator 2.1.0                                MIT                                      text [112]
+robust-predicates 3.0.3                          Unlicense                                text [113]
+rw 1.3.3                                         BSD-3-Clause                             text [114]
+safer-buffer 2.1.2                               MIT                                      text [115]
+source-map-js 1.2.4                              BSD-3-Clause                             text [116]
+topojson-client 3.1.0                            ISC                                      text [117]
+uuid 14.0.3                                      MIT                                      text [118]
+vue 3.5.46                                       MIT                                      text [74]
+vue-chartjs 5.3.7                                MIT                                      text [119]
+vue-demi 0.14.10                                 MIT                                      text [120]
+vuemoji-picker 0.3.2                             MIT                                      text [121]
 
 
 4. License texts
@@ -2827,33 +2792,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[12] Used by: agent-detector 2.0.0
-------------------------------------------------------------------------------
-
-MIT License
-
-Copyright (c) 2026 Patrick Arminio
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-------------------------------------------------------------------------------
-[13] Used by: annotated-doc 0.0.7
+[12] Used by: annotated-doc 0.0.7
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -2879,7 +2818,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[14] Used by: annotated-types 0.8.0
+[13] Used by: annotated-types 0.9.0
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -2905,7 +2844,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[15] Used by: anyio 4.16.0
+[14] Used by: anyio 4.16.0
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -2930,7 +2869,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[16] Used by: certifi 2026.11.20
+[15] Used by: certifi 2026.11.20
 ------------------------------------------------------------------------------
 
 This package contains a modified version of ca-bundle.crt:
@@ -2955,7 +2894,7 @@ one at http://mozilla.org/MPL/2.0/.
 @(#) $RCSfile: certdata.txt,v $ $Revision: 1.80 $ $Date: 2011/11/03 15:11:58 $
 
 ------------------------------------------------------------------------------
-[17] Used by: cffi 2.1.1
+[16] Used by: cffi 2.1.1
 ------------------------------------------------------------------------------
 
 Except when otherwise stated (look for LICENSE files in directories or
@@ -2981,7 +2920,7 @@ documentation is licensed as follows:
     DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[18] Used by: charset-normalizer 3.5.3
+[17] Used by: charset-normalizer 3.5.3
 ------------------------------------------------------------------------------
 
 MIT License
@@ -3007,7 +2946,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[19] Used by: click 8.5.1
+[18] Used by: click 8.5.1
 ------------------------------------------------------------------------------
 
 Copyright 2014 Pallets
@@ -3040,7 +2979,7 @@ NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-[20] Used by: colorama 0.4.6
+[19] Used by: colorama 0.4.6
 ------------------------------------------------------------------------------
 
 Copyright (c) 2010 Jonathan Hartley
@@ -3072,7 +3011,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-[21] Used by: cryptography 51.0.1
+[20] Used by: cryptography 51.0.1
 ------------------------------------------------------------------------------
 
 This software is made available under the terms of *either* of the licenses
@@ -3080,7 +3019,7 @@ found in LICENSE.APACHE or LICENSE.BSD. Contributions to cryptography are made
 under the terms of *both* these licenses.
 
 ------------------------------------------------------------------------------
-[22] Used by: cryptography 51.0.1
+[21] Used by: cryptography 51.0.1
 ------------------------------------------------------------------------------
 
                                  Apache License
@@ -3286,7 +3225,7 @@ under the terms of *both* these licenses.
    limitations under the License.
 
 ------------------------------------------------------------------------------
-[23] Used by: cryptography 51.0.1
+[22] Used by: cryptography 51.0.1
 ------------------------------------------------------------------------------
 
 Copyright (c) Individual contributors.
@@ -3318,96 +3257,7 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-[24] Used by: detect-installer 0.2.1
-------------------------------------------------------------------------------
-
-Copyright (C) 2025 Patrick Arminio
-
-Permission to use, copy, modify, and/or distribute this software for any
-purpose with or without fee is hereby granted.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
-REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
-AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
-INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
-LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
-OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
-PERFORMANCE OF THIS SOFTWARE.
-
-------------------------------------------------------------------------------
-[25] Used by: dnspython 2.9.2
-------------------------------------------------------------------------------
-
-ISC License
-
-Copyright (C) Dnspython Contributors
-
-Permission to use, copy, modify, and/or distribute this software for
-any purpose with or without fee is hereby granted, provided that the
-above copyright notice and this permission notice appear in all
-copies.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL
-WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED
-WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE
-AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL
-DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR
-PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
-TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
-PERFORMANCE OF THIS SOFTWARE.
-
-
-
-Copyright (C) 2001-2017 Nominum, Inc.
-Copyright (C) Google Inc.
-
-Permission to use, copy, modify, and distribute this software and its
-documentation for any purpose with or without fee is hereby granted,
-provided that the above copyright notice and this permission notice
-appear in all copies.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND NOMINUM DISCLAIMS ALL WARRANTIES
-WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
-MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL NOMINUM BE LIABLE FOR
-ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
-WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
-ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
-OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
-
-------------------------------------------------------------------------------
-[26] Used by: email-validator 2.4.0
-------------------------------------------------------------------------------
-
-This is free and unencumbered software released into the public
-domain.
-
-Anyone is free to copy, modify, publish, use, compile, sell, or
-distribute this software, either in source code form or as a
-compiled binary, for any purpose, commercial or non-commercial,
-and by any means.
-
-In jurisdictions that recognize copyright laws, the author or
-authors of this software dedicate any and all copyright
-interest in the software to the public domain. We make this
-dedication for the benefit of the public at large and to the
-detriment of our heirs and successors. We intend this
-dedication to be an overt act of relinquishment in perpetuity
-of all present and future rights to this software under
-copyright law.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
-OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR
-ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
-CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
-CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-
-For more information, please refer to <https://unlicense.org/>
-
-------------------------------------------------------------------------------
-[27] Used by: fastapi 0.167.0
+[23] Used by: fastapi 0.170.2
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -3433,251 +3283,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[28] Used by: fastapi-cli 0.0.34, fastapi-cloud-cli 0.28.1
-------------------------------------------------------------------------------
-
-The MIT License (MIT)
-
-Copyright (c) 2024 Sebastián Ramírez
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-
-------------------------------------------------------------------------------
-[29] Used by: fastar 0.12.0
-------------------------------------------------------------------------------
-
-Copyright 2025 Jonathan Ehwald
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-------------------------------------------------------------------------------
-[30] Used by: googleapis-common-protos 1.76.0, opentelemetry-api 1.46.1, opentelemetry-exporter-http-transport 0.67b1, opentelemetry-exporter-otlp-common 0.67b1, opentelemetry-exporter-otlp-proto-common 1.46.1, opentelemetry-exporter-otlp-proto-http 1.46.1, opentelemetry-proto 1.46.1, opentelemetry-sdk 1.46.1, opentelemetry-semantic-conventions 0.67b1, python-multipart 0.0.34, dompurify 3.5.0
-------------------------------------------------------------------------------
-
-                                 Apache License
-                           Version 2.0, January 2004
-                        http://www.apache.org/licenses/
-
-   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
-
-   1. Definitions.
-
-      "License" shall mean the terms and conditions for use, reproduction,
-      and distribution as defined by Sections 1 through 9 of this document.
-
-      "Licensor" shall mean the copyright owner or entity authorized by
-      the copyright owner that is granting the License.
-
-      "Legal Entity" shall mean the union of the acting entity and all
-      other entities that control, are controlled by, or are under common
-      control with that entity. For the purposes of this definition,
-      "control" means (i) the power, direct or indirect, to cause the
-      direction or management of such entity, whether by contract or
-      otherwise, or (ii) ownership of fifty percent (50%) or more of the
-      outstanding shares, or (iii) beneficial ownership of such entity.
-
-      "You" (or "Your") shall mean an individual or Legal Entity
-      exercising permissions granted by this License.
-
-      "Source" form shall mean the preferred form for making modifications,
-      including but not limited to software source code, documentation
-      source, and configuration files.
-
-      "Object" form shall mean any form resulting from mechanical
-      transformation or translation of a Source form, including but
-      not limited to compiled object code, generated documentation,
-      and conversions to other media types.
-
-      "Work" shall mean the work of authorship, whether in Source or
-      Object form, made available under the License, as indicated by a
-      copyright notice that is included in or attached to the work
-      (an example is provided in the Appendix below).
-
-      "Derivative Works" shall mean any work, whether in Source or Object
-      form, that is based on (or derived from) the Work and for which the
-      editorial revisions, annotations, elaborations, or other modifications
-      represent, as a whole, an original work of authorship. For the purposes
-      of this License, Derivative Works shall not include works that remain
-      separable from, or merely link (or bind by name) to the interfaces of,
-      the Work and Derivative Works thereof.
-
-      "Contribution" shall mean any work of authorship, including
-      the original version of the Work and any modifications or additions
-      to that Work or Derivative Works thereof, that is intentionally
-      submitted to Licensor for inclusion in the Work by the copyright owner
-      or by an individual or Legal Entity authorized to submit on behalf of
-      the copyright owner. For the purposes of this definition, "submitted"
-      means any form of electronic, verbal, or written communication sent
-      to the Licensor or its representatives, including but not limited to
-      communication on electronic mailing lists, source code control systems,
-      and issue tracking systems that are managed by, or on behalf of, the
-      Licensor for the purpose of discussing and improving the Work, but
-      excluding communication that is conspicuously marked or otherwise
-      designated in writing by the copyright owner as "Not a Contribution."
-
-      "Contributor" shall mean Licensor and any individual or Legal Entity
-      on behalf of whom a Contribution has been received by Licensor and
-      subsequently incorporated within the Work.
-
-   2. Grant of Copyright License. Subject to the terms and conditions of
-      this License, each Contributor hereby grants to You a perpetual,
-      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-      copyright license to reproduce, prepare Derivative Works of,
-      publicly display, publicly perform, sublicense, and distribute the
-      Work and such Derivative Works in Source or Object form.
-
-   3. Grant of Patent License. Subject to the terms and conditions of
-      this License, each Contributor hereby grants to You a perpetual,
-      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-      (except as stated in this section) patent license to make, have made,
-      use, offer to sell, sell, import, and otherwise transfer the Work,
-      where such license applies only to those patent claims licensable
-      by such Contributor that are necessarily infringed by their
-      Contribution(s) alone or by combination of their Contribution(s)
-      with the Work to which such Contribution(s) was submitted. If You
-      institute patent litigation against any entity (including a
-      cross-claim or counterclaim in a lawsuit) alleging that the Work
-      or a Contribution incorporated within the Work constitutes direct
-      or contributory patent infringement, then any patent licenses
-      granted to You under this License for that Work shall terminate
-      as of the date such litigation is filed.
-
-   4. Redistribution. You may reproduce and distribute copies of the
-      Work or Derivative Works thereof in any medium, with or without
-      modifications, and in Source or Object form, provided that You
-      meet the following conditions:
-
-      (a) You must give any other recipients of the Work or
-          Derivative Works a copy of this License; and
-
-      (b) You must cause any modified files to carry prominent notices
-          stating that You changed the files; and
-
-      (c) You must retain, in the Source form of any Derivative Works
-          that You distribute, all copyright, patent, trademark, and
-          attribution notices from the Source form of the Work,
-          excluding those notices that do not pertain to any part of
-          the Derivative Works; and
-
-      (d) If the Work includes a "NOTICE" text file as part of its
-          distribution, then any Derivative Works that You distribute must
-          include a readable copy of the attribution notices contained
-          within such NOTICE file, excluding those notices that do not
-          pertain to any part of the Derivative Works, in at least one
-          of the following places: within a NOTICE text file distributed
-          as part of the Derivative Works; within the Source form or
-          documentation, if provided along with the Derivative Works; or,
-          within a display generated by the Derivative Works, if and
-          wherever such third-party notices normally appear. The contents
-          of the NOTICE file are for informational purposes only and
-          do not modify the License. You may add Your own attribution
-          notices within Derivative Works that You distribute, alongside
-          or as an addendum to the NOTICE text from the Work, provided
-          that such additional attribution notices cannot be construed
-          as modifying the License.
-
-      You may add Your own copyright statement to Your modifications and
-      may provide additional or different license terms and conditions
-      for use, reproduction, or distribution of Your modifications, or
-      for any such Derivative Works as a whole, provided Your use,
-      reproduction, and distribution of the Work otherwise complies with
-      the conditions stated in this License.
-
-   5. Submission of Contributions. Unless You explicitly state otherwise,
-      any Contribution intentionally submitted for inclusion in the Work
-      by You to the Licensor shall be under the terms and conditions of
-      this License, without any additional terms or conditions.
-      Notwithstanding the above, nothing herein shall supersede or modify
-      the terms of any separate license agreement you may have executed
-      with Licensor regarding such Contributions.
-
-   6. Trademarks. This License does not grant permission to use the trade
-      names, trademarks, service marks, or product names of the Licensor,
-      except as required for reasonable and customary use in describing the
-      origin of the Work and reproducing the content of the NOTICE file.
-
-   7. Disclaimer of Warranty. Unless required by applicable law or
-      agreed to in writing, Licensor provides the Work (and each
-      Contributor provides its Contributions) on an "AS IS" BASIS,
-      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
-      implied, including, without limitation, any warranties or conditions
-      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
-      PARTICULAR PURPOSE. You are solely responsible for determining the
-      appropriateness of using or redistributing the Work and assume any
-      risks associated with Your exercise of permissions under this License.
-
-   8. Limitation of Liability. In no event and under no legal theory,
-      whether in tort (including negligence), contract, or otherwise,
-      unless required by applicable law (such as deliberate and grossly
-      negligent acts) or agreed to in writing, shall any Contributor be
-      liable to You for damages, including any direct, indirect, special,
-      incidental, or consequential damages of any character arising as a
-      result of this License or out of the use or inability to use the
-      Work (including but not limited to damages for loss of goodwill,
-      work stoppage, computer failure or malfunction, or any and all
-      other commercial damages or losses), even if such Contributor
-      has been advised of the possibility of such damages.
-
-   9. Accepting Warranty or Additional Liability. While redistributing
-      the Work or Derivative Works thereof, You may choose to offer,
-      and charge a fee for, acceptance of support, warranty, indemnity,
-      or other liability obligations and/or rights consistent with this
-      License. However, in accepting such obligations, You may act only
-      on Your own behalf and on Your sole responsibility, not on behalf
-      of any other Contributor, and only if You agree to indemnify,
-      defend, and hold each Contributor harmless for any liability
-      incurred by, or claims asserted against, such Contributor by reason
-      of your accepting any such warranty or additional liability.
-
-   END OF TERMS AND CONDITIONS
-
-   APPENDIX: How to apply the Apache License to your work.
-
-      To apply the Apache License to your work, attach the following
-      boilerplate notice, with the fields enclosed by brackets "[]"
-      replaced with your own identifying information. (Don't include
-      the brackets!)  The text should be enclosed in the appropriate
-      comment syntax for the file format. We also recommend that a
-      file or class name and description of purpose be included on the
-      same "printed page" as the copyright notice for easier
-      identification within third-party archives.
-
-   Copyright [yyyy] [name of copyright owner]
-
-   Licensed under the Apache License, Version 2.0 (the "License");
-   you may not use this file except in compliance with the License.
-   You may obtain a copy of the License at
-
-       http://www.apache.org/licenses/LICENSE-2.0
-
-   Unless required by applicable law or agreed to in writing, software
-   distributed under the License is distributed on an "AS IS" BASIS,
-   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-   See the License for the specific language governing permissions and
-   limitations under the License.
-
-------------------------------------------------------------------------------
-[31] Used by: h11 0.16.0
+[24] Used by: h11 0.16.0
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -3704,72 +3310,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[32] Used by: httpcore 1.0.9
-------------------------------------------------------------------------------
-
-Copyright © 2020, [Encode OSS Ltd](https://www.encode.io/).
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
-
-* Redistributions of source code must retain the above copyright notice, this
-  list of conditions and the following disclaimer.
-
-* Redistributions in binary form must reproduce the above copyright notice,
-  this list of conditions and the following disclaimer in the documentation
-  and/or other materials provided with the distribution.
-
-* Neither the name of the copyright holder nor the names of its
-  contributors may be used to endorse or promote products derived from
-  this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
-FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
-OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
-------------------------------------------------------------------------------
-[33] Used by: httpcore2 2.16.2
-------------------------------------------------------------------------------
-
-Copyright © 2026 to present Pydantic Services Inc. and individual contributors.
-Copyright © 2020, [Encode OSS Ltd](https://www.encode.io/).
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
-
-* Redistributions of source code must retain the above copyright notice, this
-  list of conditions and the following disclaimer.
-
-* Redistributions in binary form must reproduce the above copyright notice,
-  this list of conditions and the following disclaimer in the documentation
-  and/or other materials provided with the distribution.
-
-* Neither the name of the copyright holder nor the names of its
-  contributors may be used to endorse or promote products derived from
-  this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
-FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
-OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
-------------------------------------------------------------------------------
-[34] Used by: httptools 0.9.0
+[25] Used by: httptools 0.9.0
 ------------------------------------------------------------------------------
 
 The MIT License
@@ -3795,7 +3336,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[35] Used by: httptools 0.9.0
+[26] Used by: httptools 0.9.0
 ------------------------------------------------------------------------------
 
 Copyright Joyent, Inc. and other Node contributors.
@@ -3819,7 +3360,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 IN THE SOFTWARE. 
 
 ------------------------------------------------------------------------------
-[36] Used by: httptools 0.9.0
+[27] Used by: httptools 0.9.0
 ------------------------------------------------------------------------------
 
 MIT License
@@ -3846,42 +3387,7 @@ OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
 USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[37] Used by: httpx 0.29.0
-------------------------------------------------------------------------------
-
-Copyright © 2019, [Encode OSS Ltd](https://www.encode.io/).
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
-
-* Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
-
-* Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
-
-* Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
-------------------------------------------------------------------------------
-[38] Used by: httpx2 2.16.2
-------------------------------------------------------------------------------
-
-Copyright © 2026 to present Pydantic Services Inc. and individual contributors.
-Copyright © 2019, [Encode OSS Ltd](https://www.encode.io/).
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
-
-* Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
-
-* Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
-
-* Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
-------------------------------------------------------------------------------
-[39] Used by: idna 3.20
+[28] Used by: idna 3.22
 ------------------------------------------------------------------------------
 
 BSD 3-Clause License
@@ -3917,180 +3423,10 @@ NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-[40] Used by: Jinja2 3.1.6
+[29] Used by: numpy 2.6.0
 ------------------------------------------------------------------------------
 
-Copyright 2007 Pallets
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are
-met:
-
-1.  Redistributions of source code must retain the above copyright
-    notice, this list of conditions and the following disclaimer.
-
-2.  Redistributions in binary form must reproduce the above copyright
-    notice, this list of conditions and the following disclaimer in the
-    documentation and/or other materials provided with the distribution.
-
-3.  Neither the name of the copyright holder nor the names of its
-    contributors may be used to endorse or promote products derived from
-    this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
-PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
-TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
-PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
-LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
-NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
-SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
-------------------------------------------------------------------------------
-[41] Used by: markdown-it-py 4.3.0
-------------------------------------------------------------------------------
-
-MIT License
-
-Copyright (c) 2020 ExecutableBookProject
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-------------------------------------------------------------------------------
-[42] Used by: markdown-it-py 4.3.0
-------------------------------------------------------------------------------
-
-Copyright (c) 2014 Vitaly Puzrin, Alex Kocharin.
-
-Permission is hereby granted, free of charge, to any person
-obtaining a copy of this software and associated documentation
-files (the "Software"), to deal in the Software without
-restriction, including without limitation the rights to use,
-copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the
-Software is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice shall be
-included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
-OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
-HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
-WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
-OTHER DEALINGS IN THE SOFTWARE.
-
-------------------------------------------------------------------------------
-[43] Used by: MarkupSafe 3.0.4
-------------------------------------------------------------------------------
-
-Copyright 2010 Pallets
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are
-met:
-
-1.  Redistributions of source code must retain the above copyright
-    notice, this list of conditions and the following disclaimer.
-
-2.  Redistributions in binary form must reproduce the above copyright
-    notice, this list of conditions and the following disclaimer in the
-    documentation and/or other materials provided with the distribution.
-
-3.  Neither the name of the copyright holder nor the names of its
-    contributors may be used to endorse or promote products derived from
-    this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
-PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
-TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
-PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
-LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
-NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
-SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
-------------------------------------------------------------------------------
-[44] Used by: mdurl 0.1.2
-------------------------------------------------------------------------------
-
-Copyright (c) 2015 Vitaly Puzrin, Alex Kocharin.
-Copyright (c) 2021 Taneli Hukkinen
-
-Permission is hereby granted, free of charge, to any person
-obtaining a copy of this software and associated documentation
-files (the "Software"), to deal in the Software without
-restriction, including without limitation the rights to use,
-copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the
-Software is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice shall be
-included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
-OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
-HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
-WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
-OTHER DEALINGS IN THE SOFTWARE.
-
---------------------------------------------------------------------------------
-
-.parse() is based on Joyent's node.js `url` code:
-
-Copyright Joyent, Inc. and other Node contributors. All rights reserved.
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to
-deal in the Software without restriction, including without limitation the
-rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
-sell copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
-IN THE SOFTWARE.
-
-------------------------------------------------------------------------------
-[45] Used by: numpy 2.5.5
-------------------------------------------------------------------------------
-
-Copyright (c) 2005-2025, NumPy Developers.
+Copyright (c) 2005-2026, NumPy Developers.
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -4245,6 +3581,30 @@ License: GPL-3.0-or-later WITH GCC-exception-3.1
   a copy of the GCC Runtime Library Exception along with this program;
   see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
   <http://www.gnu.org/licenses/>.
+
+
+Name: Microsoft Visual C++ Runtime Library
+Files: numpy.libs\msvcp140*.dll
+Description: bundled as a dynamically linked library. The extension modules are
+             built against the MSVC C++ standard library, which - unlike
+             vcruntime140.dll - is not part of Windows and is not shipped with
+             CPython, so it is vendored here. delvewheel renames the file to
+             avoid clashes with other copies loaded into the same process; the
+             file contents are bit-for-bit unmodified, as evidenced by its
+             intact Microsoft Authenticode signature.
+Availability: https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist
+License: Microsoft Visual Studio Distributable Code terms
+  Copyright (c) Microsoft Corporation.  All rights reserved.
+
+  Redistributed in unmodified object code form as permitted by the
+  "Distributable Code" section of the Microsoft Visual Studio license terms,
+  under which this file is listed on the accompanying REDIST list.
+
+  Visual Studio license terms:
+    <https://visualstudio.microsoft.com/license-terms/>
+  REDIST list:
+    <https://aka.ms/vs/17/redistribution>
+
 
 ----
 
@@ -5005,33 +4365,7 @@ Public License instead of this License.  But first, please read
 <https://www.gnu.org/licenses/why-not-lgpl.html>.
 
 ------------------------------------------------------------------------------
-[46] Used by: numpy 2.5.5
-------------------------------------------------------------------------------
-
-  zlib License
-  ------------
-
-  Copyright (C) 2010 - 2019 ridiculous_fish, <libdivide@ridiculousfish.com>
-  Copyright (C) 2016 - 2019 Kim Walisch, <kim.walisch@gmail.com>
-
-  This software is provided 'as-is', without any express or implied
-  warranty.  In no event will the authors be held liable for any damages
-  arising from the use of this software.
-
-  Permission is granted to anyone to use this software for any purpose,
-  including commercial applications, and to alter it and redistribute it
-  freely, subject to the following restrictions:
-
-  1. The origin of this software must not be misrepresented; you must not
-     claim that you wrote the original software. If you use this software
-     in a product, an acknowledgment in the product documentation would be
-     appreciated but is not required.
-  2. Altered source versions must be plainly marked as such, and must not be
-     misrepresented as being the original software.
-  3. This notice may not be removed or altered from any source distribution.
-
-------------------------------------------------------------------------------
-[47] Used by: numpy 2.5.5
+[30] Used by: numpy 2.6.0
 ------------------------------------------------------------------------------
 
 BSD Zero Clause License
@@ -5050,7 +4384,7 @@ OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-[48] Used by: numpy 2.5.5
+[31] Used by: numpy 2.6.0
 ------------------------------------------------------------------------------
 
 This project is primarily dual-licensed under your choice of either the Apache
@@ -5426,7 +4760,7 @@ express Statement of Purpose.
     this CC0 or use of the Work.
 
 ------------------------------------------------------------------------------
-[49] Used by: numpy 2.5.5
+[32] Used by: numpy 2.6.0
 ------------------------------------------------------------------------------
 
 Copyright (c) 2014 Ryan Juckett
@@ -5458,7 +4792,7 @@ Ryan Juckett's original code was under the Zlib license; he gave numpy
 permission to include it under the MIT license instead.
 
 ------------------------------------------------------------------------------
-[50] Used by: numpy 2.5.5
+[33] Used by: numpy 2.6.0
 ------------------------------------------------------------------------------
 
 BSD 3-Clause License
@@ -5491,7 +4825,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-[51] Used by: numpy 2.5.5
+[34] Used by: numpy 2.6.0
 ------------------------------------------------------------------------------
 
 Copyright (c) 2005-2021, NumPy Developers.
@@ -5526,7 +4860,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-[52] Used by: numpy 2.5.5
+[35] Used by: numpy 2.6.0
 ------------------------------------------------------------------------------
 
 Copyright (C) 2010-2018 Max-Planck-Society
@@ -5556,7 +4890,7 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-[53] Used by: numpy 2.5.5
+[36] Used by: numpy 2.6.0
 ------------------------------------------------------------------------------
 
 Copyright (c) 1992-2013 The University of Tennessee and The University
@@ -5609,7 +4943,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-[54] Used by: numpy 2.5.5
+[37] Used by: numpy 2.6.0
 ------------------------------------------------------------------------------
 
 * Copyright (c) 2006, University of Georgia and Pierre G.F. Gerard-Marchant
@@ -5638,7 +4972,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-[55] Used by: numpy 2.5.5
+[38] Used by: numpy 2.6.0
 ------------------------------------------------------------------------------
 
 **This software is dual-licensed under the The University of Illinois/NCSA
@@ -5714,7 +5048,7 @@ often the algorithm's designer. Component licenses are located with
 the component code.
 
 ------------------------------------------------------------------------------
-[56] Used by: numpy 2.5.5
+[39] Used by: numpy 2.6.0
 ------------------------------------------------------------------------------
 
 ## NumPy
@@ -5780,7 +5114,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[57] Used by: numpy 2.5.5
+[40] Used by: numpy 2.6.0
 ------------------------------------------------------------------------------
 
 # MT19937
@@ -5846,7 +5180,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[58] Used by: numpy 2.5.5
+[41] Used by: numpy 2.6.0
 ------------------------------------------------------------------------------
 
 # PCG64
@@ -5873,7 +5207,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[59] Used by: numpy 2.5.5
+[42] Used by: numpy 2.6.0
 ------------------------------------------------------------------------------
 
 # PHILOX
@@ -5909,7 +5243,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-[60] Used by: numpy 2.5.5
+[43] Used by: numpy 2.6.0
 ------------------------------------------------------------------------------
 
 # SFC64
@@ -5941,7 +5275,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[61] Used by: numpy 2.5.5
+[44] Used by: numpy 2.6.0
 ------------------------------------------------------------------------------
 
 # SPLITMIX64
@@ -5955,44 +5289,213 @@ worldwide. This software is distributed without any warranty.
 See <http://creativecommons.org/publicdomain/zero/1.0/>.
 
 ------------------------------------------------------------------------------
-[62] Used by: protobuf 7.36.2
+[45] Used by: opentelemetry-api 1.46.2, dompurify 3.5.0
 ------------------------------------------------------------------------------
 
-Copyright 2008 Google Inc.  All rights reserved.
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
 
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are
-met:
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
 
-    * Redistributions of source code must retain the above copyright
-notice, this list of conditions and the following disclaimer.
-    * Redistributions in binary form must reproduce the above
-copyright notice, this list of conditions and the following disclaimer
-in the documentation and/or other materials provided with the
-distribution.
-    * Neither the name of Google Inc. nor the names of its
-contributors may be used to endorse or promote products derived from
-this software without specific prior written permission.
+   1. Definitions.
 
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
-A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
-LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
-DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
-THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
 
-Code generated by the Protocol Buffer compiler is owned by the owner
-of the input file used when generating it.  This code is not
-standalone and requires a support library to be linked with it.  This
-support library is itself covered by the above license.
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
 
 ------------------------------------------------------------------------------
-[63] Used by: psutil 7.2.2
+[46] Used by: psutil 7.2.2
 ------------------------------------------------------------------------------
 
 BSD 3-Clause License
@@ -6026,7 +5529,7 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-[64] Used by: pycparser 3.12
+[47] Used by: pycparser 3.12
 ------------------------------------------------------------------------------
 
 pycparser -- A C parser in Python
@@ -6058,7 +5561,7 @@ LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
 OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-[65] Used by: pydantic 2.14.4
+[48] Used by: pydantic 2.14.4
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -6084,7 +5587,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[66] Used by: pydantic_core 2.50.5
+[49] Used by: pydantic_core 2.50.5
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -6110,390 +5613,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[67] Used by: pydantic-extra-types 2.11.1
-------------------------------------------------------------------------------
-
-The MIT License (MIT)
-
-Copyright (c) 2023 Samuel Colvin and other contributors
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-------------------------------------------------------------------------------
-[68] Used by: pydantic-settings 2.16.3
-------------------------------------------------------------------------------
-
-The MIT License (MIT)
-
-Copyright (c) 2022 Samuel Colvin and other contributors
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-------------------------------------------------------------------------------
-[69] Used by: Pygments 2.21.0
-------------------------------------------------------------------------------
-
-Pygments is written and maintained by Georg Brandl <georg@python.org>.
-
-Major developers are Tim Hatch <tim@timhatch.com> and Armin Ronacher
-<armin.ronacher@active-4.com>.
-
-Other contributors, listed alphabetically, are:
-
-* Sam Aaron -- Ioke lexer
-* Jean Abou Samra -- LilyPond lexer
-* João Abecasis -- JSLT lexer
-* Ali Afshar -- image formatter
-* Thomas Aglassinger -- Easytrieve, JCL, Rexx, Transact-SQL and VBScript
-  lexers
-* Maxence Ahlouche -- PostgreSQL Explain lexer
-* Muthiah Annamalai -- Ezhil lexer
-* Nikolay Antipov -- OpenSCAD lexer
-* Kumar Appaiah -- Debian control lexer
-* Andreas Amann -- AppleScript lexer
-* Timothy Armstrong -- Dart lexer fixes
-* Jeffrey Arnold -- R/S, Rd, BUGS, Jags, and Stan lexers
-* Eiríkr Åsheim -- Uxntal lexer
-* Jeremy Ashkenas -- CoffeeScript lexer
-* José Joaquín Atria -- Praat lexer
-* Stefan Matthias Aust -- Smalltalk lexer
-* Lucas Bajolet -- Nit lexer
-* Ben Bangert -- Mako lexers
-* Max Battcher -- Darcs patch lexer
-* Thomas Baruchel -- APL lexer
-* Tim Baumann -- (Literate) Agda lexer
-* Paul Baumgart, 280 North, Inc. -- Objective-J lexer
-* Michael Bayer -- Myghty lexers
-* Thomas Beale -- Archetype lexers
-* John Benediktsson -- Factor lexer
-* David Benjamin, Google LLC -- TLS lexer
-* Trevor Bergeron -- mIRC formatter
-* Vincent Bernat -- LessCSS lexer
-* Christopher Bertels -- Fancy lexer
-* Sébastien Bigaret -- QVT Operational lexer
-* Jarrett Billingsley -- MiniD lexer
-* Adam Blinkinsop -- Haskell, Redcode lexers
-* Stéphane Blondon -- Procfile, SGF and Sieve lexers
-* Frits van Bommel -- assembler lexers
-* Pierre Bourdon -- bugfixes
-* Martijn Braam -- Kernel log lexer, BARE lexer
-* JD Browne, Google LLC -- GoogleSQL lexer
-* Matthias Bussonnier -- ANSI style handling for terminal-256 formatter
-* chebee7i -- Python traceback lexer improvements
-* Hiram Chirino -- Scaml and Jade lexers
-* Mauricio Caceres -- SAS and Stata lexers.
-* Michael Camilleri, John Gabriele, sogaiu -- Janet lexer
-* Daren Chandisingh -- Gleam lexer
-* Ian Cooper -- VGL lexer
-* David Corbett -- Inform, Jasmin, JSGF, Snowball, and TADS 3 lexers
-* Leaf Corcoran -- MoonScript lexer
-* Fraser Cormack -- TableGen lexer
-* Gabriel Corona -- ASN.1 lexer
-* Radu Costache -- Boogie and Civl Verifier lexer improvements
-* Christopher Creutzig -- MuPAD lexer
-* Daniël W. Crompton -- Pike lexer
-* Pete Curry -- bugfixes
-* Bryan Davis -- EBNF lexer
-* Bruno Deferrari -- Shen lexer
-* Walter Dörwald -- UL4 lexer
-* Luke Drummond -- Meson lexer
-* Giedrius Dubinskas -- HTML formatter improvements
-* Owen Durni -- Haxe lexer
-* Alexander Dutton, Oxford University Computing Services -- SPARQL lexer
-* James Edwards -- Terraform lexer
-* Nick Efford -- Python 3 lexer
-* Sven Efftinge -- Xtend lexer
-* Artem Egorkine -- terminal256 formatter
-* Matthew Fernandez -- CAmkES lexer
-* Paweł Fertyk -- GDScript lexer, HTML formatter improvements
-* Michael Ficarra -- CPSA lexer
-* James H. Fisher -- PostScript lexer
-* Amanda Fitch, Google LLC -- GoogleSQL lexer
-* William S. Fulton -- SWIG lexer
-* Carlos Galdino -- Elixir and Elixir Console lexers
-* Michael Galloy -- IDL lexer
-* Naveen Garg -- Autohotkey lexer
-* Simon Garnotel -- FreeFem++ lexer
-* Laurent Gautier -- R/S lexer
-* Alex Gaynor -- PyPy log lexer
-* Richard Gerkin -- Igor Pro lexer
-* Alain Gilbert -- TypeScript lexer
-* Alex Gilding -- BlitzBasic lexer
-* GitHub, Inc -- DASM16, Augeas, TOML, and Slash lexers
-* Bertrand Goetzmann -- Groovy lexer
-* Krzysiek Goj -- Scala lexer
-* Rostyslav Golda -- FloScript lexer
-* Andrey Golovizin -- BibTeX lexers
-* Matt Good -- Genshi, Cheetah lexers
-* Michał Górny -- vim modeline support
-* Alex Gosse -- TrafficScript lexer
-* Patrick Gotthardt -- PHP namespaces support
-* Hubert Gruniaux -- C and C++ lexer improvements
-* Olivier Guibe -- Asymptote lexer
-* Armin Günther -- Go lexer improvements
-* Phil Hagelberg -- Fennel lexer
-* Florian Hahn -- Boogie lexer
-* Martin Harriman -- SNOBOL lexer
-* Matthew Harrison -- SVG formatter
-* Steven Hazel -- Tcl lexer
-* Dan Michael Heggø -- Turtle lexer
-* Aslak Hellesøy -- Gherkin lexer
-* Greg Hendershott -- Racket lexer
-* Justin Hendrick -- ParaSail lexer
-* Jordi Gutiérrez Hermoso -- Octave lexer
-* David Hess, Fish Software, Inc. -- Objective-J lexer
-* Ken Hilton -- Typographic Number Theory and Arrow lexers
-* Varun Hiremath -- Debian control lexer
-* Rob Hoelz -- Perl 6 lexer
-* Doug Hogan -- Mscgen lexer
-* Ben Hollis -- Mason lexer
-* Max Horn -- GAP lexer
-* Fred Hornsey -- OMG IDL Lexer
-* Alastair Houghton -- Lexer inheritance facility
-* Tim Howard -- BlitzMax lexer
-* Dustin Howett -- Logos lexer
-* Ivan Inozemtsev -- Fantom lexer
-* Hiroaki Itoh -- Shell console rewrite, Lexers for PowerShell session,
-  MSDOS session, BC, WDiff
-* Brian R. Jackson -- Tea lexer
-* Alex Jeffery, ChromaWay AB -- Rell lexer
-* Christian Jann -- ShellSession lexer
-* Jonas Camillus Jeppesen -- Line numbers and line highlighting for 
-  RTF-formatter
-* Dennis Kaarsemaker -- sources.list lexer
-* Dmitri Kabak -- Inferno Limbo lexer
-* Igor Kalnitsky -- vhdl lexer
-* Colin Kennedy - USD lexer
-* Alexander Kit -- MaskJS lexer
-* Pekka Klärck -- Robot Framework lexer
-* Gerwin Klein -- Isabelle lexer
-* Eric Knibbe -- Lasso lexer
-* Stepan Koltsov -- Clay lexer
-* Oliver Kopp - Friendly grayscale style
-* Adam Koprowski -- Opa lexer
-* Benjamin Kowarsch -- Modula-2 lexer
-* Domen Kožar -- Nix lexer
-* Oleh Krekel -- Emacs Lisp lexer
-* Alexander Kriegisch -- Kconfig and AspectJ lexers
-* Marek Kubica -- Scheme lexer
-* Jochen Kupperschmidt -- Markdown processor
-* Gerd Kurzbach -- Modelica lexer
-* Jon Larimer, Google Inc. -- Smali lexer
-* Olov Lassus -- Dart lexer
-* Matt Layman -- TAP lexer
-* Dan Lazin, Google LLC -- GoogleSQL lexer
-* Kristian Lyngstøl -- Varnish lexers
-* Sylvestre Ledru -- Scilab lexer
-* Chee Sing Lee -- Flatline lexer
-* Mark Lee -- Vala lexer
-* Thomas Linder Puls -- Visual Prolog lexer
-* Pete Lomax -- Phix lexer
-* Valentin Lorentz -- C++ lexer improvements
-* Ben Mabey -- Gherkin lexer
-* Angus MacArthur -- QML lexer
-* Louis Mandel -- X10 lexer
-* Louis Marchand -- Eiffel lexer
-* Simone Margaritelli -- Hybris lexer
-* Tim Martin - World of Warcraft TOC lexer
-* Kirk McDonald -- D lexer
-* Gordon McGregor -- SystemVerilog lexer
-* Stephen McKamey -- Duel/JBST lexer
-* Brian McKenna -- F# lexer
-* Charles McLaughlin -- Puppet lexer
-* Kurt McKee -- Tera Term macro lexer, PostgreSQL updates, MySQL overhaul, JSON lexer
-* Joe Eli McIlvain -- Savi lexer
-* Lukas Meuser -- BBCode formatter, Lua lexer
-* Bruno Mesquita -- Night Owl style
-* Cat Miller -- Pig lexer
-* Paul Miller -- LiveScript lexer
-* Hong Minhee -- HTTP lexer
-* Michael Mior -- Awk lexer
-* Bruce Mitchener -- Dylan lexer rewrite
-* Reuben Morais -- SourcePawn lexer
-* Jon Morton -- Rust lexer
-* Paulo Moura -- Logtalk lexer
-* Mher Movsisyan -- DTD lexer
-* Dejan Muhamedagic -- Crmsh lexer
-* Adrien Nayrat -- PostgreSQL Explain lexer
-* Ana Nelson -- Ragel, ANTLR, R console lexers
-* David Neto, Google LLC -- WebGPU Shading Language lexer
-* Kurt Neufeld -- Markdown lexer
-* Nam T. Nguyen -- Monokai style
-* Jesper Noehr -- HTML formatter "anchorlinenos"
-* Mike Nolta -- Julia lexer
-* Avery Nortonsmith -- Pointless lexer
-* Jonas Obrist -- BBCode lexer
-* Edward O'Callaghan -- Cryptol lexer
-* David Oliva -- Rebol lexer
-* Pat Pannuto -- nesC lexer
-* Jon Parise -- Protocol buffers and Thrift lexers
-* Benjamin Peterson -- Test suite refactoring
-* Ronny Pfannschmidt -- BBCode lexer
-* Dominik Picheta -- Nimrod lexer
-* Andrew Pinkham -- RTF Formatter Refactoring
-* Clément Prévost -- UrbiScript lexer
-* Tanner Prynn -- cmdline -x option and loading lexers from files
-* Oleh Prypin -- Crystal lexer (based on Ruby lexer)
-* Nick Psaris -- K and Q lexers
-* Xidorn Quan -- Web IDL lexer
-* Elias Rabel -- Fortran fixed form lexer
-* raichoo -- Idris lexer
-* Daniel Ramirez -- GDScript lexer
-* Kashif Rasul -- CUDA lexer
-* Nathan Reed -- HLSL lexer
-* Justin Reidy -- MXML lexer
-* Jonathon Reinhart, Google LLC -- Soong lexer
-* Norman Richards -- JSON lexer
-* Corey Richardson -- Rust lexer updates
-* Fabrizio Riguzzi -- cplint leder
-* Lubomir Rintel -- GoodData MAQL and CL lexers
-* Andre Roberge -- Tango style
-* Georg Rollinger -- HSAIL lexer
-* Michiel Roos -- TypoScript lexer
-* Konrad Rudolph -- LaTeX formatter enhancements
-* Mario Ruggier -- Evoque lexers
-* Miikka Salminen -- Lovelace style, Hexdump lexer, lexer enhancements
-* Stou Sandalski -- NumPy, FORTRAN, tcsh and XSLT lexers
-* Matteo Sasso -- Common Lisp lexer
-* Joe Schafer -- Ada lexer
-* Max Schillinger -- TiddlyWiki5 lexer
-* Andrew Schmidt -- X++ lexer
-* Ken Schutte -- Matlab lexers
-* René Schwaiger -- Rainbow Dash style
-* Sebastian Schweizer -- Whiley lexer
-* Tassilo Schweyer -- Io, MOOCode lexers
-* Pablo Seminario -- PromQL lexer
-* Ted Shaw -- AutoIt lexer
-* Joerg Sieker -- ABAP lexer
-* Robert Simmons -- Standard ML lexer
-* Kirill Simonov -- YAML lexer
-* Corbin Simpson -- Monte lexer
-* Ville Skyttä -- ASCII armored lexer
-* Alexander Smishlajev -- Visual FoxPro lexer
-* Steve Spigarelli -- XQuery lexer
-* Jerome St-Louis -- eC lexer
-* Camil Staps -- Clean and NuSMV lexers; Solarized style
-* James Strachan -- Kotlin lexer
-* Tom Stuart -- Treetop lexer
-* Colin Sullivan -- SuperCollider lexer
-* Ben Swift -- Extempore lexer
-* tatt61880 -- Kuin lexer
-* Edoardo Tenani -- Arduino lexer
-* Tiberius Teng -- default style overhaul
-* Jeremy Thurgood -- Erlang, Squid config lexers
-* Brian Tiffin -- OpenCOBOL lexer
-* Bob Tolbert -- Hy lexer
-* Doug Torrance -- Macaulay2 lexer
-* Matthias Trute -- Forth lexer
-* Tuoa Spi T4 -- Bdd lexer
-* Erick Tryzelaar -- Felix lexer
-* Alexander Udalov -- Kotlin lexer improvements
-* Thomas Van Doren -- Chapel lexer
-* Dave Van Ee -- Uxntal lexer updates
-* Daniele Varrazzo -- PostgreSQL lexers
-* Abe Voelker -- OpenEdge ABL lexer
-* Pepijn de Vos -- HTML formatter CTags support
-* Matthias Vallentin -- Bro lexer
-* Benoît Vinot -- AMPL lexer
-* Linh Vu Hong -- RSL lexer
-* Taavi Väänänen -- Debian control, PHP lexers
-* Immanuel Washington -- Smithy lexer
-* Nathan Weizenbaum -- Haml and Sass lexers
-* Nathan Whetsell -- Csound lexers
-* Dietmar Winkler -- Modelica lexer
-* Nils Winter -- Smalltalk lexer
-* Trevor Woerner -- BitBake lexer
-* Davy Wybiral -- Clojure lexer
-* Whitney Young -- ObjectiveC lexer
-* Diego Zamboni -- CFengine3 lexer
-* Enrique Zamudio -- Ceylon lexer
-* Alex Zimin -- Nemerle lexer
-* Rob Zimmerman -- Kal lexer
-* Evgenii Zheltonozhskii -- Maple lexer
-* Vincent Zurczak -- Roboconf lexer
-* Hubert Gruniaux -- C and C++ lexer improvements
-* Thomas Symalla -- AMDGPU Lexer
-* 15b3 -- Image Formatter improvements
-* Fabian Neumann -- CDDL lexer
-* Thomas Duboucher -- CDDL lexer
-* Philipp Imhof -- Pango Markup formatter
-* Thomas Voss -- Sed lexer
-* Martin Fischer -- WCAG contrast testing
-* Marc Auberer -- Spice lexer
-* Amr Hesham -- Carbon lexer
-* diskdance -- Wikitext lexer
-* vanillajonathan -- PRQL lexer
-* Nikolay Antipov -- OpenSCAD lexer
-* Markus Meyer, Nextron Systems -- YARA lexer
-* Hannes Römer -- Mojo lexer
-* Jan Frederik Schaefer -- PDDL lexer
-
-Many thanks for all contributions!
-
-------------------------------------------------------------------------------
-[70] Used by: Pygments 2.21.0
-------------------------------------------------------------------------------
-
-Copyright (c) 2006-2022 by the respective authors (see AUTHORS file).
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are
-met:
-
-* Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-* Redistributions in binary form must reproduce the above copyright
-  notice, this list of conditions and the following disclaimer in the
-  documentation and/or other materials provided with the distribution.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
-A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
-LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
-DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
-THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
-------------------------------------------------------------------------------
-[71] Used by: pyserial 3.5
+[50] Used by: pyserial 3.5
 ------------------------------------------------------------------------------
 
 Copyright (c) 2001-2020 Chris Liechti <cliechti@gmx.net>
@@ -6537,7 +5657,7 @@ This enables machine processing of license information based on the SPDX
 License Identifiers that are here available: http://spdx.org/licenses/
 
 ------------------------------------------------------------------------------
-[72] Used by: python-dotenv 1.2.4
+[51] Used by: python-dotenv 1.2.5
 ------------------------------------------------------------------------------
 
 Copyright (c) 2014, Saurabh Kumar (python-dotenv), 2013, Ted Tieken (django-dotenv-rw), 2013, Jacob Kaplan-Moss (django-dotenv)
@@ -6569,7 +5689,7 @@ NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-[73] Used by: PyYAML 6.0.4
+[52] Used by: PyYAML 6.0.5
 ------------------------------------------------------------------------------
 
 Copyright (c) 2017-2021 Ingy döt Net
@@ -6594,7 +5714,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[74] Used by: requests 2.34.2
+[53] Used by: requests 2.34.2
 ------------------------------------------------------------------------------
 
                                  Apache License
@@ -6773,177 +5893,14 @@ SOFTWARE.
       of your accepting any such warranty or additional liability.
 
 ------------------------------------------------------------------------------
-[75] Used by: requests 2.34.2
+[54] Used by: requests 2.34.2
 ------------------------------------------------------------------------------
 
 Requests
 Copyright 2019 Kenneth Reitz
 
 ------------------------------------------------------------------------------
-[76] Used by: rich 15.0.0
-------------------------------------------------------------------------------
-
-Copyright (c) 2020 Will McGugan
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-------------------------------------------------------------------------------
-[77] Used by: rich-toolkit 0.20.6, rignore 0.8.1
-------------------------------------------------------------------------------
-
-MIT License
-
-Copyright (c) 2024 Patrick Arminio
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-------------------------------------------------------------------------------
-[78] Used by: rich-toolkit 0.20.6
-------------------------------------------------------------------------------
-
-Third-Party Licenses
-=====================
-
-This project includes code derived from the following third-party projects:
-
-Click
------
-Copyright 2014 Pallets
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are
-met:
-
-1.  Redistributions of source code must retain the above copyright
-    notice, this list of conditions and the following disclaimer.
-
-2.  Redistributions in binary form must reproduce the above copyright
-    notice, this list of conditions and the following disclaimer in the
-    documentation and/or other materials provided with the distribution.
-
-3.  Neither the name of the copyright holder nor the names of its
-    contributors may be used to endorse or promote products derived from
-    this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
-PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
-TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
-PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
-LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
-NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
-SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
-The following files contain code derived from Click:
-- src/rich_toolkit/_getchar.py
-
-
-Textual
--------
-Copyright (c) 2023 Textualize Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-The following files contain code derived from Textual:
-- src/rich_toolkit/_getchar_textual.py
-
-------------------------------------------------------------------------------
-[79] Used by: sentry-sdk 3.0.1
-------------------------------------------------------------------------------
-
-MIT License
-
-Copyright (c) 2018 Functional Software, Inc. dba Sentry
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-------------------------------------------------------------------------------
-[80] Used by: shellingham 1.5.4
-------------------------------------------------------------------------------
-
-Copyright (c) 2018, Tzu-ping Chung <uranusjr@gmail.com>
-
-Permission to use, copy, modify, and distribute this software for any
-purpose with or without fee is hereby granted, provided that the above
-copyright notice and this permission notice appear in all copies.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
-WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
-MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
-ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
-WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
-ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
-OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
-
-------------------------------------------------------------------------------
-[81] Used by: sounddevice 0.5.6
+[55] Used by: sounddevice 0.5.6
 ------------------------------------------------------------------------------
 
 Copyright (c) 2015-2025 Matthias Geier
@@ -6967,7 +5924,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[82] Used by: SQLAlchemy 2.1.10
+[56] Used by: SQLAlchemy 2.1.10
 ------------------------------------------------------------------------------
 
 SQLAlchemy was created by Michael Bayer.
@@ -7002,7 +5959,7 @@ Major contributing authors include:
 - Rodrigo Menezes
 
 ------------------------------------------------------------------------------
-[83] Used by: SQLAlchemy 2.1.10
+[57] Used by: SQLAlchemy 2.1.10
 ------------------------------------------------------------------------------
 
 Copyright 2005-2026 SQLAlchemy authors and contributors <see AUTHORS file>.
@@ -7026,7 +5983,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[84] Used by: starlette 1.10.0
+[58] Used by: starlette 1.11.2
 ------------------------------------------------------------------------------
 
 Copyright © 2018, [Encode OSS Ltd](https://www.encode.io/).
@@ -7058,7 +6015,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-[85] Used by: structlog 26.1.0
+[59] Used by: structlog 26.1.0
 ------------------------------------------------------------------------------
 
                                  Apache License
@@ -7239,7 +6196,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    END OF TERMS AND CONDITIONS
 
 ------------------------------------------------------------------------------
-[86] Used by: structlog 26.1.0
+[60] Used by: structlog 26.1.0
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -7265,66 +6222,14 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[87] Used by: structlog 26.1.0
+[61] Used by: structlog 26.1.0
 ------------------------------------------------------------------------------
 
 structlog
 Copyright 2013 Hynek Schlawack and the structlog contributors
 
 ------------------------------------------------------------------------------
-[88] Used by: truststore 0.10.5
-------------------------------------------------------------------------------
-
-The MIT License (MIT)
-
-Copyright (c) 2022 Seth Michael Larson
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-
-------------------------------------------------------------------------------
-[89] Used by: typer 0.29.3
-------------------------------------------------------------------------------
-
-The MIT License (MIT)
-
-Copyright (c) 2019 Sebastián Ramírez
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-
-------------------------------------------------------------------------------
-[90] Used by: typing_extensions 4.16.0
+[62] Used by: typing_extensions 4.16.0
 ------------------------------------------------------------------------------
 
 A. HISTORY OF THE SOFTWARE
@@ -7608,7 +6513,7 @@ OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-[91] Used by: typing-inspection 0.4.5
+[63] Used by: typing-inspection 0.4.5
 ------------------------------------------------------------------------------
 
 MIT License
@@ -7634,7 +6539,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[92] Used by: urllib3 2.8.0
+[64] Used by: urllib3 2.8.1
 ------------------------------------------------------------------------------
 
 MIT License
@@ -7660,7 +6565,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[93] Used by: uvicorn 0.56.0
+[65] Used by: uvicorn 0.58.0
 ------------------------------------------------------------------------------
 
 Copyright © 2017-present, [Encode OSS Ltd](https://www.encode.io/).
@@ -7692,7 +6597,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-[94] Used by: watchfiles 1.3.0
+[66] Used by: watchfiles 1.3.0
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -7718,7 +6623,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[95] Used by: websockets 17.4
+[67] Used by: websockets 17.4
 ------------------------------------------------------------------------------
 
 Copyright (c) Aymeric Augustin and contributors
@@ -7747,7 +6652,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-[96] Used by: @babel/helper-string-parser 7.29.15, @babel/helper-validator-identifier 7.29.7, @babel/types 7.29.15
+[68] Used by: @babel/helper-string-parser 7.29.15, @babel/helper-validator-identifier 7.29.7, @babel/types 7.29.15
 ------------------------------------------------------------------------------
 
 MIT License
@@ -7774,7 +6679,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[97] Used by: @babel/parser 7.29.15
+[69] Used by: @babel/parser 7.29.15
 ------------------------------------------------------------------------------
 
 Copyright (C) 2012-2014 by various contributors (see AUTHORS)
@@ -7798,7 +6703,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[98] Used by: @jridgewell/sourcemap-codec 1.6.0
+[70] Used by: @jridgewell/sourcemap-codec 1.6.0
 ------------------------------------------------------------------------------
 
 Copyright 2024 Justin Ridgewell <justin@ridgewell.name>
@@ -7822,7 +6727,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[99] Used by: @kurkle/color 0.6.6
+[71] Used by: @kurkle/color 0.6.6
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -7836,7 +6741,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[100] Used by: @popperjs/core 2.11.8
+[72] Used by: @popperjs/core 2.11.8
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -7861,7 +6766,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[101] Used by: @types/trusted-types 2.0.7
+[73] Used by: @types/trusted-types 2.0.7
 ------------------------------------------------------------------------------
 
     MIT License
@@ -7887,7 +6792,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
     SOFTWARE
 
 ------------------------------------------------------------------------------
-[102] Used by: @vue/compiler-core 3.5.46, @vue/compiler-dom 3.5.46, @vue/compiler-sfc 3.5.46, @vue/compiler-ssr 3.5.46, @vue/reactivity 3.5.46, @vue/runtime-core 3.5.46, @vue/runtime-dom 3.5.46, @vue/server-renderer 3.5.46, @vue/shared 3.5.46, vue 3.5.46
+[74] Used by: @vue/compiler-core 3.5.46, @vue/compiler-dom 3.5.46, @vue/compiler-sfc 3.5.46, @vue/compiler-ssr 3.5.46, @vue/reactivity 3.5.46, @vue/runtime-core 3.5.46, @vue/runtime-dom 3.5.46, @vue/server-renderer 3.5.46, @vue/shared 3.5.46, vue 3.5.46
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -7913,7 +6818,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[103] Used by: @vue/devtools-api 8.2.1, @vue/devtools-kit 8.2.1, @vue/devtools-shared 8.2.1
+[75] Used by: @vue/devtools-api 8.2.1, @vue/devtools-kit 8.2.1, @vue/devtools-shared 8.2.1
 ------------------------------------------------------------------------------
 
 MIT License
@@ -7939,7 +6844,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[104] Used by: birpc 2.9.0
+[76] Used by: birpc 2.9.0
 ------------------------------------------------------------------------------
 
 MIT License
@@ -7965,7 +6870,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[105] Used by: bootstrap 5.3.9
+[77] Used by: bootstrap 5.3.9
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -7991,7 +6896,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[106] Used by: bootstrap-icons 1.13.2
+[78] Used by: bootstrap-icons 1.13.2
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -8017,7 +6922,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[107] Used by: chart.js 4.6.2
+[79] Used by: chart.js 4.6.2
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -8031,7 +6936,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[108] Used by: chartjs-plugin-annotation 3.1.0
+[80] Used by: chartjs-plugin-annotation 3.1.0
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -8045,7 +6950,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[109] Used by: commander 7.2.0, commander 2.20.3
+[81] Used by: commander 7.2.0, commander 2.20.3
 ------------------------------------------------------------------------------
 
 (The MIT License)
@@ -8072,7 +6977,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[110] Used by: csstype 3.2.4
+[82] Used by: csstype 3.2.4
 ------------------------------------------------------------------------------
 
 Copyright (c) 2017-2018 Fredrik Nicol
@@ -8096,7 +7001,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[111] Used by: d3 7.9.2, d3-array 3.2.5, d3-axis 3.0.1, d3-brush 3.0.1, d3-chord 3.0.2, d3-color 3.1.1, d3-dispatch 3.0.2, d3-drag 3.0.1, d3-force 3.0.1, d3-format 3.1.3, d3-hierarchy 3.1.3, d3-interpolate 3.0.2, d3-polygon 3.0.2, d3-quadtree 3.0.2, d3-random 3.0.2, d3-scale 4.0.3, d3-selection 3.0.1, d3-shape 3.2.1, d3-time 3.1.1, d3-time-format 4.1.1, d3-timer 3.0.2, d3-transition 3.0.2, d3-zoom 3.0.1
+[83] Used by: d3 7.9.2, d3-array 3.2.5, d3-axis 3.0.1, d3-brush 3.0.1, d3-chord 3.0.2, d3-color 3.1.1, d3-dispatch 3.0.2, d3-drag 3.0.1, d3-force 3.0.1, d3-format 3.1.3, d3-hierarchy 3.1.3, d3-interpolate 3.0.2, d3-polygon 3.0.2, d3-quadtree 3.0.2, d3-random 3.0.2, d3-scale 4.0.3, d3-selection 3.0.1, d3-shape 3.2.1, d3-time 3.1.1, d3-time-format 4.1.1, d3-timer 3.0.2, d3-transition 3.0.2, d3-zoom 3.0.1
 ------------------------------------------------------------------------------
 
 Copyright 2010-2026 Mike Bostock
@@ -8114,7 +7019,7 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-[112] Used by: d3-contour 4.0.3
+[84] Used by: d3-contour 4.0.3
 ------------------------------------------------------------------------------
 
 Copyright 2012-2026 Mike Bostock
@@ -8132,7 +7037,7 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-[113] Used by: d3-delaunay 6.0.6
+[85] Used by: d3-delaunay 6.0.6
 ------------------------------------------------------------------------------
 
 Copyright 2018-2026 Observable, Inc.
@@ -8151,7 +7056,7 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-[114] Used by: d3-dsv 3.0.2
+[86] Used by: d3-dsv 3.0.2
 ------------------------------------------------------------------------------
 
 Copyright 2013-2026 Mike Bostock
@@ -8169,7 +7074,7 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-[115] Used by: d3-ease 3.0.2
+[87] Used by: d3-ease 3.0.2
 ------------------------------------------------------------------------------
 
 Copyright 2010-2026 Mike Bostock
@@ -8202,7 +7107,7 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-[116] Used by: d3-fetch 3.0.2
+[88] Used by: d3-fetch 3.0.2
 ------------------------------------------------------------------------------
 
 Copyright 2016-2026 Mike Bostock
@@ -8220,7 +7125,7 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-[117] Used by: d3-geo 3.1.2
+[89] Used by: d3-geo 3.1.2
 ------------------------------------------------------------------------------
 
 Copyright 2010-2026 Mike Bostock
@@ -8259,7 +7164,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[118] Used by: d3-path 3.1.1
+[90] Used by: d3-path 3.1.1
 ------------------------------------------------------------------------------
 
 Copyright 2015-2026 Mike Bostock
@@ -8277,7 +7182,7 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-[119] Used by: d3-scale-chromatic 3.1.1
+[91] Used by: d3-scale-chromatic 3.1.1
 ------------------------------------------------------------------------------
 
 Copyright 2010-2026 Mike Bostock
@@ -8310,7 +7215,7 @@ CONDITIONS OF ANY KIND, either express or implied. See the License for the
 specific language governing permissions and limitations under the License.
 
 ------------------------------------------------------------------------------
-[120] Used by: delaunator 5.1.0
+[92] Used by: delaunator 5.1.0
 ------------------------------------------------------------------------------
 
 ISC License
@@ -8330,7 +7235,7 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-[121] Used by: dompurify 3.5.0
+[93] Used by: dompurify 3.5.0
 ------------------------------------------------------------------------------
 
 Mozilla Public License Version 2.0
@@ -8708,7 +7613,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 
 ------------------------------------------------------------------------------
-[122] Used by: emoji-picker-element 1.30.0
+[94] Used by: emoji-picker-element 1.30.0
 ------------------------------------------------------------------------------
 
                                  Apache License
@@ -8914,7 +7819,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
    limitations under the License.
 
 ------------------------------------------------------------------------------
-[123] Used by: entities 7.0.1
+[95] Used by: entities 7.0.1
 ------------------------------------------------------------------------------
 
 Copyright (c) Felix Böhm
@@ -8930,7 +7835,7 @@ THIS IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRE
 EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-[124] Used by: estree-walker 2.0.2
+[96] Used by: estree-walker 2.0.2
 ------------------------------------------------------------------------------
 
 Copyright (c) 2015-20 [these people](https://github.com/Rich-Harris/estree-walker/graphs/contributors)
@@ -8942,7 +7847,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[125] Used by: gridstack 14.1.1
+[97] Used by: gridstack 14.1.1
 ------------------------------------------------------------------------------
 
 MIT License
@@ -8968,7 +7873,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[126] Used by: hookable 5.5.3
+[98] Used by: hookable 5.5.3
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -8994,7 +7899,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[127] Used by: i18next 27.2.10
+[99] Used by: i18next 27.2.10
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -9020,7 +7925,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[128] Used by: i18next-vue 5.4.0
+[100] Used by: i18next-vue 5.4.0
 ------------------------------------------------------------------------------
 
 MIT License
@@ -9046,7 +7951,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[129] Used by: iconv-lite 0.6.3
+[101] Used by: iconv-lite 0.6.3
 ------------------------------------------------------------------------------
 
 Copyright (c) 2011 Alexander Shtuchkin
@@ -9071,7 +7976,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[130] Used by: internmap 2.0.3
+[102] Used by: internmap 2.0.3
 ------------------------------------------------------------------------------
 
 Copyright 2021 Mike Bostock
@@ -9089,7 +7994,7 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-[131] Used by: js-image-compressor 2.0.0
+[103] Used by: js-image-compressor 2.0.0
 ------------------------------------------------------------------------------
 
 ISC License
@@ -9109,7 +8014,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-[132] Used by: magic-string 0.30.21
+[104] Used by: magic-string 0.30.21
 ------------------------------------------------------------------------------
 
 Copyright 2018 Rich Harris
@@ -9121,7 +8026,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[133] Used by: marked 18.3.0
+[105] Used by: marked 18.3.0
 ------------------------------------------------------------------------------
 
 # License information
@@ -9170,7 +8075,7 @@ Redistribution and use in source and binary forms, with or without modification,
 This software is provided by the copyright holders and contributors “as is” and any express or implied warranties, including, but not limited to, the implied warranties of merchantability and fitness for a particular purpose are disclaimed. In no event shall the copyright owner or contributors be liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) however caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this software, even if advised of the possibility of such damage.
 
 ------------------------------------------------------------------------------
-[134] Used by: nanoid 3.3.20
+[106] Used by: nanoid 3.3.20
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -9195,7 +8100,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[135] Used by: nostics 1.4.0
+[107] Used by: nostics 1.4.0
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -9221,7 +8126,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[136] Used by: perfect-debounce 2.1.0
+[108] Used by: perfect-debounce 2.1.0
 ------------------------------------------------------------------------------
 
 MIT License
@@ -9247,7 +8152,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[137] Used by: picocolors 1.1.1
+[109] Used by: picocolors 1.1.1
 ------------------------------------------------------------------------------
 
 ISC License
@@ -9267,7 +8172,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-[138] Used by: pinia 4.1.0
+[110] Used by: pinia 4.1.0
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -9293,7 +8198,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[139] Used by: postcss 8.5.34
+[111] Used by: postcss 8.5.34
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -9318,7 +8223,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[140] Used by: qth-locator 2.1.0
+[112] Used by: qth-locator 2.1.0
 ------------------------------------------------------------------------------
 
 Copyright 2019 Juuso Lehtinen
@@ -9338,7 +8243,7 @@ CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFT
 OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[141] Used by: robust-predicates 3.0.3
+[113] Used by: robust-predicates 3.0.3
 ------------------------------------------------------------------------------
 
 This is free and unencumbered software released into the public domain.
@@ -9367,7 +8272,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 For more information, please refer to <http://unlicense.org>
 
 ------------------------------------------------------------------------------
-[142] Used by: rw 1.3.3
+[114] Used by: rw 1.3.3
 ------------------------------------------------------------------------------
 
 Copyright (c) 2014-2016, Michael Bostock
@@ -9398,7 +8303,7 @@ NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-[143] Used by: safer-buffer 2.1.2
+[115] Used by: safer-buffer 2.1.2
 ------------------------------------------------------------------------------
 
 MIT License
@@ -9424,7 +8329,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[144] Used by: source-map-js 1.2.4
+[116] Used by: source-map-js 1.2.4
 ------------------------------------------------------------------------------
 
 Copyright (c) 2009-2011, Mozilla Foundation and contributors
@@ -9456,7 +8361,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-[145] Used by: topojson-client 3.1.0
+[117] Used by: topojson-client 3.1.0
 ------------------------------------------------------------------------------
 
 Copyright 2012-2019 Michael Bostock
@@ -9474,7 +8379,7 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-[146] Used by: uuid 14.0.3
+[118] Used by: uuid 14.0.3
 ------------------------------------------------------------------------------
 
 The MIT License (MIT)
@@ -9488,7 +8393,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-[147] Used by: vue-chartjs 5.3.7
+[119] Used by: vue-chartjs 5.3.7
 ------------------------------------------------------------------------------
 
 MIT License
@@ -9514,7 +8419,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[148] Used by: vue-demi 0.14.10
+[120] Used by: vue-demi 0.14.10
 ------------------------------------------------------------------------------
 
 MIT License
@@ -9540,7 +8445,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-[149] Used by: vuemoji-picker 0.3.2
+[121] Used by: vuemoji-picker 0.3.2
 ------------------------------------------------------------------------------
 
 MIT License
