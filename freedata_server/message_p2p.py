@@ -213,6 +213,26 @@ def message_transmitted(ctx, data, statistics, encrypted=False):
     )
 
 
+def message_aborted(ctx, data, statistics):
+    """Marks a message the receiving station aborted or refused.
+
+    'aborted', not 'failed': a failed message is queued again once its station
+    is heard (MESSAGES.enable_auto_repeat), and one the other side turned down
+    must only go out when it is retransmitted by hand.
+
+    Args:
+        ctx (AppContext): The application context.
+        data (bytes): The message data.
+        statistics (dict): Statistics related to the transmission.
+    """
+    message = MessageP2P.from_payload(data.decode("utf-8"))
+    DatabaseManagerMessages(ctx).update_message(
+        message.id,
+        update_data={"status": "aborted", "statistics": statistics},
+        frequency=ctx.state_manager.radio_frequency,
+    )
+
+
 def message_failed(ctx, data, statistics):
     """Handles a failed P2P message transmission.
 

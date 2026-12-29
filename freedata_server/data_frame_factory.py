@@ -478,9 +478,8 @@ class DataFrameFactory:
         return extracted_data
 
     def get_bytes_per_frame(self, mode: codec2.FREEDV_MODE) -> int:
-        freedv = codec2.open_instance(mode.value)
-        bytes_per_frame = int(codec2.api.freedv_get_bits_per_modem_frame(freedv) / 8)
-        return bytes_per_frame
+        # closes the instance it opens
+        return codec2.get_bytes_per_frame(mode.value)
 
     def get_available_data_payload_for_mode(self, type: FR_TYPE, mode: codec2.FREEDV_MODE):
         whole_frame_length = self.get_bytes_per_frame(mode)

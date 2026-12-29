@@ -5,7 +5,7 @@ Copy the file "FreeDATA.desktop" to the "Desktop" directory under your home dire
 cp ~/freedata/FreeDATA/tools/Linux/FreeDATA.desktop ~/Desktop/
 
 Edit ~/Desktop/FreeDATA.desktop and change the path on the Icon line to your
-own: replace "/home/deej" with your home directory, e.g. "/home/yourname".
+own: replace "USER" with your login name.
 
 If you are running on a Raspberry Pi, open the File Browser (the yellow "Folder" icon at the top of the screen).
 

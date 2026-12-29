@@ -23,6 +23,9 @@
 #
 #
 # Changelog:
+# 2.9:	29 Dec 2026
+#	Accept macOS 26 (not yet tried there)
+#
 # 2.8:	22 Dec 2026
 #	Hamlib 4.7.2 instead of 4.5.5, as on Linux, Windows and Docker
 #	Install the GUI's packages exactly as package-lock.json lists them
@@ -177,7 +180,7 @@ mp_select_virtualenv=0
 case $osname in
 	"macOS")
 	case $osversion in
-		"14" | "15")
+		"14" | "15" | "26")
 			case $pkgmgr in
 				"macports")
 

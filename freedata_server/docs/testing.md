@@ -115,6 +115,7 @@ A full run takes about five minutes. Both commands exit non-zero when a test fai
 | `test_irs_protocol_mismatch.py` | An IRS answering `ARQ_SESSION_OPEN` of another protocol version with the abort flag ends the session (finished event, modem no longer busy) | no (mock context) |
 | `test_log_to_temp.py` | The temp-directory log file: command line and environment switch, config value, file name, control characters removed, switching at runtime | no (subprocess) |
 | `test_codec2_bytes_per_frame.py` | `codec2.get_bytes_per_frame` closes the codec2 instance it opens, also on an error | no |
+| `test_config_defaults.py` | A setting missing from an existing config file is added with its `config.ini.example` value; station and device settings stay empty | no |
 | `test_kill_and_execute.py` | `helpers.kill_and_execute` kills only processes that run the binary, not ones with its path among their arguments | no (fake processes) |
 
 ## 3. Test environment isolation

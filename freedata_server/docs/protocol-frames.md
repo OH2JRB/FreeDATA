@@ -312,8 +312,7 @@ for these uses but is marked (`snr_known`), so ARQ sessions and P2P connections 
  dxcallsign?: origin, gridsquare?, distance_kilometers?, distance_miles?}
 ```
 
-The `away_from_key` branch in `make_event()` checks `"flag" in self.details` rather than in the frame, so
-`away_from_key` never appears in this event.
+`away_from_key` is added when the frame's flags hold `AWAY_FROM_KEY` (`BEACON`).
 
 Helpers:
 
@@ -344,13 +343,13 @@ Helpers:
 | `P2PConnectionFrameHandler` | Returns if `should_respond()` is false. For `P2P_CONNECTION_CONNECT`: the frame is discarded while a connection with another station is active; another station's closed connection with the same id is dropped. If `session_id` is already in `state_manager.p2p_connection_sessions` (lost `CONNECT_ACK`, peer retries), that session is reused. Otherwise it creates `P2PConnection(ctx, origin, destination)`, overwrites `session_id` with the frame's, and registers it. Other P2P frames go to `get_p2p_connection_session(session_id)`. If that returns `None`, the frame is discarded with a warning. Then `set_details` + `on_frame_received` |
 | `BeaconFrameHandler` | `DatabaseManagerBeacon.add_beacon(now, origin, snr, gridsquare)`, then `check_for_queued_message()` |
 | `CQFrameHandler` | Returns if `state_manager.getARQ()` is set. Otherwise, if `should_respond()` (`STATION.respond_to_cq`, default on, read at every CQ), `send_ack()` runs in its own thread: it builds `QRV` with the received SNR, waits for a clear channel (`channel_gate.wait_for_clear_channel` with the `cq_reply_holdoff`, `cq_reply_max_wait` and `cq_reply_random_delay` settings; the reply is dropped after `cq_reply_max_wait` s of FreeDATA traffic), then transmits. With the setting off it only logs that the CQ was not answered. Either way `check_for_queued_message()` follows |
-| `PingFrameHandler` | Requires `is_frame_for_me()` and not `getARQ()`. Sends `PING_ACK` via `build_ping_ack(frame["origin_crc"], snr)`, then `check_for_queued_message()` |
+| `PingFrameHandler` | Requires `is_frame_for_me()` and not `getARQ()`. Sends `PING_ACK` via `build_ping_ack(frame["origin"], snr)`, then `check_for_queued_message()` |
 | `NORMFrameHandler` | Does not call `should_respond()`. `NORM_DATA` / `NORM_REPAIR` -> `NormTransmissionIRS(ctx, frame)`. `NORM_NACK` -> looks up the broadcast by `id`. If found, its `direction` is `"transmit"` (sent by this station) and `attempts < MAX_ATTEMPTS` (20, as for scheduled resends), it increments attempts and transmits `create_repair(broadcast, burst_numbers)` from a separate thread (`answer_nack`), after `wait_for_channel()`. NACKs for broadcasts this station only received are logged and ignored. The NACK's sender is not checked |
 
-`PingFrameHandler.send_ack()` passes the received `origin_crc` (a hex string) to `build_ping_ack`. That
-builder runs `get_crc_24()` over its `destination` argument, so the `PING_ACK.destination_crc` on the wire
-is a CRC of the hex string rather than of a callsign. `PING_ACK` is handled by the base `FrameHandler`,
-which never calls `is_frame_for_me()`.
+`PingFrameHandler.send_ack()` passes the received `origin` callsign to `build_ping_ack`, so
+`PING_ACK.destination_crc` is the CRC of the pinging station's callsign. Versions up to 0.30.5 sent a CRC of
+the hex `origin_crc` string instead. `PING_ACK` is handled by the base `FrameHandler`, which never calls
+`is_frame_for_me()`.
 
 ---
 

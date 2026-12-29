@@ -254,8 +254,7 @@ async def get_freedata_messages(attachment_data: bool = True, ctx: AppContext = 
     # ?attachment_data=false leaves out the attachments' base64 data (the GUI
     # reloads this list on every message-db event; it fetches an attachment's
     # data by its hash when it shows or saves it)
-    filters = {k: v for k, v in ctx.config_manager.read().get("FILTERS", {}).items()}
-    result = _mgr_msgs(ctx).get_all_messages_json(filters=filters, attachment_data=attachment_data)
+    result = _mgr_msgs(ctx).get_all_messages_json(attachment_data=attachment_data)
     return api_response(result)
 
 

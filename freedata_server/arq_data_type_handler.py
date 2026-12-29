@@ -13,6 +13,7 @@ from freedata_server import encryption
 from freedata_server import limits
 from freedata_server.message_p2p import (
     message_received,
+    message_aborted,
     message_failed,
     message_transmitted,
     encrypted_message_received,
@@ -67,12 +68,14 @@ class ARQDataTypeHandler:
                 "prepare": self.prepare_p2pmsg_zlib,
                 "handle": self.handle_p2pmsg_zlib,
                 "failed": self.failed_p2pmsg_zlib,
+                "aborted": self.aborted_p2pmsg_zlib,
                 "transmitted": self.transmitted_p2pmsg_zlib,
             },
             ARQ_SESSION_TYPES.p2pmsg_zlib_aesgcm: {
                 "prepare": self.prepare_p2pmsg_zlib_aesgcm,
                 "handle": self.handle_p2pmsg_zlib_aesgcm,
                 "failed": self.failed_p2pmsg_zlib_aesgcm,
+                "aborted": self.aborted_p2pmsg_zlib_aesgcm,
                 "transmitted": self.transmitted_p2pmsg_zlib_aesgcm,
             },
             ARQ_SESSION_TYPES.p2p_connection: {
@@ -167,6 +170,16 @@ class ARQDataTypeHandler:
             return self.call_handler(session_type, "failed", data, statistics, session_id, dxcall)
         else:
             self.log(f"Unknown handling endpoint: {session_type}", isWarning=True)
+
+    def aborted(self, type_byte: int, data: bytearray, statistics: dict, session_id=None, dxcall=None):
+        """Handles a transfer the receiving station aborted or refused. Only
+        messages have a status to update; other session types do nothing."""
+        session_type = self.get_session_type_from_value(type_byte)
+
+        self.ctx.state_manager.setARQ(False)
+
+        if session_type in self.handlers and "aborted" in self.handlers[session_type]:
+            return self.call_handler(session_type, "aborted", data, statistics, session_id, dxcall)
 
     def prepare(self, data: bytearray, session_type=ARQ_SESSION_TYPES.raw, dxcall=None):
         """Prepares data for transmission based on the specified ARQ session type.
@@ -480,6 +493,11 @@ class ARQDataTypeHandler:
         message_failed(self.ctx, decompressed_data, statistics)
         return decompressed_data
 
+    def aborted_p2pmsg_zlib(self, data, statistics):
+        decompressed_data = limits.inflate(data)
+        message_aborted(self.ctx, decompressed_data, statistics)
+        return decompressed_data
+
     def transmitted_p2pmsg_zlib(self, data, statistics):
         """Handles the successful transmission of ZLIB compressed P2PMSG data.
 
@@ -540,6 +558,12 @@ class ARQDataTypeHandler:
         decompressed_data = self._decrypt_own_p2pmsg(data, dxcall)
         if decompressed_data is not None:
             message_failed(self.ctx, decompressed_data, statistics)
+        return decompressed_data
+
+    def aborted_p2pmsg_zlib_aesgcm(self, data, statistics, dxcall=None):
+        decompressed_data = self._decrypt_own_p2pmsg(data, dxcall)
+        if decompressed_data is not None:
+            message_aborted(self.ctx, decompressed_data, statistics)
         return decompressed_data
 
     def transmitted_p2pmsg_zlib_aesgcm(self, data, statistics, dxcall=None):

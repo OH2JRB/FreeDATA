@@ -32,7 +32,7 @@ class ARQSession:
 
     # min_snr: the reported SNR (Demodulator.calculate_snr, median over
     # latest_snr) from which a level is chosen. Measured on 2026-11-17 with
-    # tools/speed_level_sweep.py (docs/speed-levels.md): about where the mode
+    # tools/speed_level_sweep.py: about where the mode
     # decodes 90 % of its frames on the mid-latitude fading channels, as the
     # receiver reports that SNR. datac1 was at 3 dB, where only 40-66 % of
     # its frames decoded on fading channels.
@@ -295,8 +295,8 @@ class ARQSession:
         disabled (config.fsk_modes_enabled); callers check self.fsk afterwards.
 
         Sessions get here only after failures, since an auroral path shows a good
-        SNR and still defeats the OFDM modes. There is no way back up yet: the
-        SNR cannot tell when the OFDM modes would work again.
+        SNR and still defeats the OFDM modes. The SNR cannot tell when the OFDM
+        modes would work again, so send_probe tries them now and then.
         """
         if not self.fsk_allowed():
             # "Enable FSK modes" is off here or at the other station: the
