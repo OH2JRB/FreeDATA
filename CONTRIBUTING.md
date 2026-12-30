@@ -35,8 +35,8 @@ To fetch the python dependencies create a virtual environment and next use pip:
     freedata
   - `pip install .[dev]` installs the libraries required for running, testing
     and linting/checking freedata
-  - `pip install .[build]` installs only the libraries required to run and build
-    the freedata pip module
+  - `pip install .[build]` installs the libraries required to run freedata, plus
+    `wheel`; build the freedata pip package with `pip wheel --no-deps .`
   - `pip install .[nuitka]` installs only the libraries required to run and
     build the freedata windows executable
 

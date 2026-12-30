@@ -169,7 +169,7 @@ The composer's B/I/U buttons wrap the selection in `**...**`, `_..._` and `<u>..
 
 Selection ([chat_new_message.vue](../src/components/chat_new_message.vue)): paperclip button -> hidden `<input type="file" multiple>`, or drag-and-drop onto the composer navbar. `handleFiles` processes each file:
 
-- **Images** (`file.type` starts with `image/`): compressed with `js-image-compressor` using `quality: 0.5`, `maxWidth/maxHeight: 750`, `convertSize: Infinity`, `loose: true`, `redressOrientation: true`. If the result is not smaller, the original file is used. A success toast shows the sizes and ratio; errors show a danger toast.
+- **Images** (`file.type` starts with `image/`): `compressImage()` ([imageCompressor.js](../src/js/imageCompressor.js)) draws the image on a canvas, scaled down to fit 750x750 px, and encodes it in its own format with quality 0.5 (GIF, BMP and SVG come out as PNG). If the result is not smaller, the original file is used. A success toast shows the sizes and ratio; errors show a danger toast.
 - **Other files**: read unchanged.
 - Both paths use `FileReader.readAsBinaryString` + `btoa()` and push `{name, size, type, content}` to `selectedFiles`.
 
