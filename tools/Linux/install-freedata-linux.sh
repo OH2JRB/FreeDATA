@@ -23,11 +23,11 @@
 # Install FreeDATA main branch and default Hamlib version:
 # "bash install-freedata-linux.sh"
 #
-# Install FreeDATA version 0.30.5 and default Hamlib version:
-# "bash install-freedata-linux.sh v0.30.5"
+# Install FreeDATA version 0.30.6 and default Hamlib version:
+# "bash install-freedata-linux.sh v0.30.6"
 #
-# Install FreeDATA version 0.30.5 and Hamlib version 4.6.2:
-# "bash install-freedata-linux.sh v0.30.5 4.6.2"
+# Install FreeDATA version 0.30.6 and Hamlib version 4.6.2:
+# "bash install-freedata-linux.sh v0.30.6 4.6.2"
 #
 # Install FreeDATA main branch and Hamlib version 4.6.2:
 # "bash install-freedata-linux.sh main 4.6.2"
