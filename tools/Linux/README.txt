@@ -20,7 +20,7 @@ To install from the main FreeDATA branch, run:
 bash install-freedata-linux.sh
 
 or to install a specific release version, run for example:
-bash install-freedata-linux.sh v0.30.5
+bash install-freedata-linux.sh v0.30.6
 
 To update, run the install script again in the same directory. At the end
 it replaces run-freedata-linux.sh and itself with the versions it just

@@ -52,7 +52,7 @@ Open the Terminal and execute the following commands:
 This installs the main branch. To install a release instead, give its tag:
 
 ```
-% bash install-freedata-macos.sh v0.30.5
+% bash install-freedata-macos.sh v0.30.6
 ```
 
 To update, run the install script again in the same folder. It does not update the two scripts themselves: download them again with the `curl` commands above to get fixes to them.

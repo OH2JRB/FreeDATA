@@ -9,7 +9,7 @@
 # 
 # Run this script by typing in the terminal (without the quotes):
 # "bash install-freedata-macos.sh" to install from the main branch 
-# "bash install-freedata-macos.sh v0.30.5" to install a release version
+# "bash install-freedata-macos.sh v0.30.6" to install a release version
 # This fork has no develop branch; "develop" installs main.
 #
 # This script creates three subdirectories in the directory it is run
