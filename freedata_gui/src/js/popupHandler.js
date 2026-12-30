@@ -1,4 +1,3 @@
-import { v4 as uuidv4 } from "uuid";
 import * as bootstrap from "bootstrap";
 
 /**
@@ -23,6 +22,7 @@ export function escapeHtml(str) {
 // ACK, and a burst sent again (lost ACK, fallback) brings no new bytes. Such an
 // identical toast is not stacked again: the one on screen stays up longer.
 const shownToasts = new Map();
+let toastCount = 0; // for a unique element id per toast
 
 function toastKey(type, icon, content) {
   return `${type}|${icon}|${String(content).replace(/\s+/g, " ").trim()}`;
@@ -45,9 +45,9 @@ export function displayToast(type, icon, content, duration) {
     return;
   }
 
-  const randomID = uuidv4();
+  const toastID = `toast-${++toastCount}`;
   const toastCode = `
-    <div class="toast align-items-center border-1 bg-body-tertiary" id="${randomID}" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="toast align-items-center border-1 bg-body-tertiary" id="${toastID}" role="alert" aria-live="assertive" aria-atomic="true">
       <div class="d-flex">
         <div class="toast-body  p-0 m-0 rounded-2 w-100">
           <div class="row p-1 m-0">
@@ -68,7 +68,7 @@ export function displayToast(type, icon, content, duration) {
   mainToastContainer.insertAdjacentHTML("beforeend", toastCode);
 
   // Register toast
-  const toastHTMLElement = document.getElementById(randomID);
+  const toastHTMLElement = document.getElementById(toastID);
   const toast = bootstrap.Toast.getOrCreateInstance(toastHTMLElement); // Returns a Bootstrap toast instance
   toast._config.delay = duration;
   shownToasts.set(key, toast);

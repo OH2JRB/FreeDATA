@@ -11,7 +11,7 @@ import { ref } from 'vue';
 import { VuemojiPicker } from 'vuemoji-picker';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
-import ImageCompressor from 'js-image-compressor'; // Import the compressor
+import { compressImage } from '../js/imageCompressor.js';
 import { displayToast, escapeHtml } from "../js/popupHandler";
 
 import { useIsMobile } from '../js/mobile_devices.js';
@@ -77,86 +77,70 @@ function handleFiles(files) {
   for (let file of files) {
     if (file.type.startsWith('image/')) {
       // Compress the image if it's an image type
-      const options = {
-        file: file,
-        quality: 0.5,
-        //mimeType: 'image/jpeg',
-        maxWidth: 750,  // Set maximum width to 750px
-        maxHeight: 750, // Set maximum height to 750px
-        convertSize: Infinity,
-        loose: true,
-        redressOrientation: true,
+      console.log('Image size before compression:', file.size);
+      console.log('mime type:', file.type);
 
-        // Callback before compression
-        beforeCompress: function (result) {
-          console.log('Image size before compression:', result.size);
-          console.log('mime type:', result.type);
-        },
+      const onCompressed = (compressedFile) => {
+        console.log('Image size after compression:', compressedFile.size);
+        console.log('mime type:', compressedFile.type);
+        console.log(
+          'Actual compression ratio:',
+          ((file.size - compressedFile.size) / file.size * 100).toFixed(2) + '%'
+        );
 
-        // Compression success callback
-        success: function (compressedFile) {
-          console.log('Image size after compression:', compressedFile.size);
-          console.log('mime type:', compressedFile.type);
-          console.log(
-            'Actual compression ratio:',
-            ((file.size - compressedFile.size) / file.size * 100).toFixed(2) + '%'
-          );
-
-          // Check if compression made the file larger
-          if (compressedFile.size >= file.size) {
-            console.warn("Compressed file is larger than original. Using original file instead.");
-            compressedFile = file; // Use original file
-          }
-          if (!fitsAttachmentLimit(file.name, compressedFile.size)) return;
-          // toast notification
-          let message = `
-              <div>
-                <strong> Prepared <span class="badge bg-secondary"> ${escapeHtml(file.name)}</span></strong>
-                <div class="mt-2">
-                  <span class="badge bg-secondary"> ${file.size} Bytes</span>
-                  <i class="bi bi-caret-right-fill"></i>
-                  <span class="badge bg-secondary"> ${compressedFile.size} Bytes</span>
-                  <span class="badge bg-warning text-dark">Ratio:${((file.size - compressedFile.size) / file.size * 100).toFixed(2)}%.</span>
-                </div>
+        // Check if compression made the file larger
+        if (compressedFile.size >= file.size) {
+          console.warn("Compressed file is larger than original. Using original file instead.");
+          compressedFile = file; // Use original file
+        }
+        if (!fitsAttachmentLimit(file.name, compressedFile.size)) return;
+        // toast notification
+        let message = `
+            <div>
+              <strong> Prepared <span class="badge bg-secondary"> ${escapeHtml(file.name)}</span></strong>
+              <div class="mt-2">
+                <span class="badge bg-secondary"> ${file.size} Bytes</span>
+                <i class="bi bi-caret-right-fill"></i>
+                <span class="badge bg-secondary"> ${compressedFile.size} Bytes</span>
+                <span class="badge bg-warning text-dark">Ratio:${((file.size - compressedFile.size) / file.size * 100).toFixed(2)}%.</span>
               </div>
-            `;
-          displayToast(
-            "success",
-            "bi-card-image",
-            message,
-            10000
-          );
+            </div>
+          `;
+        displayToast(
+          "success",
+          "bi-card-image",
+          message,
+          10000
+        );
 
-          // Convert compressed image to base64
-          const reader = new FileReader();
-          reader.onload = () => {
-            // re-check: other files may have been added meanwhile
-            if (!fitsAttachmentLimit(file.name, compressedFile.size)) return;
-            const base64Content = btoa(reader.result);
-            selectedFiles.value.push({
-              name: compressedFile.name,
-              size: compressedFile.size,
-              type: compressedFile.type,
-              content: base64Content,
-            });
-          };
-          reader.readAsBinaryString(compressedFile);
-        },
-
-        // An error occurred
-        error: function (msg) {
-          console.error(msg);
-          displayToast(
-            "danger",
-            "bi-card-image",
-            `Error compressing image`,
-            5000
-          );
-        },
+        // Convert compressed image to base64
+        const reader = new FileReader();
+        reader.onload = () => {
+          // re-check: other files may have been added meanwhile
+          if (!fitsAttachmentLimit(file.name, compressedFile.size)) return;
+          const base64Content = btoa(reader.result);
+          selectedFiles.value.push({
+            name: compressedFile.name,
+            size: compressedFile.size,
+            type: compressedFile.type,
+            content: base64Content,
+          });
+        };
+        reader.readAsBinaryString(compressedFile);
       };
 
-      // Run image compression
-      new ImageCompressor(options);
+      const onError = (error) => {
+        console.error(error);
+        displayToast(
+          "danger",
+          "bi-card-image",
+          `Error compressing image`,
+          5000
+        );
+      };
+
+      compressImage(file, { maxWidth: 750, maxHeight: 750, quality: 0.5 })
+        .then(onCompressed, onError);
     } else {
       // Handle non-image files (check before reading the file into memory)
       if (!fitsAttachmentLimit(file.name, file.size)) continue;

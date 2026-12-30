@@ -60,8 +60,6 @@ freedata = "freedata_server.server:main"
 [project.optional-dependencies]
 test = [
     "pytest",
-    "pytest-cov",
-    "pytest-rerunfailures",
     # fastapi.testclient needs it
     "httpx2",
 ]
@@ -73,7 +71,6 @@ dev = [
     "cyclonedx-bom",
 ]
 build = [
-    "build",
     "wheel",
 ]
 nuitka = [

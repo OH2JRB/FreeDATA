@@ -34,8 +34,6 @@ GUI = ROOT / "freedata_gui"
 # license texts for packages that don't ship one in their wheel or npm package
 PACKAGE_TEXTS = {
     "pyserial": "tools/licenses/pyserial-LICENSE.txt",
-    # ISC per its package.json; the package and its repository have no license file
-    "js-image-compressor": "tools/licenses/js-image-compressor-LICENSE.txt",
 }
 
 LICENSE_FILE_RE = re.compile(r"^(licen[cs]e|copying|notice|unlicense)([-._].*)?$", re.IGNORECASE)

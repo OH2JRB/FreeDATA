@@ -27,9 +27,7 @@ From [package.json](../package.json), except `@vue/devtools-api` (listed there, 
 | `qth-locator` | Maidenhead locator to lat/lon and distance | `grid_stations_map.vue`, `grid_active_heard_stations.vue` |
 | `marked` | Markdown rendering of chat/broadcast text | chat and broadcast message components |
 | `dompurify` | Sanitising user input / rendered HTML; shown messages through [sanitize.js](../src/js/sanitize.js) | chat and broadcast components |
-| `js-image-compressor` | Shrinking image attachments before sending | `chat_new_message.vue` |
 | `vuemoji-picker` | Emoji picker | `chat_new_message.vue` |
-| `uuid` | Unique DOM ids for toasts (`v4()`), version `^14` | [popupHandler.js](../src/js/popupHandler.js) |
 
 ### 1.2 Dev dependencies and scripts
 
