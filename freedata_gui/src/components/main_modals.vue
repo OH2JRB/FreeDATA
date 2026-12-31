@@ -93,6 +93,7 @@ function formatTimestamp(isoTimestamp) {
   return date.toLocaleTimeString('en-US', { hour12: false });
 }
 function formatTimestampFull(isoTimestamp) {
+  if (!isoTimestamp) return "-"; // not set: not 1970
   const date = new Date(isoTimestamp * 1000);
   return date.toLocaleString('en-US', {
     year: "numeric",
@@ -190,7 +191,6 @@ function updateStationInfo() {
 onMounted(() => {
   const modalElement = document.getElementById("stationInfoModal");
   modalElement.addEventListener("show.bs.modal", fetchMyStationInfo);
-  fetchMyStationInfo();
 });
 function fetchMyStationInfo() {
   let mycall = settingsStore.remote.STATION.mycall;
@@ -324,7 +324,7 @@ function fetchMyStationInfo() {
                   <div class="auto mb-2">
                     <div class="input-group">
                       <span class="input-group-text">{{ $t('general.speed') }}</span>
-                      <span class="input-group-text">{{ chat.messageInfoById?.statistics?.bytes_per_minute ?? 'NaN' }} bpm / {{ chat.messageInfoById?.statistics?.bits_per_second ?? 'NaN' }} bps</span>
+                      <span class="input-group-text">{{ chat.messageInfoById?.statistics?.bytes_per_minute ?? '-' }} bpm / {{ chat.messageInfoById?.statistics?.bits_per_second ?? '-' }} bps</span>
                     </div>
                   </div>
                 </div>
@@ -333,13 +333,13 @@ function fetchMyStationInfo() {
                   <div class="col-auto mb-2">
                     <div class="input-group">
                       <span class="input-group-text">{{ $t('general.duration') }}</span>
-                      <span class="input-group-text">{{ Math.round(chat.messageInfoById?.statistics?.duration) ?? 'NaN' }}</span>
+                      <span class="input-group-text">{{ chat.messageInfoById?.statistics?.duration != null ? Math.round(chat.messageInfoById.statistics.duration) : '-' }}</span>
                     </div>
                   </div>
                   <div class="col-auto mb-2">
                     <div class="input-group">
                       <span class="input-group-text">{{ $t('general.size') }}</span>
-                      <span class="input-group-text">{{ chat.messageInfoById?.statistics?.total_bytes ?? 'NaN' }} {{ $t('general.bytes') }}</span>
+                      <span class="input-group-text">{{ chat.messageInfoById?.statistics?.total_bytes ?? '-' }} {{ $t('general.bytes') }}</span>
                     </div>
                   </div>
                 </div>
@@ -469,7 +469,7 @@ function fetchMyStationInfo() {
             id="broadcastMessageInfoModalLabel"
             class="modal-title fs-5"
           >
-            {{ broadcast.selectedMessage?.origin?? 'NaN' }} - {{formatTimestampFull(broadcast.selectedMessage?.timestamp) ?? 'NaN' }}
+            {{ broadcast.selectedMessage?.origin?? '-' }} - {{formatTimestampFull(broadcast.selectedMessage?.timestamp) ?? '-' }}
           </h1>
           <button
             type="button"
@@ -489,27 +489,27 @@ function fetchMyStationInfo() {
                 <div class="row">
                   <div class="input-group">
                       <span class="input-group-text">{{ $t('broadcast.id') }}</span>
-                      <span class="input-group-text">{{ broadcast.selectedMessage?.id ?? 'NaN' }}</span>
+                      <span class="input-group-text">{{ broadcast.selectedMessage?.id ?? '-' }}</span>
                   </div>
 
                                     <div class="input-group">
                       <span class="input-group-text">{{ $t('broadcast.msg_type') }}</span>
-                      <span class="input-group-text">{{ broadcast.selectedMessage?.msg_type ?? 'NaN' }}</span>
+                      <span class="input-group-text">{{ broadcast.selectedMessage?.msg_type ?? '-' }}</span>
                   </div>
 
                   <div class="input-group">
                       <span class="input-group-text">{{ $t('broadcast.timestamp') }}</span>
-                      <span class="input-group-text">{{ formatTimestampFull(broadcast.selectedMessage?.timestamp) ?? 'NaN' }}</span>
+                      <span class="input-group-text">{{ formatTimestampFull(broadcast.selectedMessage?.timestamp) ?? '-' }}</span>
                   </div>
 
                                     <div class="input-group">
                       <span class="input-group-text">{{ $t('broadcast.nexttransmission_at') }}</span>
-                      <span class="input-group-text">{{ formatTimestampFull(broadcast.selectedMessage?.nexttransmission_at) ?? 'NaN' }}</span>
+                      <span class="input-group-text">{{ formatTimestampFull(broadcast.selectedMessage?.nexttransmission_at) ?? '-' }}</span>
                   </div>
 
                                     <div class="input-group">
                       <span class="input-group-text">{{ $t('broadcast.expires_at') }}</span>
-                      <span class="input-group-text">{{ formatTimestampFull(broadcast.selectedMessage?.expires_at) ?? 'NaN' }}</span>
+                      <span class="input-group-text">{{ formatTimestampFull(broadcast.selectedMessage?.expires_at) ?? '-' }}</span>
                   </div>
                 </div>
                 </div>
@@ -525,12 +525,12 @@ function fetchMyStationInfo() {
                 <div class="row">
                   <div class="input-group">
                       <span class="input-group-text">{{ $t('broadcast.origin') }}</span>
-                      <span class="input-group-text">{{ broadcast.selectedMessage?.origin ?? 'NaN' }}</span>
+                      <span class="input-group-text">{{ broadcast.selectedMessage?.origin ?? '-' }}</span>
                   </div>
 
                   <div class="input-group">
                       <span class="input-group-text">{{ $t('broadcast.gridsquare') }}</span>
-                      <span class="input-group-text">{{ broadcast.selectedMessage?.gridsquare ?? 'NaN' }}</span>
+                      <span class="input-group-text">{{ broadcast.selectedMessage?.gridsquare ?? '-' }}</span>
                   </div>
                 </div>
                 </div>
@@ -550,12 +550,12 @@ function fetchMyStationInfo() {
 
                                     <div class="input-group">
                       <span class="input-group-text">{{ $t('broadcast.payload_size') }}</span>
-                      <span class="input-group-text">{{ broadcast.selectedMessage?.payload_size ?? 'NaN' }}</span>
+                      <span class="input-group-text">{{ broadcast.selectedMessage?.payload_size ?? '-' }}</span>
                   </div>
 
                   <div class="input-group">
                       <span class="input-group-text">{{ $t('broadcast.bursts') }}</span>
-                      <span class="input-group-text">{{ broadcast.selectedMessage?.total_bursts ?? 'NaN' }}</span>
+                      <span class="input-group-text">{{ broadcast.selectedMessage?.total_bursts ?? '-' }}</span>
                   </div>
 
                 </div>
