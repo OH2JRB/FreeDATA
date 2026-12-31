@@ -85,7 +85,7 @@ export default {
       if (this.message.payload_data?.final) {
         try {
           body = decodeBroadcastText(this.message.payload_data.final);
-        } catch (e) {
+        } catch {
           body = "<decode error>";
         }
       }

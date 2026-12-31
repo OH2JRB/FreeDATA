@@ -44,7 +44,7 @@ function getMaidenheadDistance(dxGrid) {
     }
 
     return distanceKm;
-  } catch (e) {
+  } catch {
     //
   }
 }

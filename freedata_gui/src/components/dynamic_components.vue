@@ -549,7 +549,7 @@ function parseLayout(text, strict) {
   if (typeof parsed === "string") {
     try {
       parsed = JSON.parse(parsed);
-    } catch (err) {
+    } catch {
       return null;
     }
   }
