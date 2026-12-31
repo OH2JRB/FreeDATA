@@ -7,7 +7,7 @@
  * refreshes domains and selects target domain (as your previous flow).
  */
 
-import { reactive, ref, watch, computed } from "vue";
+import { reactive, watch, computed } from "vue";
 import { setActivePinia } from "pinia";
 import pinia from "../store/index";
 import { useBroadcastStore } from "../store/broadcastStore.js";

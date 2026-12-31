@@ -187,7 +187,7 @@ export function eventDispatcher(data) {
       return;
   }
 
-  var message = "";
+  var message;
   console.log(data);
   switch (data.type) {
     case "encryption":

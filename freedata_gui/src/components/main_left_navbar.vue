@@ -16,7 +16,7 @@ const broadcast = useBroadcastStore(pinia);
 
 // Network state computation
 import { useStateStore } from '../store/stateStore.js';
-import {onChange, settingsStore as settings} from "@/store/settingsStore";
+import {settingsStore as settings} from "@/store/settingsStore";
 const state = useStateStore(pinia);
 const isNetworkDisconnected = computed(() => state.modem_connection !== "connected");
 

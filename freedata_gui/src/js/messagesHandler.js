@@ -199,7 +199,7 @@ export function sendADIFviaUDP(id) {
  * @returns {Promise<Object|null>} - The message info.
  */
 export async function requestMessageInfo(id) {
-  let info = null;
+  let info;
   try {
     info = (await getFreedataMessageById(id)) ?? null;
   } catch (error) {

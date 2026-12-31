@@ -58,11 +58,9 @@
 
 <script setup>
 import { settingsStore as settings, onChange, rememberNumber, onNumberChange } from "../store/settingsStore.js";
-import { useSerialStore } from "../store/serialStore";
 import { setActivePinia } from "pinia";
 import pinia from "../store/index";
 
 setActivePinia(pinia);
-const serialStore = useSerialStore(pinia);
 
 </script>
