@@ -97,7 +97,7 @@ def fetch_audio_devices(input_devices, output_devices):
         except KeyError:
             continue
         except Exception as err:
-            print(err)
+            log.warning("[AUD] Error reading audio device info", e=err, exc_info=True)
             max_input_channels = 0
             max_output_channels = 0
 

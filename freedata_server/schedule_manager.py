@@ -144,7 +144,7 @@ class ScheduleManager:
                 cmd = command_beacon.BeaconCommand(self.ctx)
                 cmd.run()
         except Exception as e:
-            print(e)
+            self.log.warning("[SCHEDULE] beacon transmission failed", error=e, exc_info=True)
 
     def delete_beacons(self):
         """Deletes old beacon records from the database.
@@ -156,21 +156,21 @@ class ScheduleManager:
         try:
             DatabaseManagerBeacon(self.ctx).beacon_cleanup_older_than_days(2)
         except Exception as e:
-            print(e)
+            self.log.warning("[SCHEDULE] beacon cleanup failed", error=e, exc_info=True)
 
     def push_to_explorer(self):
         if self.ctx.config_manager.config["STATION"]["enable_explorer"] and self.ctx.state_manager.is_modem_running:
             try:
                 explorer.Explorer(self.ctx).push()
             except Exception as e:
-                print(e)
+                self.log.warning("[SCHEDULE] explorer push failed", error=e, exc_info=True)
 
     def upload_to_pskreporter(self):
         # PSKReporter.flush itself keeps uploads at least five minutes apart
         try:
             self.ctx.pskreporter.flush()
         except Exception as e:
-            self.log.warning("[SCHEDULE] PSK Reporter upload failed", error=e)
+            self.log.warning("[SCHEDULE] PSK Reporter upload failed", error=e, exc_info=True)
 
     # A channel kept busy only by signals that are not FreeDATA's (a carrier,
     # another digital mode, local noise) stops the queue for at most this long.
@@ -228,7 +228,7 @@ class ScheduleManager:
                     )
                     command.transmit()
             except Exception as e:
-                print(e)
+                self.log.warning("[SCHEDULE] queued message failed", error=e, exc_info=True)
         return
 
     def update_transmission_state(self):
@@ -267,7 +267,7 @@ class ScheduleManager:
                         session.state = session.state_enum.RESUME
 
                 except Exception as e:
-                    self.log.warning("[SCHEDULE] error setting ARQ state", error=e)
+                    self.log.warning("[SCHEDULE] error setting ARQ state", error=e, exc_info=True)
 
         for session_id in self.ctx.state_manager.arq_iss_sessions:
             session = self.ctx.state_manager.arq_iss_sessions[session_id]
@@ -287,7 +287,7 @@ class ScheduleManager:
                     self.ctx.state_manager.remove_arq_iss_session(session.id)
 
         except Exception as e:
-            self.log.warning("[SCHEDULE] error deleting ARQ session", error=e)
+            self.log.warning("[SCHEDULE] error deleting ARQ session", error=e, exc_info=True)
 
     def norm_may_transmit(self):
         """Group chat is on, the modem runs and no ARQ session or P2P connection is under way.

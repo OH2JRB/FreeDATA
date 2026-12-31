@@ -217,7 +217,7 @@ class SM:
 
             return audio_test
         except Exception as e:
-            self.log.error("Error testing audio devices", e=e)
+            self.log.error("Error testing audio devices", e=e, exc_info=True)
             return [False, False]
 
     def start_radio_manager(self):

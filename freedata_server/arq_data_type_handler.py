@@ -20,6 +20,7 @@ from freedata_server.message_p2p import (
     decompress_p2pmsg,
 )
 from enum import Enum
+from freedata_server.log_handler import log_message
 
 
 class ARQ_SESSION_TYPES(Enum):
@@ -242,8 +243,7 @@ class ARQDataTypeHandler:
             isWarning: A boolean indicating whether the message should be logged as a warning.
         """
         msg = f"[{type(self).__name__}]: {message}"
-        logger = self.logger.warn if isWarning else self.logger.info
-        logger(msg)
+        log_message(self.logger, msg, isWarning)
 
     def prepare_raw(self, data):
         """Prepares raw data for transmission.

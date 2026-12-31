@@ -6,6 +6,7 @@ import structlog
 from freedata_server import helpers
 import os
 from freedata_server.constants import MESSAGE_SYSTEM_DATABASE_VERSION, DEFAULT_APP_DIR
+from freedata_server.log_handler import log_message
 
 # one engine per database URL for the whole process: managers are created per
 # call, and each used to open its own engine (and connection pool)
@@ -190,8 +191,7 @@ class DatabaseManager:
             isWarning (bool, optional): Whether to log as a warning. Defaults to False.
         """
         msg = f"[{type(self).__name__}]: {message}"
-        logger = self.logger.warn if isWarning else self.logger.info
-        logger(msg)
+        log_message(self.logger, msg, isWarning)
 
     def get_thread_scoped_session(self):
         """Retrieves a thread-scoped database session.

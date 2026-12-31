@@ -4,6 +4,7 @@ from freedata_server.codec2 import FREEDV_MODE
 import structlog
 from freedata_server.arq_data_type_handler import ARQDataTypeHandler
 from freedata_server import channel_gate
+from freedata_server.log_handler import log_message
 
 
 class TxCommand:
@@ -52,8 +53,7 @@ class TxCommand:
             isWarning (bool, optional): Whether to log as a warning. Defaults to False.
         """
         msg = f"[{type(self).__name__}]: {message}"
-        logger = self.logger.warn if isWarning else self.logger.info
-        logger(msg)
+        log_message(self.logger, msg, isWarning)
 
     def set_params_from_api(self, apiParams):
         """Sets parameters from the API.

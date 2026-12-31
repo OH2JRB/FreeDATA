@@ -4,6 +4,7 @@ FRAME DISPATCHER - We are dispatching the received frames to the needed function
 
 """
 
+import queue
 import threading
 import structlog
 
@@ -117,8 +118,13 @@ class DISPATCHER:
     def worker_receive(self) -> None:
         """Queue received data for processing"""
         while not self.stop_event.is_set():
+            modem = self.ctx.rf_modem
+            if not modem:
+                # the modem is being stopped or restarted
+                self.stop_event.wait(1)
+                continue
             try:
-                data = self.ctx.rf_modem.data_queue_received.get(timeout=1)
+                data = modem.data_queue_received.get(timeout=1)
                 if data:
                     self.process_data(
                         data["payload"],
@@ -128,8 +134,11 @@ class DISPATCHER:
                         data["frequency_offset"],
                         data["mode_name"],
                     )
-            except Exception:
+            except queue.Empty:
                 continue
+            except Exception as e:
+                # one bad frame must not stop the frames after it
+                self.log.error("[Frame Dispatcher] Error processing a received frame", e=repr(e), exc_info=True)
 
     def process_data(self, bytes_out, freedv, bytes_per_frame: int, snr, frequency_offset, mode_name) -> None:
         """Processes received data frames.

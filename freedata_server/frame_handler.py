@@ -455,7 +455,7 @@ class FrameHandler:
                     self.details["frame"]["gridsquare"] = dxgrid
 
             except Exception as e:
-                self.logger.info(f"[Frame Handler] Error getting gridsquare from callsign info: {e}")
+                self.logger.info(f"[Frame Handler] Error getting gridsquare from callsign info: {e}", exc_info=True)
 
         # check if callsign is blacklisted
         if self.ctx.config_manager.config["STATION"]["enable_callsign_blacklist"]:

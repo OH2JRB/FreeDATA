@@ -159,7 +159,7 @@ class ARQSessionIRS(arq_session.ARQSession):
                 self.running_p2p_connection.running_arq_session = self
                 self.running_p2p_connection.set_state(P2PStates.ARQ_SESSION)
         except Exception as _:
-            self.log("Error getting p2p connection session")
+            self.log("Error getting p2p connection session", isWarning=True)
 
         self.statistics = stats.stats(self.ctx)
 
@@ -571,7 +571,7 @@ class ARQSessionIRS(arq_session.ARQSession):
                 self.running_p2p_connection.running_arq_session = self
                 self.running_p2p_connection.set_state(P2PStates.ARQ_SESSION)
             except Exception as e:
-                self.log(f"Error handling P2P states: {e}")
+                self.log(f"Error handling P2P states: {e}", isWarning=True)
 
         remaining_data_length = self.total_length - self.received_bytes
         self.log(f"Remaining data: {remaining_data_length}", isWarning=True)

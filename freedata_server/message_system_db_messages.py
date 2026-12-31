@@ -722,7 +722,7 @@ class DatabaseManagerMessages(DatabaseManager):
         except Exception as e:
             if own_session:
                 session.rollback()
-            self.log(f"An error occurred while incrementing attempts for message {message_id}: {e}")
+            self.log(f"An error occurred while incrementing attempts for message {message_id}: {e}", isWarning=True)
         finally:
             if own_session:
                 session.remove()

@@ -8,6 +8,7 @@ from freedata_server.arq_data_type_handler import ARQDataTypeHandler
 from freedata_server.codec2 import FREEDV_MODE_USED_SLOTS, FREEDV_MODE
 from freedata_server.config import fsk_modes_enabled
 from freedata_server.signal_detector import SignalDetector
+from freedata_server.log_handler import log_message
 
 
 class ARQSession:
@@ -225,8 +226,7 @@ class ARQSession:
             isWarning: A boolean indicating whether the message should be logged as a warning.
         """
         msg = f"[{type(self).__name__}][id={self.id}][{self.dxcall}][state={self.state}]: {message}"
-        logger = self.logger.warn if isWarning else self.logger.info
-        logger(msg)
+        log_message(self.logger, msg, isWarning)
 
     def get_mode_by_speed_level(self, speed_level):
         """Returns the FreeDV mode for the given speed level.
