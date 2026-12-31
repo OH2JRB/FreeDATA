@@ -303,7 +303,38 @@ async def delete_freedata_message(message_id: str, ctx: AppContext = Depends(get
     return api_response({"message": f"{message_id} deleted", "status": "success"})
 
 
-@router.get("/queue", summary="Get the Message Queue", tags=["FreeDATA"], responses={})
+@router.get(
+    "/queue",
+    summary="Get the Message Queue",
+    tags=["FreeDATA"],
+    responses={
+        200: {
+            "description": "The messages waiting to be sent, in sending order; position counts from 1. "
+            "Attachments are listed without their data.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "total_messages": 1,
+                        "messages": [
+                            {
+                                "position": 1,
+                                "id": "XX1XXX-0_XX2XXX-0_2026-01-01T12:00:00",
+                                "timestamp": "2026-01-01T12:00:00",
+                                "destination": "XX2XXX-0",
+                                "body": "Hello",
+                                "attachments": [{"name": "photo.jpg", "type": "image/jpeg"}],
+                                "status": "queued",
+                                "attempt": 0,
+                                "priority": 10,
+                                "encrypted": False,
+                            }
+                        ],
+                    }
+                }
+            },
+        }
+    },
+)
 async def get_freedata_queue(ctx: AppContext = Depends(get_ctx)):
     """The messages waiting to be sent, in the order they go out: the one being
     sent ('transmitting') first, then the queued ones."""
@@ -311,7 +342,19 @@ async def get_freedata_queue(ctx: AppContext = Depends(get_ctx)):
     return api_response({"total_messages": len(queue), "messages": queue})
 
 
-@router.delete("/queue/{message_id}", summary="Delete a Queued Message", tags=["FreeDATA"], responses={})
+@router.delete(
+    "/queue/{message_id}",
+    summary="Delete a Queued Message",
+    tags=["FreeDATA"],
+    responses={
+        200: {
+            "description": "The message was deleted.",
+            "content": {"application/json": {"example": {"message": "<message_id> deleted", "status": "success"}}},
+        },
+        404: {"description": "Message not found."},
+        409: {"description": "The message is being sent, or could not be deleted."},
+    },
+)
 async def delete_freedata_queued_message(message_id: str, ctx: AppContext = Depends(get_ctx)):
     """Deletes a queued message. Refused (409) while it is being sent, including
     while SendMessageCommand waits for a free channel to send it."""
@@ -328,7 +371,22 @@ async def delete_freedata_queued_message(message_id: str, ctx: AppContext = Depe
     return api_response({"message": f"{message_id} deleted", "status": "success"})
 
 
-@router.patch("/queue/{message_id}", summary="Reorder a Queued Message", tags=["FreeDATA"], responses={})
+@router.patch(
+    "/queue/{message_id}",
+    summary="Reorder a Queued Message",
+    tags=["FreeDATA"],
+    responses={
+        200: {
+            "description": "The message was moved behind the other queued ones.",
+            "content": {
+                "application/json": {"example": {"message_id": "<message_id>", "status": "queued", "position": "last"}}
+            },
+        },
+        400: {"description": "Invalid action."},
+        404: {"description": "Message not found."},
+        409: {"description": "Only a queued message can be moved."},
+    },
+)
 async def patch_freedata_queued_message(message_id: str, payload: dict, ctx: AppContext = Depends(get_ctx)):
     """{"action": "send_last"} moves a queued message behind every other one."""
     if payload.get("action") != "send_last":
@@ -838,8 +896,48 @@ async def delete_common_encryption_key(ctx: AppContext = Depends(get_ctx)):
     return api_response(_common_key_status(ctx))
 
 
-@router.get("/broadcasts", summary="Get All Broadcast Messages", tags=["FreeDATA"], responses={})
+@router.get(
+    "/broadcasts",
+    summary="Get All Broadcast Messages",
+    tags=["FreeDATA"],
+    responses={
+        200: {
+            "description": "Every stored broadcast, sent and received. Times are Unix seconds; "
+            "payload_data holds base64. An empty list also if the database cannot be "
+            "read.",
+            "content": {
+                "application/json": {
+                    "example": [
+                        {
+                            "id": "0f3a...",
+                            "origin": "XX1XXX-0",
+                            "timestamp": 1767200000.0,
+                            "domain": "TEST-0",
+                            "gridsquare": "KP20",
+                            "msg_type": "message",
+                            "priority": 1,
+                            "payload_size": 5,
+                            "payload_data": {"bursts": {"1": "aGVsbG8="}, "final": "aGVsbG8="},
+                            "direction": "receive",
+                            "status": "received",
+                            "error_reason": None,
+                            "received_at": 1767200005.0,
+                            "nexttransmission_at": 1767200005.0,
+                            "expires_at": 1767286400.0,
+                            "repairing_callsigns": None,
+                            "frequency": 7053000,
+                            "is_read": False,
+                            "total_bursts": 1,
+                            "checksum": "3610a686",
+                        }
+                    ]
+                }
+            },
+        }
+    },
+)
 async def get_freedata_broadcasts(ctx: AppContext = Depends(get_ctx)):
+    """All stored broadcast messages, unfiltered."""
     # filters = {k: v for k, v in ctx.config_manager.read().get('FILTERS', {}).items()}
     # use query params if needed
     # filters = dict(ctx.request.query_params)
@@ -847,21 +945,93 @@ async def get_freedata_broadcasts(ctx: AppContext = Depends(get_ctx)):
     return api_response(result)
 
 
-@router.get("/broadcasts/{domain}/", summary="Get Broadcats per Domain", tags=["FreeDATA"], responses={})
+@router.get(
+    "/broadcasts/{domain}/",
+    summary="Get Broadcasts per Domain",
+    tags=["FreeDATA"],
+    responses={
+        200: {
+            "description": "The domain's broadcasts, oldest first, keyed by the domain as stored. An "
+            "empty object if there are none.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "TEST-0": [
+                            {
+                                "id": "0f3a...",
+                                "origin": "XX1XXX-0",
+                                "timestamp": 1767200000.0,
+                                "domain": "TEST-0",
+                                "gridsquare": "KP20",
+                                "msg_type": "message",
+                                "priority": 1,
+                                "payload_size": 5,
+                                "payload_data": {"bursts": {"1": "aGVsbG8="}, "final": "aGVsbG8="},
+                                "direction": "receive",
+                                "status": "received",
+                                "error_reason": None,
+                                "received_at": 1767200005.0,
+                                "nexttransmission_at": 1767200005.0,
+                                "expires_at": 1767286400.0,
+                            }
+                        ]
+                    }
+                }
+            },
+        }
+    },
+)
 async def get_freedata_broadcasts_per_domain(domain: str, ctx: AppContext = Depends(get_ctx)):
+    """The broadcasts of one domain, matched regardless of case. Read-only."""
     result = _mgr_broadcasts(ctx).get_broadcasts_per_domain_json(domain)
     return api_response(result)
 
 
-@router.patch("/broadcasts/{domain}/read", summary="Mark Broadcast Domain as Read", tags=["FreeDATA"], responses={})
+@router.patch(
+    "/broadcasts/{domain}/read",
+    summary="Mark Broadcast Domain as Read",
+    tags=["FreeDATA"],
+    responses={
+        200: {
+            "description": "The number of broadcasts that were unread; 0 for an unknown domain.",
+            "content": {"application/json": {"example": {"domain": "TEST-0", "marked_read": 2, "status": "success"}}},
+        }
+    },
+)
 async def patch_freedata_broadcast_domain_read(domain: str, ctx: AppContext = Depends(get_ctx)):
+    """Marks the domain's broadcasts as read."""
     # explicit counterpart of the (side-effect free) GET /broadcasts/{domain}/
     count = _mgr_broadcasts(ctx).mark_domain_as_read(domain)
     return api_response({"domain": domain, "marked_read": count, "status": "success"})
 
 
-@router.get("/broadcasts/domains", summary="Get All Broadcast Messages", tags=["FreeDATA"], responses={})
+@router.get(
+    "/broadcasts/domains",
+    summary="Get Broadcast Domains",
+    tags=["FreeDATA"],
+    responses={
+        200: {
+            "description": "One entry per domain with its counts and newest broadcast. An empty object "
+            "if there are none.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "TEST-0": {
+                            "message_count": 3,
+                            "unread_count": 1,
+                            "last_message_id": "0f3a...",
+                            "last_payload": {"bursts": {"1": "aGVsbG8="}, "final": "aGVsbG8="},
+                            "last_message_timestamp": 1767200000.0,
+                            "last_origin": "XX1XXX-0",
+                        }
+                    }
+                }
+            },
+        }
+    },
+)
 async def get_freedata_broadcast_domains(ctx: AppContext = Depends(get_ctx)):
+    """The domains that have broadcasts, with a summary of each."""
     # filters = {k: v for k, v in ctx.config_manager.read().get('FILTERS', {}).items()}
     # use query params if needed
     # filters = dict(ctx.request.query_params)
@@ -882,8 +1052,21 @@ router.add_api_route(
 )
 
 
-@router.delete("/broadcasts/{id}", summary="Delete Message or Broadcast by ID", tags=["FreeDATA"], responses={})
+@router.delete(
+    "/broadcasts/{id}",
+    summary="Delete Message or Broadcast by ID",
+    tags=["FreeDATA"],
+    responses={
+        200: {
+            "description": "The broadcast, or every broadcast of the domain, was deleted.",
+            "content": {"application/json": {"example": {"message": "<id> deleted", "status": "success"}}},
+        },
+        404: {"description": "Broadcast message or domain not found."},
+        500: {"description": "Database error."},
+    },
+)
 async def delete_freedata_broadcast_domain(id: str, ctx: AppContext = Depends(get_ctx)):
+    """The id is tried as a broadcast id first, then as a domain."""
     # delete_broadcast_message_or_domain() always returns a dict; check its status
     result = _mgr_broadcasts(ctx).delete_broadcast_message_or_domain(id)
     if result.get("status") != "success":
@@ -893,8 +1076,21 @@ async def delete_freedata_broadcast_domain(id: str, ctx: AppContext = Depends(ge
     return api_response({"message": f"{id} deleted", "status": "success"})
 
 
-@router.patch("/broadcasts/{id}", summary="Retransmit Broadcast by ID", tags=["FreeDATA"], responses={})
+@router.patch(
+    "/broadcasts/{id}",
+    summary="Retransmit Broadcast by ID",
+    tags=["FreeDATA"],
+    responses={
+        200: {
+            "description": "The retransmission was started; the response does not wait for it.",
+            "content": {"application/json": {"example": {"message_id": "<id>", "status": "retransmit started"}}},
+        },
+        400: {"description": "Invalid action."},
+        404: {"description": "Message not found."},
+    },
+)
 async def patch_freedata_broadcast_domain(id: str, payload: dict, ctx: AppContext = Depends(get_ctx)):
+    """{"action": "retransmit"} sends a stored broadcast again."""
     if payload.get("action") == "retransmit":
         # check existence before touching the attempts counter
         if _mgr_broadcasts(ctx).get_broadcast_per_id(id) is None:
@@ -911,8 +1107,25 @@ async def patch_freedata_broadcast_domain(id: str, payload: dict, ctx: AppContex
     api_abort("Invalid action", 400)
 
 
-@router.post("/broadcasts", summary="Transmit Broadcast", tags=["FreeDATA"], responses={})
+@router.post(
+    "/broadcasts",
+    summary="Transmit Broadcast",
+    tags=["FreeDATA"],
+    responses={
+        200: {
+            "description": "The broadcast was transmitted.",
+            "content": {"application/json": {"example": {"message": "broadcast transmitted", "status": "success"}}},
+        },
+        400: {"description": "Invalid origin or domain."},
+        409: {
+            "description": "Group chat is disabled, or the transmission was stopped while waiting for a clear channel."
+        },
+        500: {"description": "Failed to transmit the broadcast."},
+        503: {"description": "Not sent: the channel stayed busy with another FreeDATA station's traffic."},
+    },
+)
 async def post_freedata_broadcast(payload: dict, ctx: AppContext = Depends(get_ctx)):
+    """Takes origin, domain, data (base64), type, gridsquare and optionally priority."""
     if not ctx.config_manager.config["EXP"]["enable_groupchat"]:
         api_abort("Group chat is disabled (EXP.enable_groupchat), broadcast not transmitted.", 409)
     # the frame carries origin and domain like a call sign
