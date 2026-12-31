@@ -57,8 +57,7 @@
         "chat_help": "RF Chat",
         "settings": "Innstillinger",
         "settings_help": "Innstillinger",
-        "station": "Stasjon",
-        "station_help": "Stasjonsinformasjon"
+        "station": "Stasjon"
     },
     "grid": {
         "frequencydescription": "Vanlig brukte frekvenser er oppført her, og er alle USB. Bare klikk på en oppføring eller skriv inn en frekvens manuelt i tekstboksen for å justere riggen din hvis riggkontroll er aktivert.",

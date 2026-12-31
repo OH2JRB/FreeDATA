@@ -57,8 +57,7 @@
         "chat_help": "RF Chat",
         "settings": "Configurazione",
         "settings_help": "Configurazione",
-        "station": "Stazione",
-        "station_help": "Definisci le informazioni della stazione"
+        "station": "Stazione"
     },
     "grid": {
         "frequencydescription": "Le frequenze comuni sono qui listate e sono tutte USB. Click su una riga per scegliere o digita manualmente una frequenza nello spazio di input per sintonizzare la radio se è abilitato il suo controllo.",

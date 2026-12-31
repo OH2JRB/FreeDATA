@@ -173,14 +173,4 @@ const isNetworkTraffic = computed(() => state.is_network_traffic);
     </a>
   </div>
 
-  <button
-    class="btn btn-outline-secondary border-0 left-bottom-btn position-fixed bottom-0 mb-3 rounded-3 ms-1"
-    data-bs-html="false"
-    data-bs-toggle="modal"
-    data-bs-target="#stationInfoModal"
-    :title="$t('navbar.station_help')"
-    disabled
-  >
-    <i class="bi bi-person-circle h3" />
-  </button>
 </template>

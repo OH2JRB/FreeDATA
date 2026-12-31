@@ -60,7 +60,6 @@
         "settings": "Settings",
         "settings_help": "Settings",
         "station": "Station",
-        "station_help": "Set station info",
 	"broadcast_help": "Broadcast",
         "queue_help": "Message queue",
         "heard_help": "Heard stations"
