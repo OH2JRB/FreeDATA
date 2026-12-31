@@ -242,7 +242,6 @@ class P2PConnection:
 
     def on_frame_received(self, frame):
         self.last_data_timestamp = time.time()
-        self.event_frame_received.set()
         self.log(f"Received {frame['frame_type']}")
         self.note_peer_fsk(frame)
         # the other side has fallen back to FSK: follow, so answers reach it
@@ -251,6 +250,10 @@ class P2PConnection:
         frame_type = frame["frame_type_int"]
         if self.state in self.STATE_TRANSITION:
             if frame_type in self.STATE_TRANSITION[self.state]:
+                # only an expected frame ends the wait for an answer: after a
+                # late or repeated one nothing would start the retry loop again.
+                # Set before the action, which may start a new loop and event
+                self.event_frame_received.set()
                 action_name = self.STATE_TRANSITION[self.state][frame_type]
                 _response = getattr(self, action_name)(frame)
                 return
