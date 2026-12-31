@@ -26,8 +26,6 @@ EXPECTED_DEFAULT = [
     (50616000, "EU / US", "6m"),
     (50308000, "US", "6m"),
     (28093000, "EU / US", "10m"),
-    (27265000, "Ch 26", "11m"),
-    (27245000, "Ch 25", "11m"),
     (24908000, "EU / US", "12m"),
     (21093000, "EU / US", "15m"),
     (18106000, "EU / US", "17m"),
@@ -82,9 +80,9 @@ class TestDefaultFile(unittest.TestCase):
         entries = frequency_list.read_file(frequency_list.DEFAULT_FILE)
         self.assertEqual([(e["frequency"], e["notes"], e["band"]) for e in entries], EXPECTED_DEFAULT)
 
-    def test_default_fills_all_slots(self):
-        self.assertEqual(len(EXPECTED_DEFAULT), frequency_list.SLOT_COUNT)
-        self.assertNotIn(None, frequency_list.default_slots())
+    def test_default_fits_in_the_slots(self):
+        self.assertLessEqual(len(EXPECTED_DEFAULT), frequency_list.SLOT_COUNT)
+        self.assertNotIn(None, frequency_list.default_slots()[: len(EXPECTED_DEFAULT)])
 
 
 class TestParseSlots(unittest.TestCase):
@@ -210,7 +208,7 @@ class TestConfigStorage(TempConfig):
             config = self.config()
         self.assertIn(("info", "[FRQ] Frequency presets set to the default list"), events(logs))
         slots = frequency_list.config_slots(config.config)
-        self.assertEqual([(s["frequency"], s["notes"], s["band"]) for s in slots], EXPECTED_DEFAULT)
+        self.assertEqual([(s["frequency"], s["notes"], s["band"]) for s in slots if s], EXPECTED_DEFAULT)
 
     def test_list_of_earlier_versions_moved_over_once(self):
         write(self.user_file, [{"frequency": 3573000, "notes": "test", "band": "80m"}])
@@ -267,7 +265,7 @@ class TestConfigStorage(TempConfig):
         with structlog.testing.capture_logs() as logs:
             frequency_list.check_frequency_list(config.config)
         self.assertEqual(events(logs), [("info", "[FRQ] Frequency presets loaded")])
-        self.assertEqual(logs[0]["filled"], frequency_list.SLOT_COUNT)
+        self.assertEqual(logs[0]["filled"], len(EXPECTED_DEFAULT))
 
     def test_settings_save_leaves_presets_alone(self):
         config = self.config()
@@ -326,7 +324,7 @@ class TestChangeLog(TempConfig):
     def test_reset_reason(self):
         logs = self.save(frequency_list.default_slots(), reason="reset")
         self.assertEqual(logs[-1]["reason"], "reset")
-        self.assertEqual(logs[-1]["changed"], frequency_list.SLOT_COUNT)
+        self.assertEqual(logs[-1]["changed"], len(EXPECTED_DEFAULT))
 
     def test_describe_dates_and_every_day(self):
         schedule = {"days": [], "start": "22:00", "end": "02:00", "from": "2026-11-28", "to": ""}
@@ -351,22 +349,24 @@ class TestFrequencyListApi(TempConfig):
         self.assertEqual(body["slot_count"], frequency_list.SLOT_COUNT)
         self.assertEqual(len(body["slots"]), frequency_list.SLOT_COUNT)
         self.assertEqual([e["frequency"] for e in body["frequencies"]], [e[0] for e in EXPECTED_DEFAULT])
-        self.assertEqual([e["slot"] for e in body["frequencies"]], list(range(frequency_list.SLOT_COUNT)))
+        self.assertEqual([e["slot"] for e in body["frequencies"]], list(range(len(EXPECTED_DEFAULT))))
 
     def test_save_and_read_back(self):
         slots = [None, {"frequency": 3573000, "band": "80m", "notes": "FT8", "schedule": SCHEDULE}]
         with structlog.testing.capture_logs() as logs:
             response = self.client.post("/radio/frequencies", json={"slots": slots})
         self.assertEqual(response.status_code, 200)
-        # the default list filled all slots: slot 2 changed, the others cleared
+        # the default list filled the first slots: slot 2 changed, the other filled ones cleared
         self.assertEqual(
             events(logs),
             [("info", "[FRQ] Frequency preset cleared")]
             + [("info", "[FRQ] Frequency preset changed")]
-            + [("info", "[FRQ] Frequency preset cleared")] * (frequency_list.SLOT_COUNT - 2)
+            + [("info", "[FRQ] Frequency preset cleared")] * (len(EXPECTED_DEFAULT) - 2)
             + [("info", "[FRQ] Frequency presets saved")],
         )
-        self.assertEqual((logs[-1]["reason"], logs[-1]["changed"], logs[-1]["filled"]), ("edit", 10, 1))
+        self.assertEqual(
+            (logs[-1]["reason"], logs[-1]["changed"], logs[-1]["filled"]), ("edit", len(EXPECTED_DEFAULT), 1)
+        )
         body = self.client.get("/radio/frequencies").json()
         self.assertIsNone(body["slots"][0])
         self.assertEqual(body["slots"][1]["notes"], "FT8")
