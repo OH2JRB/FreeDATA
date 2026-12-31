@@ -13,6 +13,9 @@ import zlib
 MAX_TRANSFER_BYTES = 10 * 1024 * 1024
 # the most a received transfer may expand to
 MAX_DECOMPRESSED_BYTES = 32 * 1024 * 1024
+# the most the LZMA decoder may allocate: the data names its dictionary size.
+# The default preset needs about 9 MiB, the largest one about 65 MiB
+MAX_LZMA_MEMORY = 128 * 1024 * 1024
 # receive sessions that may run at the same time, and ended ones kept for resume
 MAX_RUNNING_RECEIVE_SESSIONS = 4
 MAX_KEPT_RECEIVE_SESSIONS = 4
@@ -53,4 +56,21 @@ def gunzip(data):
 
 
 def unlzma(data):
-    return _read_limited(lzma.LZMAFile(io.BytesIO(bytes(data))))
+    # not LZMAFile, which has no memory limit
+    data = bytes(data)
+    result = bytearray()
+    first = True
+    while first or data:
+        decompressor = lzma.LZMADecompressor(memlimit=MAX_LZMA_MEMORY)
+        try:
+            result += decompressor.decompress(data, MAX_DECOMPRESSED_BYTES + 1 - len(result))
+        except lzma.LZMAError as e:
+            if first:
+                raise DecompressionError(str(e)) from e
+            break  # bytes after the last stream
+        _checked(result)
+        if not decompressor.eof:
+            raise DecompressionError("Compressed data ended before its end marker")
+        data = decompressor.unused_data
+        first = False
+    return bytes(result)

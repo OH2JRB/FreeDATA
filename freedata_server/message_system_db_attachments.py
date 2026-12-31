@@ -41,7 +41,11 @@ class DatabaseManagerAttachments(DatabaseManager):
             Attachment: The Attachment object that was added or found.
         """
         hash_sha512 = hashlib.sha512(attachment_data["data"].encode()).hexdigest()
-        existing_attachment = session.query(Attachment).filter_by(hash_sha512=hash_sha512).first()
+        # a message links a stored file once (the link's primary key): the same
+        # file again in one message needs a copy of its own
+        linked = [link.attachment for link in message.message_attachments]
+        stored = session.query(Attachment).filter_by(hash_sha512=hash_sha512).all()
+        existing_attachment = next((a for a in stored if a not in linked), None)
 
         if not existing_attachment:
             attachment = Attachment(
