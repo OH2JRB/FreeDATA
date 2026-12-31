@@ -123,7 +123,12 @@ def encrypted_message_received(ctx, callsign, data, statistics):
     if keys:
         try:
             plaintext = decompress_p2pmsg(encryption.decrypt_any(keys, data))
-            message_received(ctx, plaintext, statistics, encrypted=True, sender=callsign)
+            if message_received(ctx, plaintext, statistics, encrypted=True, sender=callsign) is None:
+                # the only copy: kept as pending, stored when a key is next entered
+                encryption_log.warning(f"[ENCRYPTION] Message from {callsign} could not be stored, keeping it")
+                DatabaseManagerEncryption(ctx).add_pending(
+                    callsign, data, statistics=statistics, frequency=ctx.state_manager.radio_frequency
+                )
             return plaintext
         except encryption.DecryptionError:
             reason = "wrong_key"

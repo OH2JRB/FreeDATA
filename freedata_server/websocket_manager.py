@@ -1,5 +1,6 @@
 import threading
 import json
+import queue
 import asyncio
 import numpy as np
 import structlog
@@ -84,8 +85,10 @@ class wsm:
                 # with no client connected the event is only taken off the queue
                 if event and client_list:
                     self.send_to_clients(client_list, "send_text", json.dumps(event))
-            except Exception:
+            except queue.Empty:
                 continue
+            except Exception as e:
+                self.log.warning("Could not send to websocket clients", e=repr(e))
 
     def transmit_sock_audio_worker(self, client_list, audio_queue):
         """Worker thread function for transmitting data to WebSocket clients.
@@ -104,8 +107,10 @@ class wsm:
                 audio = audio_queue.get(timeout=1)
                 if isinstance(audio, np.ndarray) and client_list:
                     self.send_to_clients(client_list, "send_bytes", audio.tobytes())
-            except Exception:
+            except queue.Empty:
                 continue
+            except Exception as e:
+                self.log.warning("Could not send to websocket clients", e=repr(e))
 
     def send_to_clients(self, client_list, method, payload):
         """Sends payload to every client in client_list with the websocket's

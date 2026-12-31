@@ -138,6 +138,10 @@ async def post_freedata_message(payload: dict, ctx: AppContext = Depends(get_ctx
     # Store the message and send it in the background: the answer does not
     # wait for a clear channel. Its status (transmitting, transmitted, failed,
     # or still queued) follows as message-db events.
+    try:
+        api_validations.validate_message(payload)
+    except ValueError as e:
+        api_abort(str(e), 400)
     if not await start_tx_command(ctx, command_message_send.SendMessageCommand, payload):
         api_abort("Failed to store message.", 500)
     return api_response(payload)
