@@ -15,6 +15,7 @@ import i18next from "../../js/i18n";
 setActivePinia(pinia);
 
 import { useStateStore } from "../../store/stateStore.js";
+import { toKHz } from "../../js/frequency.js";
 const state = useStateStore(pinia);
 
 //function setRadioParameterFrequency() {
@@ -71,7 +72,7 @@ async function setRadioClockNow() {
             <span
               class="input-group-text"
               :class="{ 'text-bg-danger': state.encryption_band_blocked }"
-            >{{ state.frequency / 1000 }} kHz</span>
+            >{{ toKHz(state.frequency) }} kHz</span>
             <button
               class="btn btn-secondary dropdown-toggle"
               :class="{ disabled: !state.radio_status }"

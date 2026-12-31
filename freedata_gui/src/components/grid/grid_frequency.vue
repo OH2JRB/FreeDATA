@@ -4,6 +4,7 @@ import pinia from '../../store/index';
 setActivePinia(pinia);
 
 import { useStateStore } from '../../store/stateStore.js';
+import { toKHz } from '../../js/frequency.js';
 const state = useStateStore(pinia);
 </script>
 
@@ -14,6 +15,6 @@ const state = useStateStore(pinia);
     data-bs-toggle="offcanvas"
     data-bs-target="#offcanvasFrequency"
   >
-    {{ state.frequency / 1000 }} kHz
+    {{ toKHz(state.frequency) }} kHz
   </a>
 </template>
