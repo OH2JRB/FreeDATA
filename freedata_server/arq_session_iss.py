@@ -371,7 +371,7 @@ class ARQSessionISS(arq_session.ARQSession):
                     # datac4 fails as well, although its SNR range is wide:
                     # a fading channel, as on auroral paths
                     self.fall_back_to_fsk()
-                print(f" CONFIRMED BYTES: {self.confirmed_bytes}")
+                self.log(f"Confirmed bytes: {self.confirmed_bytes}")
                 self.send_data(
                     {"flag": {"ABORT": False, "FINAL": False}, "speed_level": self.speed_level},
                     fallback=True,

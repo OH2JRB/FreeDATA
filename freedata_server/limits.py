@@ -38,7 +38,10 @@ def inflate(data):
         # one byte more than allowed, so exceeding the limit shows
         result = decompressor.decompress(bytes(data), MAX_DECOMPRESSED_BYTES + 1)
         _checked(result)
-        return _checked(result + decompressor.flush())
+        result = _checked(result + decompressor.flush())
+        if not decompressor.eof:
+            raise DecompressionError("Compressed data ended before its end marker")
+        return result
     except zlib.error as e:
         raise DecompressionError(str(e)) from e
 

@@ -1,4 +1,4 @@
-from freedata_server import callsign_blacklist, helpers
+from freedata_server import api_validations, callsign_blacklist, helpers
 import structlog
 import time
 
@@ -438,10 +438,8 @@ class FrameHandler:
         if "origin" not in self.details["frame"] and "origin_crc" in self.details["frame"]:
             self.details["frame"]["origin"] = DatabaseManager(self.ctx).get_callsign_by_checksum(frame["origin_crc"])
 
-        if "location" in self.details["frame"] and "gridsquare" in self.details["frame"]["location"]:
-            DatabaseManagerStations(self.ctx).update_station_location(
-                self.details["frame"]["origin"], frame["gridsquare"]
-            )
+        # the locator in the frame itself, before a stored one is filled in below
+        received_grid = api_validations.validate_gridsquare(self.details["frame"].get("gridsquare"))
 
         if "origin" in self.details["frame"]:
             # try to find station info in database
@@ -465,6 +463,9 @@ class FrameHandler:
                 frame = self.details["frame"]
                 self.logger.info(f"[Frame Handler] Callsign blocked: {frame.get('origin') or frame.get('origin_crc')}")
                 return False
+
+        if received_grid and self.details["frame"].get("origin"):
+            DatabaseManagerStations(self.ctx).update_station_location(self.details["frame"]["origin"], received_grid)
 
         self.log()
         self.add_to_heard_stations()

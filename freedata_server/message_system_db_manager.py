@@ -82,7 +82,9 @@ class DatabaseManager:
             str: The database file path as a SQLAlchemy URL.
         """
         db_path = self.get_database_path()
-        os.makedirs(os.path.dirname(db_path), exist_ok=True)
+        directory = os.path.dirname(db_path)
+        if directory:  # none for a bare file name, in the working directory
+            os.makedirs(directory, exist_ok=True)
         return "sqlite:///" + db_path
 
     def initialize_default_values(self):

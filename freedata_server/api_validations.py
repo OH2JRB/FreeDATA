@@ -6,6 +6,7 @@ validate_message_attachment: Validates that a message attachment (represented as
 
 """
 
+import base64
 import re
 
 GRID_RE = re.compile(r"^[A-Ra-r]{2}[0-9]{2}([A-Xa-x]{2})?$")
@@ -104,13 +105,42 @@ def validate_message_attachment(attachment):
         attachment: The message attachment to validate (represented as a dictionary).
 
     Raises:
-        ValueError: If the attachment is missing a required field or if the 'name' or 'data' field is empty.
+        ValueError: If it is not a dictionary, a field is missing or not a string, the 'name' or
+        'data' field is empty, or 'data' is not base64.
     """
+    if not isinstance(attachment, dict):
+        raise ValueError("Attachment must be an object")
     for field in ["name", "type", "data"]:
         if field not in attachment:
             raise ValueError(f"Attachment missing '{field}'")
+        if not isinstance(attachment[field], str):
+            raise ValueError(f"Attachment '{field}' must be a string")
 
         # check for content length, except type
         # there are some files out there, don't having a mime type
         if len(attachment[field]) < 1 and field not in ["type"]:
             raise ValueError(f"Attachment has empty '{field}'")
+    try:
+        base64.b64decode(attachment["data"], validate=True)
+    except ValueError as e:
+        raise ValueError("Attachment 'data' must be base64") from e
+
+
+def validate_message(message: dict):
+    """What POST /freedata/messages needs of a message to send.
+
+    Raises:
+        ValueError: If the destination, body or an attachment is not usable.
+    """
+    destination = message.get("destination")
+    if not isinstance(destination, str) or not (
+        validate_freedata_callsign(destination) or validate_freedata_callsign(f"{destination}-0")
+    ):
+        raise ValueError("Invalid 'destination'")
+    if not isinstance(message.get("body"), str):
+        raise ValueError("'body' must be a string")
+    attachments = message.get("attachments", [])
+    if not isinstance(attachments, list):
+        raise ValueError("'attachments' must be a list")
+    for attachment in attachments:
+        validate_message_attachment(attachment)

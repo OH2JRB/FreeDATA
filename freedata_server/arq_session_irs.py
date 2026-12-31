@@ -204,7 +204,6 @@ class ARQSessionIRS(arq_session.ARQSession):
         Returns:
             bool: True if all data has been received, False otherwise.
         """
-        print(f"{self.total_length} vs {self.received_bytes}")
         return self.total_length == self.received_bytes
 
     def final_crc_matches(self) -> bool:
