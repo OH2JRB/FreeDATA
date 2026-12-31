@@ -40,7 +40,8 @@ def message_received(ctx, data, statistics, encrypted=False, frequency=None, sen
             "not marked as encrypted"
         )
         encrypted = False
-    return DatabaseManagerMessages(ctx).add_message(
+    database = DatabaseManagerMessages(ctx)
+    message_id = database.add_message(
         received_message_dict,
         statistics,
         direction="receive",
@@ -49,6 +50,10 @@ def message_received(ctx, data, statistics, encrypted=False, frequency=None, sen
         frequency=frequency if frequency is not None else ctx.state_manager.radio_frequency,
         encrypted=encrypted,
     )
+    # add_message also returns None for a message that is there already
+    if message_id is None and database.get_message_by_id(received_message_dict["id"]) is not None:
+        return received_message_dict["id"]
+    return message_id
 
 
 # what the ids FreeDATA makes consist of (origin_destination_isotimestamp)
@@ -158,9 +163,13 @@ def decrypt_pending_messages(ctx, callsign, key):
             db.delete_pending(pending["id"])
             continue
         try:
-            message_received(
+            stored = message_received(
                 ctx, plaintext, pending["statistics"], encrypted=True, frequency=pending["frequency"], sender=callsign
             )
+            if stored is None:
+                # the only copy: tried again when a key is next entered
+                db.log(f"Encrypted message from {callsign} could not be stored, keeping it", isWarning=True)
+                continue
         except (ValueError, KeyError) as e:
             # decrypted, but not a valid message - nothing a different key would fix
             db.log(f"Dropping undecodable encrypted message from {callsign}: {e}", isWarning=True)
