@@ -1,14 +1,12 @@
 <script setup>
 
 
-import { onMounted, computed } from "vue";
+import { computed } from "vue";
 import { setActivePinia } from "pinia";
 import pinia from "../store/index";
 import { useChatStore } from "../store/chatStore.js";
 import { useBroadcastStore } from "../store/broadcastStore.js";
 import { useStationStore } from "../store/stationStore.js";
-import { getStationInfoByCallsign, setStationInfoByCallsign } from "../js/stationHandler.js";
-import { settingsStore } from "../store/settingsStore.js";
 import { settingsStore as settings, onChange } from "../store/settingsStore.js";
 import { sendModemTestFrame, sendSineTone } from "../js/api";
 import { newMessage, deleteCallsignFromDB } from "../js/messagesHandler.js";
@@ -181,23 +179,6 @@ const beaconHistogramData = computed(() => ({
   ],
 }));
 
-// Station info
-function updateStationInfo() {
-  let mycall = settingsStore.remote.STATION.mycall;
-  let myssid = settingsStore.remote.STATION.myssid;
-  let fullCall = `${mycall}-${myssid}`;
-  setStationInfoByCallsign(fullCall, station.stationInfo);
-}
-onMounted(() => {
-  const modalElement = document.getElementById("stationInfoModal");
-  modalElement.addEventListener("show.bs.modal", fetchMyStationInfo);
-});
-function fetchMyStationInfo() {
-  let mycall = settingsStore.remote.STATION.mycall;
-  let myssid = settingsStore.remote.STATION.myssid;
-  let fullCall = `${mycall}-${myssid}`;
-  getStationInfoByCallsign(fullCall);
-}
 
 </script>
 
@@ -619,78 +600,6 @@ function fetchMyStationInfo() {
               {{ $t('general.stop') }}
             </button>
           </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- STATION INFO MODAL -->
-  <div id="stationInfoModal" class="modal fade" tabindex="-1" aria-labelledby="stationInfoModal" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h1 class="modal-title fs-5">
-            {{ settingsStore.remote.STATION.mycall }} - {{ settingsStore.remote.STATION.myssid }}
-          </h1>
-          <span class="badge text-bg-secondary ms-3">{{ settingsStore.remote.STATION.mygrid }}</span>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"/>
-        </div>
-        <div class="modal-body">
-          <div class="alert alert-primary" role="alert">
-            <strong> Please note:</strong> This is a preview to show you the direction, FreeDATA is going somewhen.
-            For now you can save only your personal data, so we can optimize and improve the database.
-            In future this data can be requested by a remote station.
-          </div>
-          <div class="input-group mb-1">
-            <span class="input-group-text"><i class="bi bi-person-fill" /></span>
-            <input v-model="station.stationInfo.info.name" type="text" class="form-control" placeholder="Name">
-          </div>
-          <div class="input-group mb-1">
-            <span class="input-group-text"><i class="bi bi-geo-alt-fill" /></span>
-            <input v-model="station.stationInfo.info.city" type="text" class="form-control" placeholder="City">
-          </div>
-          <div class="input-group mb-3">
-            <span class="input-group-text"><i class="bi bi-person-fill" /></span>
-            <input v-model="station.stationInfo.info.age" type="text" class="form-control" placeholder="Age">
-          </div>
-          <div class="input-group mb-1">
-            <span class="input-group-text"><i class="bi bi-broadcast-pin" /></span>
-            <input v-model="station.stationInfo.info.radio" type="text" class="form-control" placeholder="Radio">
-          </div>
-          <div class="input-group mb-3">
-            <span class="input-group-text"><i class="bi bi-cone-striped" /></span>
-            <input v-model="station.stationInfo.info.antenna" type="text" class="form-control" placeholder="Antenna">
-          </div>
-          <div class="input-group mb-1">
-            <span class="input-group-text"><i class="bi bi-globe" /></span>
-            <input v-model="station.stationInfo.info.website" type="url" class="form-control" placeholder="Website">
-          </div>
-          <div class="input-group mb-3">
-            <span class="input-group-text"><i class="bi bi-envelope-fill" /></span>
-            <input v-model="station.stationInfo.info.email" type="email" class="form-control" placeholder="Email">
-          </div>
-
-          <div class="mb-3">
-            <div v-for="(url, platform) in station.stationInfo.info.socialMedia" :key="platform">
-              <div class="input-group mb-1">
-                <span class="input-group-text"><i :class="`bi bi-${platform}`" /></span>
-                <input v-model="station.stationInfo.info.socialMedia[platform]" type="url" class="form-control" :placeholder="`${platform.charAt(0).toUpperCase() + platform.slice(1)} URL`">
-              </div>
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <label class="input-group-text" for="comments"><i class="bi bi-textarea-resize" /> Comments</label>
-            <textarea v-model="station.stationInfo.info.comments" class="form-control" rows="3"/>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-            {{ $t('modals.close') }}
-          </button>
-          <button type="button" class="btn btn-primary" @click="updateStationInfo">
-            {{ $t('modals.savechanges') }}
-          </button>
         </div>
       </div>
     </div>

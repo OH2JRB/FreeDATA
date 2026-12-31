@@ -57,8 +57,7 @@
     "chat_help": "RF Chat",
     "settings": "Instellingen",
     "settings_help": "Instellingen",
-    "station": "Station",
-    "station_help": "Stel stationsinformatie in"
+    "station": "Station"
   },
   "grid": {
     "frequencydescription": "Veelgebruikte frequenties staan hier vermeld, allemaal in USB. Klik gewoon op een item of voer handmatig een frequentie in het tekstvak in om uw radio af te stemmen als radiobesturing is ingeschakeld.",

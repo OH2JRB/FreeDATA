@@ -369,10 +369,6 @@ export async function getStationInfo(callsign) {
   return await apiGet(`/freedata/station/${callsign}`);
 }
 
-export async function setStationInfo(callsign, info) {
-  return await apiPost(`/freedata/station/${callsign}`, info);
-}
-
 // Per-station encryption. Errors are returned to the caller (shown in the
 // encryption dialog) instead of as toast.
 async function apiRequestResult(method, endpoint, payload) {

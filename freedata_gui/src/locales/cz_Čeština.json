@@ -53,8 +53,7 @@
         "chat_help": "RF Konverzace",
         "settings": "Nastavení",
         "settings_help": "Nastavení",
-        "station": "Stanice",
-        "station_help": "Nastavuje informace o stanici"
+        "station": "Stanice"
 
     },
     "grid": {

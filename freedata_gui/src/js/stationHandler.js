@@ -6,7 +6,7 @@ setActivePinia(pinia);
 import { useStationStore } from "../store/stationStore.js";
 const station = useStationStore(pinia);
 
-import { getStationInfo, setStationInfo } from "../js/api";
+import { getStationInfo } from "../js/api";
 
 export async function getStationInfoByCallsign(callsign) {
   try {
@@ -67,9 +67,4 @@ export async function getStationInfoByCallsign(callsign) {
   } catch (error) {
     console.error("Error fetching station info:", error);
   }
-}
-
-export async function setStationInfoByCallsign(callsign) {
-  console.log(station.stationInfo);
-  setStationInfo(callsign, station.stationInfo);
 }
