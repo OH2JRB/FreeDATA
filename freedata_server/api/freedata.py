@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import Response
 
 import asyncio
+import structlog
 
 from freedata_server.api.common import api_response, api_abort
 from freedata_server.api.command_helpers import enqueue_tx_command, start_tx_command
@@ -29,6 +30,15 @@ from freedata_server.norm.norm_transmission_iss import NormTransmissionISS
 
 
 router = APIRouter()
+broadcast_log = structlog.get_logger("broadcast")
+
+
+def _retransmit_broadcast(ctx: AppContext, msg, message_id: str):
+    """Runs in a worker thread that nothing waits for: log what fails."""
+    try:
+        NormTransmissionISS(ctx).retransmit_data(msg)
+    except Exception as e:
+        broadcast_log.error("[BROADCAST] Retransmit failed", message_id=message_id, error=str(e))
 
 
 def _mgr_msgs(ctx: AppContext):
@@ -847,7 +857,7 @@ async def patch_freedata_broadcast_domain_read(domain: str, ctx: AppContext = De
 
 
 @router.get("/broadcasts/domains", summary="Get All Broadcast Messages", tags=["FreeDATA"], responses={})
-async def get_freedata_broadcasts(ctx: AppContext = Depends(get_ctx)):  # noqa: F811 # same as line 534, but different path
+async def get_freedata_broadcast_domains(ctx: AppContext = Depends(get_ctx)):
     # filters = {k: v for k, v in ctx.config_manager.read().get('FILTERS', {}).items()}
     # use query params if needed
     # filters = dict(ctx.request.query_params)
@@ -889,7 +899,7 @@ async def patch_freedata_broadcast_domain(id: str, payload: dict, ctx: AppContex
         msg = _mgr_broadcasts(ctx).get_broadcast_per_id(id, get_object=True)
         if msg:
             loop = asyncio.get_running_loop()
-            loop.run_in_executor(None, NormTransmissionISS(ctx).retransmit_data, msg)
+            loop.run_in_executor(None, _retransmit_broadcast, ctx, msg, id)
             return api_response({"message_id": id, "status": "retransmit started"})
         else:
             api_abort("Message not found", 404)

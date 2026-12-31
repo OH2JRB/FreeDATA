@@ -286,6 +286,11 @@ class radio:
         """
         if not self.connected:
             return None
+        # rigctld reads one command per line: a line break in a value would
+        # start a second command, such as PTT
+        if "\n" in command or "\r" in command:
+            self.log.error("[RIGCTLD] Command with a line break not sent", command=repr(command))
+            return None
         if not self.acquire_command_lock(command, priority):
             raise TimeoutError(
                 f"[RIGCTLD] Timeout waiting for response from rigctld before sending command: [{command}]"

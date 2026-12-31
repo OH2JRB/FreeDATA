@@ -1,4 +1,5 @@
 import asyncio
+import re
 
 import structlog
 from fastapi import APIRouter, Depends
@@ -52,6 +53,54 @@ async def get_radio(ctx: AppContext = Depends(get_ctx)):
     return api_response(params)
 
 
+# a Hamlib mode name such as USB, PKTUSB or USB-D
+MODE_RE = re.compile(r"[A-Za-z0-9-]{1,16}")
+
+
+def _whole_number(value, name):
+    """An integer, also as the digit string the GUI sends."""
+    if isinstance(value, str) and re.fullmatch(r"[0-9]{1,12}", value.strip()):
+        return int(value)
+    if isinstance(value, int) and not isinstance(value, bool):
+        return value
+    api_abort(f"'{name}' must be a whole number", 400)
+
+
+def _parse_frequency(value):
+    frequency = _whole_number(value, "radio_frequency")
+    if frequency <= 0:
+        api_abort("'radio_frequency' must be a positive number of Hz", 400)
+    return frequency
+
+
+def _parse_mode(value):
+    # it goes into a rigctld command line: nothing but a mode name
+    if not isinstance(value, str) or not MODE_RE.fullmatch(value):
+        api_abort("'radio_mode' must be a mode name", 400)
+    return value
+
+
+def _parse_rf_level(value):
+    level = _whole_number(value, "radio_rf_level")
+    if not 0 <= level <= 100:
+        api_abort("'radio_rf_level' must be 0 to 100", 400)
+    return level
+
+
+def _parse_tuner(value):
+    if not isinstance(value, bool):
+        api_abort("'radio_tuner' must be true or false", 400)
+    return value
+
+
+RADIO_PARSERS = {
+    "radio_frequency": _parse_frequency,
+    "radio_mode": _parse_mode,
+    "radio_rf_level": _parse_rf_level,
+    "radio_tuner": _parse_tuner,
+}
+
+
 @router.post(
     "/",
     summary="Set Radio Parameters",
@@ -96,18 +145,24 @@ async def post_radio(
 
     Returns:
         dict: The applied radio parameters.
+
+    Raises:
+        HTTPException: 400 for a value that is not valid (nothing is changed),
+        503 without a radio manager.
     """
     radio_manager = ctx.radio_manager
     if radio_manager is None:
         api_abort("Radio manager not running", 503)
-    if "radio_frequency" in new_params:
-        radio_manager.set_frequency(new_params["radio_frequency"])
-    if "radio_mode" in new_params:
-        radio_manager.set_mode(new_params["radio_mode"])
-    if "radio_rf_level" in new_params:
-        radio_manager.set_rf_level(int(new_params["radio_rf_level"]))
-    if "radio_tuner" in new_params:
-        radio_manager.set_tuner(new_params["radio_tuner"])
+    # all values are checked before the first one is set
+    values = {key: parse(new_params[key]) for key, parse in RADIO_PARSERS.items() if key in new_params}
+    if "radio_frequency" in values:
+        radio_manager.set_frequency(values["radio_frequency"])
+    if "radio_mode" in values:
+        radio_manager.set_mode(values["radio_mode"])
+    if "radio_rf_level" in values:
+        radio_manager.set_rf_level(values["radio_rf_level"])
+    if "radio_tuner" in values:
+        radio_manager.set_tuner(values["radio_tuner"])
     return api_response(new_params)
 
 
