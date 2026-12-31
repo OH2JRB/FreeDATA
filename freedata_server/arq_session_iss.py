@@ -745,6 +745,11 @@ class ARQSessionISS(arq_session.ARQSession):
             self.fsk_frames_per_burst = max(self.fsk_frames_per_burst // 2, self.FSK_FRAMES_PER_BURST_MIN)
         self.log(f"FSK burst: {lost} of {len(sent)} frames lost, next burst {self.fsk_frames_per_burst} frames")
 
+    def ends_wait(self, expected) -> bool:
+        """Only an expected frame is an answer: a late or repeated one would
+        stop the retry loop, with nothing to start it again."""
+        return expected
+
     def is_stale_frame(self, frame) -> bool:
         """True for an FSK burst ACK that answers an earlier burst than the last one
         sent: a repeated or late ACK, which must not count as the answer.

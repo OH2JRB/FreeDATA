@@ -8,6 +8,7 @@ setActivePinia(pinia);
 
 import { settingsStore as settings } from '../../store/settingsStore.js';
 import { useStateStore } from '../../store/stateStore.js';
+import { toKHz } from '../../js/frequency.js';
 import { useChatStore } from '../../store/chatStore.js';
 import { getStationInfoByCallsign } from './../../js/stationHandler';
 import { sendModemPing } from '../../js/api.js';
@@ -175,7 +176,7 @@ function transmitPing(callsign) {
               <td>
                 <span class="badge text-bg-secondary">{{ getDateTime(item.timestamp) }}</span>
               </td>
-              <td><small>{{ item.frequency / 1000 }} kHz</small></td>
+              <td><small>{{ toKHz(item.frequency) }} kHz</small></td>
               <td>
                 <button
                   class="btn btn-sm btn-outline-secondary ms-2 border-0"

@@ -457,7 +457,6 @@ class ARQSession:
         if self.is_stale_frame(frame):
             self.log(f"Ignoring {frame['frame_type']} for an earlier burst")
             return
-        self.event_frame_received.set()
         self.log(f"Received {frame['frame_type']}")
         # the other side has fallen back to FSK: follow, so answers reach it
         if self.is_fsk_frame(frame):
@@ -466,7 +465,10 @@ class ARQSession:
             # an OFDM burst on an FSK session: the ISS's probe got through
             self.leave_fsk(self.FSK_LEVEL + 1)
         frame_type = frame["frame_type_int"]
-        if self.state in self.STATE_TRANSITION and frame_type in self.STATE_TRANSITION[self.state]:
+        expected = self.state in self.STATE_TRANSITION and frame_type in self.STATE_TRANSITION[self.state]
+        if self.ends_wait(expected):
+            self.event_frame_received.set()
+        if expected:
             action_name = self.STATE_TRANSITION[self.state][frame_type]
             received_data, type_byte = getattr(self, action_name)(frame)
 
@@ -485,6 +487,14 @@ class ARQSession:
     def is_stale_frame(self, frame) -> bool:
         """True for a frame that answers an earlier burst, which must not count as an answer."""
         return False
+
+    def ends_wait(self, expected) -> bool:
+        """True if a received frame ends the wait for the other station's answer.
+
+        Args:
+            expected (bool): The frame has a transition in the current state.
+        """
+        return True
 
     def is_session_outdated(self):
         """Checks if the session is outdated.

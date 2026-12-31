@@ -2,6 +2,7 @@
 import { setActivePinia } from 'pinia';
 import pinia from '../store/index';
 import { useStateStore } from '../store/stateStore.js';
+import { toKHz } from '../js/frequency.js';
 
 import { useIsMobile } from '../js/mobile_devices.js';
 const { isMobile } = useIsMobile(992);
@@ -109,7 +110,7 @@ const state = useStateStore(pinia);
             :data-bs-title="$t('navbar.frequency_help')"
             style="pointer-events: auto"
           >
-            {{ state.frequency / 1000 }} kHz
+            {{ toKHz(state.frequency) }} kHz
           </button>
         </div>
 

@@ -64,14 +64,18 @@ class SM:
                     else:
                         self.ctx.socket_interface_manager = None
 
-                elif cmd in ["stop"] and self.ctx.rf_modem:
-                    self.stop_modem()
+                elif cmd in ["stop"]:
+                    # the radio manager and socket servers also run when the
+                    # modem could not start (callsign, audio devices)
+                    if self.ctx.rf_modem:
+                        self.stop_modem()
                     self.stop_radio_manager()
                     if (
                         self.ctx.config_manager.config["SOCKET_INTERFACE"]["enable"]
                         and self.ctx.socket_interface_manager
                     ):
                         self.ctx.socket_interface_manager.stop_servers()
+                        self.ctx.socket_interface_manager = None
                     # we need to wait a bit for avoiding a portaudio crash
                     threading.Event().wait(0.5)
 
