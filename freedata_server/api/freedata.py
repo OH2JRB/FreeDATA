@@ -1125,7 +1125,8 @@ async def patch_freedata_broadcast_domain(id: str, payload: dict, ctx: AppContex
     },
 )
 async def post_freedata_broadcast(payload: dict, ctx: AppContext = Depends(get_ctx)):
-    """Takes origin, domain, data (base64), type, gridsquare and optionally priority."""
+    """Takes origin, domain, data (base64), type, gridsquare and optionally priority.
+    Answers 503 if the channel gate dropped the transmission."""
     if not ctx.config_manager.config["EXP"]["enable_groupchat"]:
         api_abort("Group chat is disabled (EXP.enable_groupchat), broadcast not transmitted.", 409)
     # the frame carries origin and domain like a call sign
