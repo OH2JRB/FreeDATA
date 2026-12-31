@@ -13,6 +13,7 @@ import re
 from freedata_server.socket_interface_commands import SocketCommandHandler
 from freedata_server.socket_interface_data import SocketDataHandler
 import io
+from freedata_server.log_handler import log_message
 
 # The ports have no login, and a web page open in this computer's browser can
 # send them an HTTP request whose body is taken for commands or data: no client
@@ -47,8 +48,7 @@ class CommandSocket(socketserver.BaseRequestHandler):
 
     def log(self, message, isWarning=False):
         msg = f"[{type(self).__name__}]: {message}"
-        logger = self.logger.warn if isWarning else self.logger.info
-        logger(msg)
+        log_message(self.logger, msg, isWarning)
 
     def handle(self):
         self.log(f"Client connected: {self.client_address}")
@@ -110,8 +110,7 @@ class DataSocket(socketserver.BaseRequestHandler):
 
     def log(self, message, isWarning=False):
         msg = f"[{type(self).__name__}]: {message}"
-        logger = self.logger.warn if isWarning else self.logger.info
-        logger(msg)
+        log_message(self.logger, msg, isWarning)
 
     def get_target_sessions(self):
         """Returns the P2P connection session(s) data from the data port is queued for.
@@ -211,8 +210,7 @@ class SocketInterfaceHandler:
 
     def log(self, message, isWarning=False):
         msg = f"[{type(self).__name__}]: {message}"
-        logger = self.logger.warn if isWarning else self.logger.info
-        logger(msg)
+        log_message(self.logger, msg, isWarning)
 
     def start_servers(self):
         if self.command_port == 0:

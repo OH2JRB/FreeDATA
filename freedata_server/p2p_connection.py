@@ -16,6 +16,7 @@ from freedata_server import channel_gate
 from freedata_server.config import fsk_modes_enabled
 from freedata_server import limits
 import zlib
+from freedata_server.log_handler import log_message
 
 
 class States(Enum):
@@ -203,7 +204,7 @@ class P2PConnection:
                     try:
                         self.ctx.socket_interface_manager.command_server.command_handler.socket_respond_iamalive()
                     except Exception as e:
-                        self.log("Failed to send IAMALIVE command", e)
+                        self.log(f"Failed to send IAMALIVE command: {e}", isWarning=True)
                     last_isalive = now
 
                 threading.Event().wait(0.100)
@@ -230,8 +231,7 @@ class P2PConnection:
 
     def log(self, message, isWarning=False):
         msg = f"[{type(self).__name__}][id={self.session_id}][state={self.state}][ISS={bool(self.is_ISS)}][Master={bool(self.is_Master)}]: {message}"
-        logger = self.logger.warn if isWarning else self.logger.info
-        logger(msg)
+        log_message(self.logger, msg, isWarning)
 
     def set_state(self, state):
         if self.state == state:
@@ -558,7 +558,7 @@ class P2PConnection:
                 self.ctx.socket_interface_manager.data_server.data_handler.send_data_to_client(received_data)
 
         except Exception as e:
-            self.log(f"Error sending data to socket: {e}")
+            self.log(f"Error sending data to socket: {e}", isWarning=True)
 
     def transmitted_data(self, frame):
         self.log("Transmitted data...")
@@ -684,7 +684,7 @@ class P2PConnection:
             if self.running_arq_session:
                 self.running_arq_session.abort_transmission()
         except Exception as e:
-            self.log(f"Error stopping ARQ session {e}")
+            self.log(f"Error stopping ARQ session {e}", isWarning=True)
         finally:
             self.delete_arq_session()
 
@@ -801,7 +801,7 @@ class P2PConnection:
                 self.ctx.socket_interface_manager.data_server.data_handler.send_data_to_client(received_data)
 
         except Exception as e:
-            self.log(f"Error sending data to socket: {e}")
+            self.log(f"Error sending data to socket: {e}", isWarning=True)
 
     def failed_arq(self):
         self.set_state(States.CONNECTED)

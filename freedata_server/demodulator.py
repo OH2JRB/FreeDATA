@@ -438,7 +438,7 @@ class Demodulator:
             ]:
                 return
             else:
-                self.log.warning("[MDM] [demod_audio] demod loop ended", mode=mode_name, e=e)
+                self.log.warning("[MDM] [demod_audio] demod loop ended", mode=mode_name, e=e, exc_info=True)
                 sd = loaded_sounddevice()
                 if sd is not None:
                     sd._terminate()
@@ -473,7 +473,7 @@ class Demodulator:
             # )  # limit to max value of -128/128 as a possible fix of #188
             return int(round(snr))
         except Exception as err:
-            self.log.error(f"[MDM] calculate_snr: Exception: {err}")
+            self.log.error(f"[MDM] calculate_snr: Exception: {err}", exc_info=True)
             return None
 
     def get_scatter(self, freedv: ctypes.c_void_p) -> None:

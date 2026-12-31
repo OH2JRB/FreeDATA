@@ -131,6 +131,7 @@ class RF:
         # does not fill the log.
         self.rx_audio_status_blocks = 0
         self.rx_audio_last_status = ""
+        self.rx_audio_traceback_logged = False
         self.rx_audio_device = ""
         self.RX_AUDIO_LOSS_LOG_INTERVAL = 10  # seconds
         # 48 kHz samples that have been captured but do not yet fill a whole
@@ -193,7 +194,7 @@ class RF:
             if getattr(self, "sd_output_stream", None):
                 self.sd_output_stream.close()
         except Exception as e:
-            self.log.error("[MDM] Error stopping freedata_server", e=e)
+            self.log.error("[MDM] Error stopping freedata_server", e=e, exc_info=True)
 
     def init_audio(self):
         """Initializes the audio input and output streams.
@@ -298,7 +299,7 @@ class RF:
             return True
 
         except Exception as audioerr:
-            self.log.error("[MDM] init: starting pyaudio callback failed", e=audioerr)
+            self.log.error("[MDM] init: starting pyaudio callback failed", e=audioerr, exc_info=True)
             self.stop_modem()
             return False
 
@@ -536,7 +537,9 @@ class RF:
             try:
                 self.process_rx_audio_block(indata)
             except Exception as e:
-                self.log.warning("[AUDIO EXCEPTION]", e=e)
+                # per audio block: the traceback once, not several times a second
+                self.log.warning("[AUDIO EXCEPTION]", e=e, exc_info=not self.rx_audio_traceback_logged)
+                self.rx_audio_traceback_logged = True
 
     def log_rx_audio_loss(self, reported, seconds):
         """Logs RX audio lost since the last report, if any.

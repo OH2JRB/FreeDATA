@@ -59,4 +59,4 @@ class NORMFrameHandler(frame_handler.FrameHandler):
             repair_bursts = iss.create_repair(broadcast, frame["burst_numbers"])
             threading.Thread(target=iss.transmit_bursts, args=(repair_bursts,), name="NORM repair", daemon=True).start()
         except Exception as e:
-            self.logger.warning("[NORM] could not answer NACK", error=str(e))
+            self.logger.warning("[NORM] could not answer NACK", error=str(e), exc_info=True)

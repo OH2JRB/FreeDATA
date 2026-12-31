@@ -7,6 +7,7 @@ import os
 import re
 import sys
 import tempfile
+import threading
 
 import structlog
 
@@ -28,6 +29,20 @@ class StripControlCharsFormatter(structlog.stdlib.ProcessorFormatter):
 
     def format(self, record: logging.LogRecord) -> str:
         return strip_control_characters(super().format(record))
+
+
+def log_message(logger, message: str, is_warning: bool = False) -> None:
+    """
+    The body of the classes' log(message, isWarning) helpers. A warning logged
+    while an exception is being handled gets its traceback, to show where the
+    error came from.
+    """
+    if not is_warning:
+        logger.info(message)
+    elif sys.exc_info()[0] is None:
+        logger.warn(message)
+    else:
+        logger.warn(message, exc_info=True)
 
 
 def temp_log_filename(now: datetime.datetime | None = None) -> str:
@@ -148,6 +163,19 @@ def setup_logging(filename: str = "", level: str = "DEBUG", temp_filename: str =
         logger.error("Uncaught exception", exc_info=(exc_type, exc_value, exc_traceback))
 
     sys.excepthook = handle_exception
+
+    def handle_thread_exception(args):
+        # sys.excepthook is not called for threads: without this their
+        # tracebacks only reach the console, not the log files
+        if issubclass(args.exc_type, SystemExit):
+            return
+        logger.error(
+            "Uncaught exception in thread",
+            thread=args.thread.name if args.thread else "unknown",
+            exc_info=(args.exc_type, args.exc_value, args.exc_traceback),
+        )
+
+    threading.excepthook = handle_thread_exception
 
     if filename:
         logger.info("Logger initialized", log_file=filename)

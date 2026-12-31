@@ -2,6 +2,7 @@
 
 from freedata_server.command_p2p_connection import P2PConnectionCommand
 import structlog
+from freedata_server.log_handler import log_message
 
 
 class SocketCommandHandler:
@@ -13,8 +14,7 @@ class SocketCommandHandler:
 
     def log(self, message, isWarning=False):
         msg = f"[{type(self).__name__}]: {message}"
-        logger = self.logger.warn if isWarning else self.logger.info
-        logger(msg)
+        log_message(self.logger, msg, isWarning)
 
     def send_response(self, message):
         try:
@@ -43,7 +43,8 @@ class SocketCommandHandler:
             #    self.session.connect()
             # else:
             #    self.send_response("ERROR")
-        except Exception as _:
+        except Exception as e:
+            self.log(f"Error handling CONNECT {data}: {e}", isWarning=True)
             self.send_response(f"ERR: {data}")
 
     def handle_disconnect(self, data):
@@ -71,6 +72,7 @@ class SocketCommandHandler:
         try:
             self.session.abort_connection()
         except Exception as e:
+            self.log(f"Error aborting connection: {e}", isWarning=True)
             self.send_response(f"ERR: {e}")
         self.send_response("DISCONNECTED")
 
@@ -119,7 +121,7 @@ class SocketCommandHandler:
         try:
             self.send_response("IAMALIVE")
         except Exception as e:
-            self.log(f"sending iamalive failed {e}")
+            self.log(f"sending iamalive failed {e}", isWarning=True)
 
     def socket_respond_buffer_size(self, buffer_size):
         self.send_response(f"BUFFER {buffer_size}")
