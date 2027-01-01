@@ -7,6 +7,7 @@ it does on a machine without audio."""
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 
 import testenv
@@ -51,6 +52,55 @@ if available:
 print("AUDIO-BACKEND-OK", flush=True)
 os._exit(0)
 """
+
+
+# like sounddevice: registers its exit handler, then fails to initialize
+FAILING_SOUNDDEVICE = r"""
+import atexit
+
+def _exit_handler():
+    print("HANDLER-RAN", flush=True)
+
+atexit.register(_exit_handler)
+raise OSError("no sound server")
+"""
+
+EXIT_SCRIPT = r"""
+import atexit
+from freedata_server import audio_backend
+
+register = atexit.register
+atexit.register(print, "OTHER-HANDLER-RAN", flush=True)
+for attempt in range(2):
+    try:
+        audio_backend.get_sounddevice()
+        raise AssertionError("expected AudioUnavailableError")
+    except audio_backend.AudioUnavailableError:
+        pass
+assert atexit.register is register
+"""
+
+
+class TestExitWithoutAudio(unittest.TestCase):
+    def test_exit_handler_of_failed_import_is_removed(self):
+        """Calling it crashes the Nuitka build when the server stops."""
+        with tempfile.TemporaryDirectory() as folder:
+            with open(os.path.join(folder, "sounddevice.py"), "w", encoding="utf-8") as f:
+                f.write(FAILING_SOUNDDEVICE)
+            env = os.environ.copy()
+            env["PYTHONPATH"] = os.pathsep.join([folder, REPO_DIR, env.get("PYTHONPATH", "")])
+            result = subprocess.run(
+                [sys.executable, "-c", EXIT_SCRIPT],
+                cwd=REPO_DIR,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+        output = result.stdout + result.stderr
+        self.assertEqual(result.returncode, 0, output[-3000:])
+        self.assertIn("OTHER-HANDLER-RAN", result.stdout, output[-3000:])
+        self.assertEqual(result.stdout.split().count("HANDLER-RAN"), 0, output[-3000:])
 
 
 class TestServerWithoutAudio(unittest.TestCase):
