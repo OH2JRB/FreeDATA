@@ -22,4 +22,4 @@ httpx2
 
 # Build
 wheel
-nuitka<=4.1.3
+nuitka<=4.4.4
