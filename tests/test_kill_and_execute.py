@@ -70,7 +70,8 @@ class TestKillAndExecute(unittest.TestCase):
         self.assertTrue(rig.killed)
         self.assertFalse(editor.killed)
         self.assertFalse(denied.killed)
-        popen.assert_called_once_with([binary, "-m", "1"], start_new_session=True)
+        self.assertEqual(popen.call_args.args, ([binary, "-m", "1"],))
+        self.assertIs(popen.call_args.kwargs["start_new_session"], True)
 
     @unittest.skipIf(os.name == "nt", "process sessions are POSIX only")
     def test_child_is_outside_our_process_group(self):

@@ -224,6 +224,36 @@
     </label>
   </div>
 
+  <!-- Debug lines in the logs (log_handler.set_debug_logging), applied at once -->
+  <div class="input-group input-group-sm mb-1">
+    <label class="input-group-text w-50 text-wrap">
+      {{ $t('settings.station.debuglog') }}
+      <button
+        type="button"
+        class="btn btn-link p-0 ms-2"
+        data-bs-toggle="tooltip"
+        :title="$t('settings.station.debuglog_help')"
+      >
+        <i class="bi bi-question-circle" />
+      </button>
+    </label>
+    <label class="input-group-text w-50 text-wrap">
+      <div class="form-check form-switch form-check-inline">
+        <input
+          id="debugLogSwitch"
+          v-model="settings.remote.STATION.enable_debug_log"
+          class="form-check-input"
+          type="checkbox"
+          @change="onChange"
+        >
+        <label
+          class="form-check-label"
+          for="debugLogSwitch"
+        >{{ $t('settings.enable') }}</label>
+      </div>
+    </label>
+  </div>
+
   <!-- Temp-directory log file (log_handler.set_temp_logging), applied at once -->
   <div class="input-group input-group-sm mb-1">
     <label class="input-group-text w-50 text-wrap">

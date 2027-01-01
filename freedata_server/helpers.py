@@ -21,6 +21,7 @@ import psutil
 import glob
 
 from freedata_server import install_paths
+from freedata_server.log_handler import strip_control_characters
 
 
 log = structlog.get_logger("helpers")
@@ -934,22 +935,67 @@ def kill_and_execute(binary_path, additional_args=None):
         try:
             if is_process_of_binary(proc.info, binary_path):
                 proc.kill()
-                print(f"Killed running instance with PID: {proc.info['pid']}")
+                log.info("Killed running instance", pid=proc.info["pid"])
         except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
             pass  # Process no longer exists or no permission to kill
 
     # Execute the binary with additional arguments non-blocking
+    # its output goes to the log: on its own console it is gone with the window
     command = [binary_path] + (additional_args if additional_args else [])
     # In its own session (POSIX; ignored on Windows): a Ctrl-C or a closing
     # terminal signals the whole process group, and rigctld would be gone before
     # FreeDATA has released PTT through it. stop_service() kills it.
-    return subprocess.Popen(command, start_new_session=True)
+    proc = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
+    name = os.path.splitext(os.path.basename(binary_path))[0]
+    threading.Thread(target=log_process_output, args=(proc.stdout, name), name=f"{name} output", daemon=True).start()
+    return proc
+
+
+# rigctld with -vvv (custom arguments) prints many lines a second, which would
+# push everything else out of the rotated log files
+PROCESS_OUTPUT_LINES_PER_MINUTE = 120
+
+
+def log_process_output(stream, name: str):
+    """
+    Log what a child process prints, until it closes its end. A line repeated in
+    a row is counted instead, and at most PROCESS_OUTPUT_LINES_PER_MINUTE lines
+    a minute are logged; the number left out is logged afterwards. Always reads
+    on: a full pipe would stop the child.
+    """
+    output = structlog.get_logger(name)
+    last, repeats, left_out, logged = None, 0, 0, 0
+    minute = time.monotonic()
+    with stream:
+        for raw in iter(lambda: stream.readline(4096), b""):
+            line = strip_control_characters(raw.decode("utf-8", errors="replace")).strip()
+            if not line:
+                continue
+            if time.monotonic() - minute >= 60:
+                if left_out:
+                    output.warning(f"[{name}] output left out", lines=left_out)
+                minute, logged, left_out = time.monotonic(), 0, 0
+            if line == last:
+                repeats += 1
+                continue
+            if logged >= PROCESS_OUTPUT_LINES_PER_MINUTE:
+                left_out += 1
+                continue
+            if repeats:
+                output.info(f"[{name}] previous line repeated", times=repeats)
+            last, repeats = line, 0
+            logged += 1
+            output.info(f"[{name}] {line}")
+    if repeats:
+        output.info(f"[{name}] previous line repeated", times=repeats)
+    if left_out:
+        output.warning(f"[{name}] output left out", lines=left_out)
 
 
 def kill_process(proc):
     try:
         ps_proc = psutil.Process(proc.pid)
         ps_proc.kill()
-        print(f"Killed running instance with PID: {proc.pid}")
+        log.info("Killed running instance", pid=proc.pid)
     except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess) as e:
-        print(f"Failed to kill process: {e}")
+        log.warning("Failed to kill process", e=e)

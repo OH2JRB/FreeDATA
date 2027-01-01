@@ -31,34 +31,32 @@ class ARQFrameHandler(frame_handler.FrameHandler):
         frequency_offset = self.details["frequency_offset"]
 
         if frame["frame_type_int"] == FR.ARQ_SESSION_OPEN.value:
-            print("Received ARQ_SESSION_OPEN frame")
-            print(f"Session ID: {session_id}")
+            self.logger.info("Received ARQ_SESSION_OPEN frame", session_id=session_id)
 
             # Handle cases where the session_id is already present in arq_irs_sessions
             if session_id in self.ctx.state_manager.arq_irs_sessions:
-                print(f"ARQ session already in memory: {session_id}")
                 session = self.ctx.state_manager.arq_irs_sessions[session_id]
                 current_state = session.state
-                print(f"ARQ session state: {current_state}")
+                self.logger.info("ARQ session already in memory", session_id=session_id, state=current_state.name)
 
                 # Lost OPEN_ACK case .. ISS will retry opening a session
                 if current_state in [IRS_State.NEW, IRS_State.OPEN_ACK_SENT]:
-                    print("Lost OPEN_ACK case: ISS will retry opening a session.")
+                    self.logger.info("Lost OPEN_ACK case: ISS will retry opening a session.", session_id=session_id)
                 # Case where a transmission has failed, we want to continue the transmission
                 elif current_state in [IRS_State.FAILED, IRS_State.ABORTED]:
-                    print("Transmission failed: Will continue the transmission.")
+                    self.logger.info("Transmission failed: Will continue the transmission.", session_id=session_id)
                     # TODO Lets consider adding an additional state here
                     session.state = IRS_State.NEW
 
                 # Case where we just want to retransmit an already transmitted message
                 elif current_state == IRS_State.ENDED:
-                    print("Retransmitting an already transmitted message.")
+                    self.logger.info("Retransmitting an already transmitted message.", session_id=session_id)
                     session.reset_session()
                     session.state = IRS_State.NEW
 
             # Normal case when receiving a SESSION_OPEN for the first time
             else:
-                print("First-time reception of SESSION_OPEN frame.")
+                self.logger.info("First-time reception of SESSION_OPEN frame.", session_id=session_id)
                 if self.ctx.state_manager.check_if_running_arq_session():
                     self.logger.warning("DISCARDING SESSION OPEN because of ongoing ARQ session ", frame=frame)
                     return
@@ -73,7 +71,7 @@ class ARQFrameHandler(frame_handler.FrameHandler):
             FR.ARQ_BURST_FRAME.value,
             FR.ARQ_STOP.value,
         ]:
-            print("Received ARQ frame of type: INFO, BURST, or STOP.")
+            self.logger.debug("Received ARQ frame of type: INFO, BURST, or STOP.", session_id=session_id)
             session = self.ctx.state_manager.get_arq_irs_session(session_id)
 
         elif frame["frame_type_int"] in [
@@ -82,7 +80,7 @@ class ARQFrameHandler(frame_handler.FrameHandler):
             FR.ARQ_BURST_ACK.value,
             FR.ARQ_STOP_ACK.value,
         ]:
-            print("Received ARQ ACK frame of type: OPEN_ACK, INFO_ACK, BURST_ACK, or STOP_ACK.")
+            self.logger.debug("Received ARQ ACK frame", session_id=session_id)
             session = self.ctx.state_manager.get_arq_iss_session(session_id)
 
         else:

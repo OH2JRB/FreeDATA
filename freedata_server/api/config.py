@@ -7,7 +7,7 @@ from freedata_server import api_validations as validations
 from freedata_server import callsign_blacklist
 from freedata_server import frequency_list
 from freedata_server.context import AppContext, get_ctx
-from freedata_server.log_handler import set_temp_logging
+from freedata_server.log_handler import set_debug_logging, set_temp_logging
 from freedata_server.message_p2p import common_key_changed, encryption_log, EXPLORER_SETTINGS
 from freedata_server.message_system_db_station import DatabaseManagerStations
 
@@ -17,6 +17,7 @@ modem_log = structlog.get_logger("Modem")
 # settings the server applies while it runs: changing them does not restart the modem
 NO_RESTART_SETTINGS = {
     ("STATION", "enable_log_to_temp"),
+    ("STATION", "enable_debug_log"),
     # read at every received CQ (CQFrameHandler.should_respond)
     ("STATION", "respond_to_cq"),
 }
@@ -235,6 +236,12 @@ async def post_config(
     fsk_is_on = bool(updated.get("MODEM", {}).get("enable_fsk"))
     if fsk_is_on != fsk_was_on:
         modem_log.info("[MODEM] FSK modes " + ("enabled" if fsk_is_on else "disabled"))
+
+    # debug lines in the logs, switched at once
+    debug_was_on = bool(old_cfg.get("STATION", {}).get("enable_debug_log"))
+    debug_is_on = bool(updated.get("STATION", {}).get("enable_debug_log"))
+    if debug_is_on != debug_was_on:
+        set_debug_logging(debug_is_on)
 
     # the temp-directory log file, switched at once
     log_was_on = bool(old_cfg.get("STATION", {}).get("enable_log_to_temp"))

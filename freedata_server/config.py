@@ -61,6 +61,8 @@ class CONFIG:
             # also log into a file in the temp directory (log_handler.set_temp_logging);
             # --log-to-temp or FREEDATA_LOG_TO_TEMP turn it on and store it here
             "enable_log_to_temp": bool,
+            # record debug lines in the logs (log_handler.set_debug_logging)
+            "enable_debug_log": bool,
         },
         "AUDIO": {
             "input_device": str,

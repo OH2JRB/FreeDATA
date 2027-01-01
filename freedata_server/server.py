@@ -13,7 +13,9 @@ from fastapi.staticfiles import StaticFiles
 from freedata_server.log_handler import (
     enable_crash_log,
     log_to_temp_requested,
+    set_debug_logging,
     setup_logging,
+    station_switch_in_config,
     temp_log_filename,
     temp_log_in_config,
 )
@@ -83,6 +85,8 @@ log_file = os.path.join(config_dir, "freedata_server.log")
 temp_log_requested = log_to_temp_requested(sys.argv[1:])
 temp_log_file = temp_log_filename() if temp_log_requested or temp_log_in_config(config_file) else ""
 logger = setup_logging(filename=log_file, level="INFO", temp_filename=temp_log_file)
+if station_switch_in_config(config_file, "enable_debug_log"):
+    set_debug_logging(True)
 enable_crash_log(log_file)
 logger.info("Using config", file=config_file, log_file=log_file)
 

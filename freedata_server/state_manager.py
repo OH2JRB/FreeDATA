@@ -1,10 +1,13 @@
 import time
 import threading
 import numpy as np
+import structlog
 
 from freedata_server import limits
 from freedata_server.bandplan import on_amateur_band
 from freedata_server.log_handler import temp_log_path
+
+log = structlog.get_logger("State Manager")
 
 
 class StateManager:
@@ -427,7 +430,7 @@ class StateManager:
         for session_id in list(sessions):
             # do a session cleanup of outdated sessions before
             if sessions[session_id].is_session_outdated():
-                print(f"session cleanup.....{session_id}")
+                log.info("[State Manager] Removing outdated ARQ session", session_id=session_id)
                 if irs:
                     self.remove_arq_irs_session(session_id)
                 else:
@@ -439,7 +442,7 @@ class StateManager:
                 "ABORTED",
                 "FAILED",
             ]:
-                print(f"[State Manager] running session...[{session_id}]")
+                log.debug("[State Manager] ARQ session running", session_id=session_id)
                 return True
         return False
 
@@ -673,7 +676,7 @@ class StateManager:
         """
         self.remove_closed_p2p_sessions()
         if session.session_id in self.p2p_connection_sessions:
-            print("session already registered...", session.session_id)
+            log.warning("[State Manager] P2P session already registered", session_id=session.session_id)
             return False
         self.p2p_connection_sessions[session.session_id] = session
         return True
@@ -725,8 +728,8 @@ class StateManager:
                 return self.p2p_connection_sessions[session_id].destination
 
             # If not found in either session dictionary
-            print(f"Session ID {session_id} not found in ISS or IRS sessions")
+            log.debug("[State Manager] Session not found", session_id=session_id)
             return None
         except KeyError:
-            print(f"Error retrieving session ID {session_id}")
+            log.warning("[State Manager] Error retrieving session", session_id=session_id)
             return None

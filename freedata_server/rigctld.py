@@ -753,7 +753,7 @@ class radio:
         """
         try:
             vfo_response = self.send_command(r"\dump_caps")
-            print(vfo_response)
+            self.log.debug("[RIGCTLD] dump_caps", response=vfo_response)
 
         except Exception as e:
             self.log.warning(f"Error getting dump_caps: {e}")
@@ -962,7 +962,7 @@ class radio:
         binary_name = "rigctld"
         binary_paths = helpers.find_binary_paths(binary_name, search_system_wide=True)
         additional_args = self.format_rigctld_args()
-        print(binary_paths)
+        self.log.debug("[RIGCTLD] rigctld found", paths=binary_paths)
         if binary_paths:
             for binary_path in binary_paths:
                 try:
@@ -1056,6 +1056,6 @@ class radio:
             args += ["-t", str(config_rigctld["port"])]
 
         args += custom
-        print("Hamlib args ==>" + str(args))
+        self.log.info("[RIGCTLD] Hamlib args", args=args)
 
         return args

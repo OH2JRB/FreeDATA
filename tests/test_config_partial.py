@@ -177,6 +177,19 @@ class TestTempLogSwitch(unittest.TestCase):
         self.assertEqual(self.ctx.modem_service.get_nowait(), "restart")
 
 
+class TestDebugLogSwitch(unittest.TestCase):
+    """STATION.enable_debug_log applies at once, without a modem restart."""
+
+    setUp = TestTempLogSwitch.setUp
+
+    def test_debug_switch(self):
+        with mock.patch("freedata_server.api.config.set_debug_logging") as switch:
+            asyncio.run(post_config({"STATION": {"enable_debug_log": True}}, self.ctx))
+            asyncio.run(post_config({"STATION": {"enable_debug_log": False}}, self.ctx))
+        self.assertEqual([c.args for c in switch.call_args_list], [(True,), (False,)])
+        self.assertTrue(self.ctx.modem_service.empty())
+
+
 class TestEventShape(unittest.TestCase):
     def test_config_changed_event(self):
         from freedata_server.event_manager import EventManager

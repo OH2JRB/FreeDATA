@@ -35,7 +35,7 @@ The environment variable `FREEDATA_CONFIG` names another file instead. The messa
   inside a JSON string; the server writes them as `#` / `%`.
 - **Changes from the GUI or `POST /config/`:** only the settings sent are changed; they are merged into
   the stored config, checked (`STATION.mycall` and `STATION.mygrid` must be valid) and written. A change
-  outside the `GUI` section restarts the modem, except `STATION.enable_log_to_temp` and
+  outside the `GUI` section restarts the modem, except `STATION.enable_log_to_temp`, `STATION.enable_debug_log` and
   `STATION.respond_to_cq`, which apply at once (see [api.md](api.md)). Open GUI tabs get a
   `config changed` event and show the new values.
 - **Editing the file by hand:** stop the server first. The running server keeps its own copy and writes
@@ -64,6 +64,7 @@ The environment variable `FREEDATA_CONFIG` names another file instead. The messa
 | `enable_callsign_blacklist` | bool | `False` | Ignore requests from the call signs in `callsign_blacklist`. *Enable callsign blacklist* |
 | `callsign_blacklist` | list | `[]` | Call signs to ignore (the GUI edits them one per line). Each entry is a regular expression that must match the whole call sign; case does not matter. An entry without SSID covers every SSID (`OH2JRB` blocks OH2JRB-12), one with an SSID only that call (`OH2JRB-1` does not block OH2JRB-12); `OH2JRB-1[0-5]` or `DL.*` block several. `POST /config/` refuses an entry that is not a valid regular expression; one put in the file by hand is compared as plain text. See [callsign_blacklist.py](../callsign_blacklist.py). *Callsign blacklist* |
 | `enable_log_to_temp` | bool | `False` | Also write the log to `freedata_server_<date>_<time>.log` in the system temp folder, without colour codes. Starts and stops at once, no modem restart; `--log-to-temp` or `FREEDATA_LOG_TO_TEMP=1` at start turn it on and store it here. *Also log into a file in the temp directory* |
+| `enable_debug_log` | bool | `False` | Record debug lines too, on the console and in the log files; third-party libraries stay at INFO. Starts and stops at once, no modem restart. *Debug logging* |
 
 ## [AUDIO]
 

@@ -74,7 +74,7 @@ class radio:
         """
         if self.serial_connection and self.serial_connection.is_open:
             self.serial_connection.close()
-            print("Serial connection closed.")
+            self.log.info("Serial connection closed.")
         return True
 
     def get_frequency(self):

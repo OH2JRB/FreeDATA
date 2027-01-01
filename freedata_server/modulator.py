@@ -187,8 +187,7 @@ class Modulator:
         if mode in mode_transition:
             freedv = mode_transition[mode]
         else:
-            print("wrong mode.................")
-            print(mode)
+            self.log.warning("[MDM] Unknown TX mode", mode=mode)
             # return False
 
         # Open codec2 instance

@@ -15,6 +15,7 @@ iaru_region = 0
 enable_callsign_blacklist = False
 callsign_blacklist = []
 enable_log_to_temp = False
+enable_debug_log = False
 
 [AUDIO]
 input_device = 5a1c
