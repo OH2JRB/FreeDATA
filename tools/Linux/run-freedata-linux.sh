@@ -14,6 +14,10 @@
 # We expect the config.ini file to be at $HOME/.config/FreeDATA/config.ini
 # If it isn't found, we copy config.ini.example there
 #
+# 1.11: 01 Jan 2027
+#	Closing the terminal window (or SIGTERM) stops the server too; in its
+#	own session it kept running unseen. On exit, stop only the rigctld the
+#	server started, not the first one found
 # 1.10: 12 Nov 2026
 #	Start the server in its own session (setsid): Ctrl-C in the terminal
 #	reached the server and the rigctld it started directly, and the trap
@@ -65,11 +69,6 @@ then
 	sleep 7s
 fi
 
-# Check for an already running rigctld process
-# This was probably started by other means so we should leave this 
-# alone when we exit
-checkrigexist=`ps auxw | grep -i rigctld | grep -v grep`
-
 echo "*************************************************************************"
 echo "Running the FreeDATA server processes"
 echo "*************************************************************************"
@@ -109,6 +108,9 @@ echo "Process ID of FreeDATA server is" $serverpid
 
 # Function to handle Ctrl-C
 function ctrl_c() {
+    # A closing terminal can send more than one of these: finish the first
+    trap '' SIGHUP SIGTERM
+
     echo "*************************************************************************"
     echo "Stopping the server processes"
     echo "*************************************************************************"
@@ -117,19 +119,13 @@ function ctrl_c() {
     # Give time for the server to clean up rigctld if needed
     sleep 5s
 
-    # If rigctld was already running before starting FreeDATA, leave it alone
-    # otherwise we should clean it up
-    if [ -z "$checkrigexist" ]; then
-        # rigctld was started by FreeDATA and should have stopped when the
-        # server exited.  If it didn't, stop it now.
-        checkrigctld=$(ps auxw | grep -i rigctld | grep -v grep)
-        if [ ! -z "$checkrigctld" ]; then
-            echo "*************************************************************************"
-            echo "Stopping rigctld"
-            echo "*************************************************************************"
-            rigpid=$(echo $checkrigctld | awk '{print $2}')
-            kill $rigpid
-        fi
+    # The server stops the rigctld it started when it exits. If that one is
+    # still there, stop it; any other rigctld is left alone
+    if [ -n "$rigpid" ] && ps -p $rigpid -o comm= | grep -q rigctld; then
+        echo "*************************************************************************"
+        echo "Stopping rigctld"
+        echo "*************************************************************************"
+        kill $rigpid
     fi
 
     # Check to make sure the server stopped, and terminate if needed
@@ -149,12 +145,15 @@ function ctrl_c() {
 }
 
 
-# Trap Ctrl-C (SIGINT) and call the ctrl_c function
-trap ctrl_c SIGINT
+# Ctrl-C (SIGINT), a closing terminal (SIGHUP) and SIGTERM call ctrl_c
+trap ctrl_c SIGINT SIGHUP SIGTERM
 
-# Wait indefinitely for Ctrl-C
+# Wait indefinitely for Ctrl-C, noting which rigctld is the server's own
+rigpid=""
 echo "Server started with PID $serverpid. Press Ctrl-C to stop."
 while true; do
+    child=$(pgrep -P $serverpid -x rigctld | head -n 1)
+    if [ -n "$child" ]; then rigpid=$child; fi
     sleep 1
 done
 

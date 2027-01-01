@@ -114,11 +114,15 @@ file) or threads that hung at shutdown.
   in a terminal reaches the server twice when a launcher forwards it too (`run-freedata-linux.sh`'s
   trap), as on the air on 2026-11-12 (tests S1 and S2). A Ctrl-C pressed again later still forces
   the exit. `run-freedata-linux.sh` also starts the server with `setsid`, so the terminal's Ctrl-C
-  reaches only the script, and the bundled rigctld is not killed before FreeDATA can release PTT.
+  reaches only the script. The script also calls its trap when the terminal closes (SIGHUP) or on
+  SIGTERM, and on exit stops only the rigctld the server started.
+- rigctld is started in its own session (`helpers.kill_and_execute()`, POSIX), so a Ctrl-C or a
+  closing terminal does not kill it before FreeDATA can release PTT through it.
 - Before `Server.run()`, `stop_signals_raise_keyboard_interrupt()` makes SIGTERM (and SIGBREAK on
   Windows) raise `KeyboardInterrupt` like SIGINT. After its shutdown uvicorn restores the previous
   handlers and raises the stop signal again; `main()` catches the `KeyboardInterrupt`, so Ctrl+C
   ends with exit code 0 instead of a traceback or the abrupt default SIGTERM/SIGBREAK exit.
+  It also takes SIGHUP (the terminal closed) as SIGTERM, unless SIGHUP is ignored (`nohup`).
 - After `Server.run()` returns, `exit_if_threads_hang(timeout=3.0)`
   ([shutdown_guard.py](../shutdown_guard.py)) joins the live non-daemon threads other than the
   main thread, 3 s in total. If none is left, `main()` returns and the process exits normally:

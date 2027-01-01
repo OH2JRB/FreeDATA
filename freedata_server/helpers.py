@@ -940,7 +940,10 @@ def kill_and_execute(binary_path, additional_args=None):
 
     # Execute the binary with additional arguments non-blocking
     command = [binary_path] + (additional_args if additional_args else [])
-    return subprocess.Popen(command)
+    # In its own session (POSIX; ignored on Windows): a Ctrl-C or a closing
+    # terminal signals the whole process group, and rigctld would be gone before
+    # FreeDATA has released PTT through it. stop_service() kills it.
+    return subprocess.Popen(command, start_new_session=True)
 
 
 def kill_process(proc):

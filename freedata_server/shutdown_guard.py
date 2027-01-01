@@ -56,6 +56,11 @@ def _raise_keyboard_interrupt(signum, frame):
     raise KeyboardInterrupt
 
 
+def _hang_up_as_sigterm(signum, frame):
+    # raise SIGTERM instead: uvicorn handles that one while it is serving
+    signal.raise_signal(signal.SIGTERM)
+
+
 def stop_signals_raise_keyboard_interrupt():
     """Lets SIGTERM (and SIGBREAK on Windows) raise KeyboardInterrupt, as
     SIGINT does.
@@ -63,10 +68,15 @@ def stop_signals_raise_keyboard_interrupt():
     After its own shutdown uvicorn restores the handlers it found and raises
     the stop signal again. With the default handlers SIGTERM and SIGBREAK
     would end the process at once, without atexit handlers or log flushing.
+
+    SIGHUP (the terminal closed) is taken as SIGTERM, so that PTT is released;
+    it stays ignored where it was ignored (nohup).
     """
     for name in ("SIGTERM", "SIGBREAK"):
         if hasattr(signal, name):
             signal.signal(getattr(signal, name), _raise_keyboard_interrupt)
+    if hasattr(signal, "SIGHUP") and signal.getsignal(signal.SIGHUP) != signal.SIG_IGN:
+        signal.signal(signal.SIGHUP, _hang_up_as_sigterm)
 
 
 def stuck_threads(timeout=3.0):
