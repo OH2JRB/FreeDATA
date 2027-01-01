@@ -34,6 +34,11 @@ def get_sounddevice():
     global _sounddevice, _last_error
     with _lock:
         if _sounddevice is None:
+            # PortAudio can crash the process while it starts: if the log ends
+            # here, that is where. Not repeated while loading keeps failing.
+            first_try = _last_error is None
+            if first_try:
+                log.info("[AUD] Loading audio (PortAudio)")
             try:
                 import sounddevice
             except Exception as e:  # OSError (no library) or sounddevice.PortAudioError
@@ -43,6 +48,7 @@ def get_sounddevice():
                 raise AudioUnavailableError(f"Audio not available: {e}") from e
             _sounddevice = sounddevice
             _last_error = None
+            log.info("[AUD] Audio loaded")
         return _sounddevice
 
 

@@ -24,6 +24,7 @@ assert audio.get_audio_devices() == ([], []), "no devices without audio"
 assert audio.test_audio_devices("abcd", "abcd") == [False, False]
 assert audio.get_device_index_from_crc("abcd", True) is None
 assert audio_backend.last_error() is not None
+assert os.path.isfile(os.path.join(os.path.dirname(os.environ["FREEDATA_CONFIG"]), "freedata_crash.log"))
 try:
     audio_backend.get_sounddevice()
     raise AssertionError("expected AudioUnavailableError")

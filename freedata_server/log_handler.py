@@ -1,6 +1,7 @@
 import argparse
 import configparser
 import datetime
+import faulthandler
 import logging
 import logging.config
 import os
@@ -43,6 +44,37 @@ def log_message(logger, message: str, is_warning: bool = False) -> None:
         logger.warn(message)
     else:
         logger.warn(message, exc_info=True)
+
+
+# a crash in native code (audio, codec2, a driver) ends the process before
+# Python can log anything: faulthandler writes the signal and the Python stacks
+CRASH_LOG_NAME = "freedata_crash.log"
+CRASH_LOG_MAX_BYTES = 1024 * 1024
+_crash_file = None
+
+
+def enable_crash_log(log_file: str) -> str:
+    """
+    Write native crashes to CRASH_LOG_NAME next to log_file. Each start adds a
+    line with its time, so a crash can be matched to the server log.
+    Returns the path, "" if the file cannot be opened.
+    """
+    global _crash_file
+    path = os.path.join(os.path.dirname(os.path.abspath(log_file)), CRASH_LOG_NAME)
+    try:
+        too_big = os.path.exists(path) and os.path.getsize(path) > CRASH_LOG_MAX_BYTES
+        crash_file = open(path, "w" if too_big else "a", encoding="utf-8")  # stays open
+        now = datetime.datetime.now(datetime.timezone.utc)
+        crash_file.write(f"--- started {now:%Y-%m-%dT%H:%M:%SZ}, pid {os.getpid()}\n")
+        crash_file.flush()
+        faulthandler.enable(file=crash_file, all_threads=True)
+    except (OSError, ValueError, RuntimeError) as e:
+        structlog.get_logger().warning("Crash log not available", path=path, error=str(e))
+        return ""
+    if _crash_file is not None:
+        _crash_file.close()
+    _crash_file = crash_file
+    return path
 
 
 def temp_log_filename(now: datetime.datetime | None = None) -> str:
