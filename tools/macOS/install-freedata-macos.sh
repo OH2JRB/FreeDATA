@@ -23,6 +23,11 @@
 #
 #
 # Changelog:
+# 2.10:	1 Jan 2027
+#	A failed or interrupted run puts the previous installation back. Before,
+#	the next run deleted it (FreeDATA.old) and kept the broken one instead.
+#	Stop when Hamlib, a Python package or the GUI does not install
+#
 # 2.9:	29 Dec 2026
 #	Accept macOS 26 (not yet tried there)
 #
@@ -313,14 +318,71 @@ fi
 
 
 
+#
+# A failed or interrupted run must leave the previous installation usable. The
+# new one is built under the same names (a virtual environment and the Hamlib
+# prefix cannot be renamed afterwards), so the old one waits in <name>.old and
+# goes back if this script ends before the new one is complete.
+installdir=`pwd`
+installing=""
+hamlib_building=""
+
+# put <name>.old back in place of what this run left under <name>
+restore_dir() {
+	if [ -d "$1.old" ];
+	then
+		rm -rf "$1" && mv "$1.old" "$1" && echo "Restored the previous $1"
+	fi
+}
+
+restore_previous() {
+	trap '' INT TERM HUP
+	cd "$installdir" || return
+	if [ -n "$hamlib_building" ];
+	then
+		restore_dir FreeDATA-hamlib
+	fi
+	if [ -n "$installing" ];
+	then
+		restore_dir FreeDATA
+		restore_dir FreeDATA-venv
+	fi
+}
+trap restore_previous EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# $1: "" for the current installation, .old for the previous one
+install_complete() {
+	[ -x "FreeDATA-venv$1/bin/python" ] &&
+	[ -d "FreeDATA$1/freedata_gui/dist" ] &&
+	compgen -G "FreeDATA$1/freedata_server/lib/codec2/build_macos/src/libcodec2*.dylib" > /dev/null
+}
+
+# A run that was killed without restoring (power loss) leaves an incomplete
+# install in place and the working one in .old: set the incomplete one aside
+# and take the working one back, before .old is replaced below
+if [ -d "FreeDATA.old" ] && install_complete .old && ! install_complete "";
+then
+	echo "The current installation is incomplete, going back to the previous one"
+	for dir in FreeDATA FreeDATA-venv
+	do
+		if [ -d "$dir" ];
+		then
+			rm -rf "$dir.failed" && mv "$dir" "$dir.failed" || exit 1
+		fi
+		mv "$dir.old" "$dir" || exit 1
+	done
+fi
+if [ ! -f "FreeDATA-hamlib/bin/rigctl" ] && [ -f "FreeDATA-hamlib.old/bin/rigctl" ];
+then
+	rm -rf FreeDATA-hamlib && mv FreeDATA-hamlib.old FreeDATA-hamlib || exit 1
+fi
+
 echo "*************************************************************************"
 echo "Checking for hamlib 4.7.2 in FreeDATA-hamlib"
 echo "*************************************************************************"
-
-if [ -d "FreeDATA-hamlib.old" ];
-then
-	rm -rf FreeDATA-hamlib.old
-fi
 
 if [ -d "FreeDATA-hamlib" ];
 then
@@ -329,17 +391,18 @@ then
 		checkhamlibver=`./FreeDATA-hamlib/bin/rigctl --version | cut -f3 -d" "`
 		if [ "$checkhamlibver" != "4.7.2" ];
 		then
-			mv FreeDATA-hamlib FreeDATA-hamlib.old
+			rm -rf FreeDATA-hamlib.old && mv FreeDATA-hamlib FreeDATA-hamlib.old || exit 1
 		else
 			echo "Hamlib 4.7.2 found, no installation needed."
 		fi
 	else
-		mv FreeDATA-hamlib FreeDATA-hamlib.old
+		rm -rf FreeDATA-hamlib.old && mv FreeDATA-hamlib FreeDATA-hamlib.old || exit 1
 	fi
 fi
 
 if [ ! -d "FreeDATA-hamlib" ];
 then
+	hamlib_building=1
 	echo "Installing hamlib 4.7.2 into FreeDATA-hamlib"
 	curdir=`pwd`
 	wget https://github.com/Hamlib/Hamlib/releases/download/4.7.2/hamlib-4.7.2.tar.gz
@@ -365,9 +428,9 @@ then
 		#///////////////////////////////////////////////////////////////////////////////
 		# make sure the Libraries and Includes where found, no need for libusb
 		#
-		./configure --prefix=$curdir/FreeDATA-hamlib CPPFLAGS="-I/opt/local/include" LDFLAGS="-L/opt/local/lib/" --without-libusb
-		make -j $ncpu
-		make install
+		./configure --prefix=$curdir/FreeDATA-hamlib CPPFLAGS="-I/opt/local/include" LDFLAGS="-L/opt/local/lib/" --without-libusb &&
+		make -j $ncpu &&
+		make install || { echo "Something went wrong.  hamlib-4.7.2 did not build."; exit 1; }
 		cd ..
 	else
 		echo "Something went wrong.  hamlib-4.7.2 directory not found."
@@ -378,6 +441,7 @@ then
 		echo "Something went wrong." $curdir"/FreeDATA.hamlib/bin/rigctl not found."
                 exit 1
 	else
+		hamlib_building=""
 		echo "Cleaning up files from hamlib build."
 		rm -f hamlib-4.7.2.tar.gz
 		rm -rf hamlib-4.7.2
@@ -388,21 +452,15 @@ fi
 echo "*************************************************************************"
 echo "Checking for old FreeDATA directories"
 echo "*************************************************************************"
-if [ -d "FreeDATA.old" ];
-then
-	rm -rf FreeDATA.old
-fi
-if [ -d "FreeDATA-venv.old" ];
-then
-	rm -rf FreeDATA-venv.old
-fi
+# .old is replaced only by an installation that is there to take its place
+installing=1
 if [ -d "FreeDATA" ];
 then
-	mv FreeDATA FreeDATA.old
+	rm -rf FreeDATA.old && mv FreeDATA FreeDATA.old || exit 1
 fi
 if [ -d "FreeDATA-venv" ];
 then
-	mv FreeDATA-venv FreeDATA-venv.old
+	rm -rf FreeDATA-venv.old && mv FreeDATA-venv FreeDATA-venv.old || exit 1
 fi
 
 echo "*************************************************************************"
@@ -424,7 +482,7 @@ fi
 echo "*************************************************************************"
 echo "Updating pip and wheel"
 echo "*************************************************************************"
-pip3 install --upgrade pip wheel
+pip3 install --upgrade pip wheel || { echo "Something went wrong.  pip could not install the Python packages."; exit 1; }
 
 echo "*************************************************************************"
 echo "Downloading the FreeDATA software from the git repo"
@@ -460,11 +518,11 @@ echo "*************************************************************************"
 #	
 if [ $pkgmgr == "macports" ];
 then
-	CFLAGS="-I/opt/local/include" LDFLAGS="-L/opt/local/lib" pip3 install --upgrade -r requirements.txt
+	CFLAGS="-I/opt/local/include" LDFLAGS="-L/opt/local/lib" pip3 install --upgrade -r requirements.txt || { echo "Something went wrong.  pip could not install the Python packages."; exit 1; }
 fi
 if [ $pkgmgr == "homebrew" ];
 then
-	CFLAGS="-I/opt/homebrew/include" LDFLAGS="-L/opt/homebrew/lib" pip3 install --upgrade -r requirements.txt
+	CFLAGS="-I/opt/homebrew/include" LDFLAGS="-L/opt/homebrew/lib" pip3 install --upgrade -r requirements.txt || { echo "Something went wrong.  pip could not install the Python packages."; exit 1; }
 fi
 
 
@@ -525,8 +583,10 @@ echo "Building the FreeDATA GUI frontend"
 echo "*************************************************************************"
 cd ../../../..
 cd freedata_gui
-npm ci
-npm run build
+npm ci || { echo "Something went wrong.  npm ci failed."; exit 1; }
+npm run build || { echo "Something went wrong.  The GUI was not built."; exit 1; }
+# the new installation is complete, keep it
+installing=""
 
 # Return to the directory we started in
 cd ../..

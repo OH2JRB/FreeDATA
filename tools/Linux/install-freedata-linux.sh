@@ -46,6 +46,11 @@
 #
 #
 # Changelog:
+# 2.20:	1 Jan 2027
+#	A failed or interrupted run puts the previous installation back. Before,
+#	the next run deleted it (FreeDATA.old) and kept the broken one instead.
+#	Stop when Hamlib or the GUI does not build
+#
 # 2.19:	22 Dec 2026
 #	Install the GUI's packages exactly as package-lock.json lists them
 #	(npm ci)
@@ -329,14 +334,72 @@ else
 	exit 1
 fi
 
+#
+# A failed or interrupted run must leave the previous installation usable. The
+# new one is built under the same names (a virtual environment and the Hamlib
+# prefix cannot be renamed afterwards), so the old one waits in <name>.old and
+# goes back if this script ends before the new one is complete.
+installdir=`pwd`
+installing=""
+hamlib_building=""
+
+# put <name>.old back in place of what this run left under <name>
+restore_dir() {
+	if [ -d "$1.old" ];
+	then
+		rm -rf "$1" && mv "$1.old" "$1" && echo "Restored the previous $1"
+	fi
+}
+
+restore_previous() {
+	trap '' INT TERM HUP
+	cd "$installdir" || return
+	if [ -n "$hamlib_building" ];
+	then
+		restore_dir FreeDATA-hamlib
+	fi
+	if [ -n "$installing" ];
+	then
+		restore_dir FreeDATA
+		restore_dir FreeDATA-venv
+	fi
+}
+trap restore_previous EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# $1: "" for the current installation, .old for the previous one
+install_complete() {
+	[ -x "FreeDATA-venv$1/bin/python" ] &&
+	[ -d "FreeDATA$1/freedata_gui/dist" ] &&
+	compgen -G "FreeDATA$1/freedata_server/lib/codec2/build_linux/src/libcodec2.so*" > /dev/null &&
+	compgen -G "FreeDATA-venv$1/lib/python3*/site-packages/freedata_server" > /dev/null
+}
+
+# A run that was killed without restoring (power loss) leaves an incomplete
+# install in place and the working one in .old: set the incomplete one aside
+# and take the working one back, before .old is replaced below
+if [ -d "FreeDATA.old" ] && install_complete .old && ! install_complete "";
+then
+	echo "The current installation is incomplete, going back to the previous one"
+	for dir in FreeDATA FreeDATA-venv
+	do
+		if [ -d "$dir" ];
+		then
+			rm -rf "$dir.failed" && mv "$dir" "$dir.failed" || exit 1
+		fi
+		mv "$dir.old" "$dir" || exit 1
+	done
+fi
+if [ ! -f "FreeDATA-hamlib/bin/rigctl" ] && [ -f "FreeDATA-hamlib.old/bin/rigctl" ];
+then
+	rm -rf FreeDATA-hamlib && mv FreeDATA-hamlib.old FreeDATA-hamlib || exit 1
+fi
+
 echo "*************************************************************************"
 echo "Checking for hamlib" $hamlibver "FreeDATA-hamlib"
 echo "*************************************************************************"
-
-if [ -d "FreeDATA-hamlib.old" ];
-then
-	rm -rf FreeDATA-hamlib.old
-fi
 
 if [ -d "FreeDATA-hamlib" ];
 then
@@ -345,17 +408,18 @@ then
 		checkhamlibver=`./FreeDATA-hamlib/bin/rigctl --version | cut -f3 -d" "`
 		if [ "$checkhamlibver" != "$hamlibver" ];
 		then
-			mv FreeDATA-hamlib FreeDATA-hamlib.old
+			rm -rf FreeDATA-hamlib.old && mv FreeDATA-hamlib FreeDATA-hamlib.old || exit 1
 		else
 			echo "Hamlib" $hamlibver "found, no installation needed."
 		fi
 	else
-		mv FreeDATA-hamlib FreeDATA-hamlib.old
+		rm -rf FreeDATA-hamlib.old && mv FreeDATA-hamlib FreeDATA-hamlib.old || exit 1
 	fi
 fi
 
 if [ ! -d "FreeDATA-hamlib" ];
 then
+	hamlib_building=1
 	echo "Installing hamlib" $hamlibver "into FreeDATA-hamlib"
 	curdir=`pwd`
 	wget https://github.com/Hamlib/Hamlib/releases/download/$hamlibver/hamlib-$hamlibver.tar.gz
@@ -381,9 +445,9 @@ then
 	if [ -d "hamlib-$hamlibver" ];
 	then
 		cd hamlib-$hamlibver
-		./configure --prefix=$curdir/FreeDATA-hamlib
-		make
-		make install
+		./configure --prefix=$curdir/FreeDATA-hamlib &&
+		make &&
+		make install || { echo "Something went wrong.  hamlib-$hamlibver did not build."; exit 1; }
 		cd ..
 	else
 		echo "Something went wrong.  hamlib-"$hamlibver" directory not found."
@@ -394,6 +458,7 @@ then
 		echo "Something went wrong." $curdir"/FreeDATA.hamlib/bin/rigctl not found."
                 exit 1
 	else
+		hamlib_building=""
 		echo "Cleaning up files from hamlib build."
 		rm -f hamlib-$hamlibver.tar.gz
 		rm -rf hamlib-$hamlibver
@@ -403,21 +468,15 @@ fi
 echo "*************************************************************************"
 echo "Checking for old FreeDATA directories"
 echo "*************************************************************************"
-if [ -d "FreeDATA.old" ];
-then
-	rm -rf FreeDATA.old
-fi
-if [ -d "FreeDATA-venv.old" ];
-then
-	rm -rf FreeDATA-venv.old
-fi
+# .old is replaced only by an installation that is there to take its place
+installing=1
 if [ -d "FreeDATA" ];
 then
-	mv FreeDATA FreeDATA.old
+	rm -rf FreeDATA.old && mv FreeDATA FreeDATA.old || exit 1
 fi
 if [ -d "FreeDATA-venv" ];
 then
-	mv FreeDATA-venv FreeDATA-venv.old
+	rm -rf FreeDATA-venv.old && mv FreeDATA-venv FreeDATA-venv.old || exit 1
 fi
 
 echo "*************************************************************************"
@@ -526,8 +585,8 @@ echo "Building the FreeDATA GUI frontend"
 echo "*************************************************************************"
 cd ../../../..
 cd freedata_gui
-npm ci
-npm run build
+npm ci || { echo "Something went wrong.  npm ci failed."; exit 1; }
+npm run build || { echo "Something went wrong.  The GUI was not built."; exit 1; }
 
 # Install only now: pip copies freedata_server, with the codec2 library built
 # above under lib/, and the built GUI into the virtual environment, and the
@@ -538,6 +597,8 @@ echo "Installing FreeDATA and its Python requirements into the virtual environme
 echo "*************************************************************************"
 cd ..
 python -m pip install . || pip_failed
+# the new installation is complete, keep it
+installing=""
 
 # Return to the directory we started in
 cd ..
