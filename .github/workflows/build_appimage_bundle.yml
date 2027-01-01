@@ -81,6 +81,7 @@ jobs:
             --include-data-files=../THIRD-PARTY-LICENSES.txt=THIRD-PARTY-LICENSES.txt \
             --nofollow-import-to=sqlalchemy.dialects.mysql,sqlalchemy.dialects.mariadb,sqlalchemy.dialects.postgresql,sqlalchemy.dialects.oracle,sqlalchemy.dialects.mssql,sqlalchemy.testing \
             --include-module=sqlalchemy.dialects.sqlite \
+            --user-plugin=../tools/nuitka_plugin_bytecode.py \
             --standalone server.py \
             --output-filename=freedata-server
 
@@ -128,33 +129,43 @@ jobs:
 
       - name: Test AppImage
         env:
-          APPIMAGE_EXTRACT_AND_RUN: 1
           XDG_CONFIG_HOME: ${{ runner.temp }}/freedata-config
         run: |
           # runners have no sound server, so this also checks the server
-          # keeps running when PortAudio can't start
-          ./FreeDATA-x86_64.AppImage > appimage.log 2>&1 &
-          PID=$!
-          ok=0
-          for i in $(seq 1 60); do
-            if curl -fsS http://127.0.0.1:5000/ > /dev/null && curl -fsS http://127.0.0.1:5000/gui/ | grep -q "<title>"; then
-              ok=1
-              break
-            fi
-            sleep 1
+          # keeps running when PortAudio can't start, and stops cleanly.
+          # Run the extracted contents: AppRun execs the server, so the signal
+          # and the exit status are the server's own. Stopping a running
+          # AppImage would only stop its runtime.
+          ./FreeDATA-x86_64.AppImage --appimage-extract > /dev/null
+          # a crash on stop doesn't happen every time, so start three times,
+          # and let the server run a while before stopping it
+          for run in 1 2 3; do
+            squashfs-root/AppRun > appimage.log 2>&1 &
+            PID=$!
+            ok=0
+            for i in $(seq 1 60); do
+              if curl -fsS http://127.0.0.1:5000/ > /dev/null && curl -fsS http://127.0.0.1:5000/gui/ | grep -q "<title>"; then
+                ok=1
+                break
+              fi
+              sleep 1
+            done
+            sleep 20
+            running=yes
+            kill -0 $PID 2>/dev/null || running=no
+            kill $PID 2>/dev/null || true
+            status=0
+            wait $PID || status=$?
+            echo "run $run: server running before the stop: $running, exit status: $status"
+            cat appimage.log
+            # holds the signal and the Python stacks after a native crash
+            cat "$XDG_CONFIG_HOME/FreeDATA/freedata_crash.log" || true
+            grep "Band plan loaded" appimage.log
+            test -f "$XDG_CONFIG_HOME/FreeDATA/config.ini"
+            test $ok = 1
+            test $running = yes
+            test $status = 0
           done
-          running=yes
-          kill -0 $PID 2>/dev/null || running=no
-          kill $PID 2>/dev/null || true
-          status=0
-          wait $PID || status=$?
-          echo "server running before the stop: $running, exit status: $status"
-          cat appimage.log
-          # holds the signal and the Python stacks after a native crash
-          cat "$XDG_CONFIG_HOME/FreeDATA/freedata_crash.log" || true
-          grep "Band plan loaded" appimage.log
-          test -f "$XDG_CONFIG_HOME/FreeDATA/config.ini"
-          test $ok = 1
 
       - name: Upload artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
