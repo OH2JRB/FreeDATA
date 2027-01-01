@@ -287,7 +287,7 @@ runs these steps in order:
 | 1 | Store details | `self.details = {frame, snr, frequency_offset, freedv_inst, bytes_per_frame}` |
 | 2 | Resolve origin from session | If the frame has no `origin` but has `session_id`, `state_manager.get_dxcall_by_session_id()` is used |
 | 3 | Resolve origin from CRC | If there is still no `origin` but there is an `origin_crc`, `DatabaseManager.get_callsign_by_checksum()` is used |
-| 4 | Location update | Calls `update_station_location` only if the frame has a `location` key with `gridsquare`. No frame template has a `location` field, so this branch never runs |
+| 4 | Received locator | Takes the frame's own `gridsquare` if it is a valid locator, before step 5 fills in a stored one. Once step 6 has passed, `update_station_location` saves it for the origin |
 | 5 | Gridsquare fill-in | If `origin` is known, looks up the station in `DatabaseManagerStations`. If the frame has no `gridsquare`, it uses the stored one or `"------"` |
 | 6 | Blacklist | If `STATION.enable_callsign_blacklist` is set: blocked when an entry of `callsign_blacklist`, a case-insensitive regular expression, matches the whole origin or the origin without its SSID (`callsign_blacklist.matching_entry`). A frame whose origin is not known (only an `origin_crc` this station has not heard) is compared by CRC-24 with the entries that are plain call signs (without SSID: SSIDs 0-15). A blocked frame returns `False` and processing stops |
 | 7 | `log()` | `"[Frame Handler] Handling frame <type>"` |

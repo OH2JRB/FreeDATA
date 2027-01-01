@@ -124,7 +124,8 @@ def validate_message_attachment(attachment):
         if len(attachment[field]) < 1 and field not in ["type"]:
             raise ValueError(f"Attachment has empty '{field}'")
     try:
-        base64.b64decode(attachment["data"], validate=True)
+        # line breaks are fine: the base64 command wraps its output
+        base64.b64decode("".join(attachment["data"].split()), validate=True)
     except ValueError as e:
         raise ValueError("Attachment 'data' must be base64") from e
 
