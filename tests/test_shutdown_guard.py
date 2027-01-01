@@ -53,6 +53,28 @@ class TestShutdownGuard(unittest.TestCase):
         with self.assertRaises(KeyboardInterrupt):
             signal.raise_signal(signal.SIGTERM)
 
+    def restore_stop_signals(self):
+        for name in ("SIGTERM", "SIGBREAK", "SIGHUP"):
+            if hasattr(signal, name):
+                number = getattr(signal, name)
+                self.addCleanup(signal.signal, number, signal.getsignal(number))
+
+    @unittest.skipUnless(hasattr(signal, "SIGHUP"), "POSIX only")
+    def test_closing_the_terminal_stops_like_sigterm(self):
+        self.restore_stop_signals()
+        signal.signal(signal.SIGHUP, signal.SIG_DFL)
+        shutdown_guard.stop_signals_raise_keyboard_interrupt()
+        with self.assertRaises(KeyboardInterrupt):
+            signal.raise_signal(signal.SIGHUP)
+
+    @unittest.skipUnless(hasattr(signal, "SIGHUP"), "POSIX only")
+    def test_ignored_sighup_stays_ignored(self):
+        """nohup: the server must survive the terminal."""
+        self.restore_stop_signals()
+        signal.signal(signal.SIGHUP, signal.SIG_IGN)
+        shutdown_guard.stop_signals_raise_keyboard_interrupt()
+        self.assertEqual(signal.getsignal(signal.SIGHUP), signal.SIG_IGN)
+
 
 class TestRepeatedCtrlC(unittest.TestCase):
     """One Ctrl-C reaches the server twice (the terminal's process group and
