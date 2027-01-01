@@ -427,6 +427,7 @@ Defined in `CONFIG.config_types`; example values from [config.ini.example](../co
 | | `enable_callsign_blacklist` | bool | `False` |
 | | `callsign_blacklist` | list | `[]` - case-insensitive regular expressions ([callsign_blacklist.py](../callsign_blacklist.py)) |
 | | `enable_log_to_temp` | bool | `False` |
+| | `enable_debug_log` | bool | `False` |
 | AUDIO | `input_device` | str | `5a1c` |
 | | `output_device` | str | `bd6c` |
 | | `rx_audio_level` | int | `0` |
@@ -526,7 +527,7 @@ Unknown keys log `[CFG] key error ...` and return `None`.
   re-reads, sets `ctx.config`, returns the dict or `False`).
 - Runtime application: the config API route (`api/config.py`) merges the sent settings into the
   stored config, writes it and, unless only the `GUI` section or `NO_RESTART_SETTINGS`
-  (`STATION.enable_log_to_temp`, `respond_to_cq`) changed, puts `"restart"` into `ctx.modem_service`. The service manager's restart handler stops modem, radio
+  (`STATION.enable_log_to_temp`, `enable_debug_log`, `respond_to_cq`) changed, puts `"restart"` into `ctx.modem_service`. The service manager's restart handler stops modem, radio
   manager and socket interface, calls `config_manager.read()`, and starts them again. Components
   that read `ctx.config_manager.config[...]` on each use (scheduler jobs, explorer, loggers) see the
   new values immediately after the write.
@@ -589,6 +590,10 @@ Most jobs catch exceptions and `print()` them.
   given, a `RotatingFileHandler` (10 MB, 10 backups) with a plain renderer.
 - structlog configured with log level, positional-argument formatting, ISO timestamps, stack/exception
   rendering, stdlib `LoggerFactory`/`BoundLogger`, logger caching.
+- The level is INFO; `set_debug_logging()` (`STATION.enable_debug_log`, at start and on a config
+  change) lowers it to DEBUG, keeping the `QUIET_LOGGERS` libraries at INFO.
+- The output of rigctld is read by `helpers.log_process_output()` into the log, with repeated
+  lines counted and at most 120 lines a minute.
 - `temp_filename`, and later `set_temp_logging()`, add a plain file in the temp directory with control
   characters stripped (section 1.1).
 - Installs `sys.excepthook` that logs uncaught exceptions (except `KeyboardInterrupt`).

@@ -12,6 +12,7 @@ from freedata_server.audio_backend import AudioUnavailableError, get_sounddevice
 import time
 
 log = structlog.get_logger("audio")
+_fft_errors_logged = set()
 
 
 def get_audio_devices():
@@ -290,7 +291,7 @@ def set_audio_volume(datalist: np.ndarray, dB: float) -> np.ndarray:
     try:
         dB = float(dB)
     except ValueError as e:
-        print(f"[MDM] Changing audio volume failed with error: {e}")
+        log.warning("[MDM] Changing audio volume failed", e=e)
         dB = 0.0  # 0 dB means no change
 
     # Clip dB value to the range [-30, 20]
@@ -298,7 +299,7 @@ def set_audio_volume(datalist: np.ndarray, dB: float) -> np.ndarray:
 
     # Ensure datalist is an np.ndarray
     if not isinstance(datalist, np.ndarray):
-        print("[MDM] Invalid data type for datalist. Expected np.ndarray.")
+        log.warning("[MDM] Invalid data type for datalist, expected np.ndarray", type=type(datalist).__name__)
         return datalist
 
     # Convert dB to linear scale
@@ -540,7 +541,10 @@ def calculate_fft(data, fft_queue, states) -> None:
 
     except Exception as err:
         # Log any exceptions that occur during the FFT calculation
-        print(f"[MDM] calculate_fft: Exception: {err}")
+        # called for every audio block: log each error once, not to fill the log
+        if repr(err) not in _fft_errors_logged:
+            _fft_errors_logged.add(repr(err))
+            log.warning("[MDM] calculate_fft failed", e=repr(err))
 
 
 def terminate():

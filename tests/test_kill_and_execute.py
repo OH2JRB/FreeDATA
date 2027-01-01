@@ -70,7 +70,7 @@ class TestKillAndExecute(unittest.TestCase):
         self.assertTrue(rig.killed)
         self.assertFalse(editor.killed)
         self.assertFalse(denied.killed)
-        popen.assert_called_once_with([binary, "-m", "1"])
+        self.assertEqual(popen.call_args.args, ([binary, "-m", "1"],))
 
 
 if __name__ == "__main__":

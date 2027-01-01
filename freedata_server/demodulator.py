@@ -567,7 +567,7 @@ class Demodulator:
             self.MODE_DICT[codec2.FREEDV_MODE.data_fsk4_50.value]["decode"] = False
 
     def shutdown(self):
-        print("shutting down demodulators...")
+        self.log.info("[SHUTDOWN] shutting down demodulators...")
         self.shutdown_flag.set()
         for mode in self.MODE_DICT:
             self.MODE_DICT[mode]["decoding_thread"].join(3)

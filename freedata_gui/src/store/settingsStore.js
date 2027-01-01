@@ -77,6 +77,7 @@ const defaultConfig = {
       enable_callsign_blacklist: false,
       callsign_blacklist: [],
       enable_log_to_temp: false,
+      enable_debug_log: false,
     },
     MESSAGES: {
       enable_auto_repeat: false,

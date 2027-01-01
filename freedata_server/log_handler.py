@@ -101,14 +101,39 @@ _temp_handler: logging.FileHandler | None = None
 
 
 def temp_log_in_config(config_file: str) -> bool:
-    """STATION.enable_log_to_temp of a config file, read before the config
-    manager exists (logging starts first); False if it cannot be read."""
+    """STATION.enable_log_to_temp of a config file, see station_switch_in_config."""
+    return station_switch_in_config(config_file, "enable_log_to_temp")
+
+
+def station_switch_in_config(config_file: str, key: str) -> bool:
+    """A STATION switch of a config file, read before the config manager
+    exists (logging starts first); False if it cannot be read."""
     parser = configparser.ConfigParser(inline_comment_prefixes="#", allow_no_value=True)
     try:
         parser.read(config_file)
-        return parser.getboolean("STATION", "enable_log_to_temp", fallback=False)
+        return parser.getboolean("STATION", key, fallback=False)
     except (configparser.Error, ValueError, OSError):
         return False
+
+
+# libraries whose debug lines would drown FreeDATA's own (python_multipart logs
+# every form field it parses)
+QUIET_LOGGERS = ("asyncio", "multipart", "python_multipart", "urllib3", "websockets", "PIL")
+
+
+def set_debug_logging(enabled: bool) -> None:
+    """
+    Record debug lines too (STATION.enable_debug_log), or from INFO up, on the
+    console and in all log files, while the server runs.
+    """
+    level = logging.DEBUG if enabled else logging.INFO
+    root = logging.getLogger()
+    root.setLevel(level)
+    for handler in root.handlers:
+        handler.setLevel(level)
+    for name in QUIET_LOGGERS:
+        logging.getLogger(name).setLevel(logging.INFO)
+    structlog.get_logger("Logging").info("Debug logging " + ("on" if enabled else "off"))
 
 
 def setup_logging(filename: str = "", level: str = "DEBUG", temp_filename: str = ""):

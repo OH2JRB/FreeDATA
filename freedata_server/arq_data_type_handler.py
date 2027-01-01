@@ -592,7 +592,7 @@ class ARQDataTypeHandler:
         compressed_data = compressor.compress(data) + compressor.flush()
 
         self.log(f"Preparing zlib compressed P2P_CONNECTION data: {len(data)} Bytes >>> {len(compressed_data)} Bytes")
-        print(self.ctx.state_manager.p2p_connection_sessions)
+        self.logger.debug("P2P connection sessions", sessions=self.ctx.state_manager.p2p_connection_sessions)
         return compressed_data
 
     def get_p2p_connection_sessions(self, session_id=None):
