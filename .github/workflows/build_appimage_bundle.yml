@@ -143,8 +143,15 @@ jobs:
             fi
             sleep 1
           done
-          kill $PID || true
+          running=yes
+          kill -0 $PID 2>/dev/null || running=no
+          kill $PID 2>/dev/null || true
+          status=0
+          wait $PID || status=$?
+          echo "server running before the stop: $running, exit status: $status"
           cat appimage.log
+          # holds the signal and the Python stacks after a native crash
+          cat "$XDG_CONFIG_HOME/FreeDATA/freedata_crash.log" || true
           grep "Band plan loaded" appimage.log
           test -f "$XDG_CONFIG_HOME/FreeDATA/config.ini"
           test $ok = 1

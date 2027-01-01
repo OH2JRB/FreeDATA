@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from freedata_server.log_handler import (
+    enable_crash_log,
     log_to_temp_requested,
     setup_logging,
     temp_log_filename,
@@ -82,6 +83,7 @@ log_file = os.path.join(config_dir, "freedata_server.log")
 temp_log_requested = log_to_temp_requested(sys.argv[1:])
 temp_log_file = temp_log_filename() if temp_log_requested or temp_log_in_config(config_file) else ""
 logger = setup_logging(filename=log_file, level="INFO", temp_filename=temp_log_file)
+enable_crash_log(log_file)
 logger.info("Using config", file=config_file, log_file=log_file)
 
 # --- AppContext startup ---

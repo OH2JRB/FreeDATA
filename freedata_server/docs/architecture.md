@@ -48,6 +48,9 @@ file) or threads that hung at shutdown.
      is missing or an `OSError` occurs, the process exits with code 1.
 2. **Logging** - `setup_logging(filename=<config dir>/freedata_server.log, level="INFO", temp_filename=...)`
    ([log_handler.py](../log_handler.py)). The log file always lives next to the config file.
+   `enable_crash_log()` then turns on Python's `faulthandler` into `freedata_crash.log` in the same
+   directory: after a crash in native code it holds the signal and the Python stacks. Each start
+   adds one line with its time; the file is emptied at a start once it is over 1 MB.
    A second log file, `<temp dir>/freedata_server_<YYYYMMDD_HHMMSS>.log` (plain text, no colour
    codes), is written when `--log-to-temp` is given, `FREEDATA_LOG_TO_TEMP` is 1/true/yes/on, or
    `STATION.enable_log_to_temp` is on in the config (`temp_log_in_config`, read before the config
