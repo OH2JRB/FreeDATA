@@ -4,13 +4,16 @@ use for data from another station."""
 
 import base64
 import lzma
+import os
 import unittest
 import uuid
 from unittest import mock
 
 import testenv  # noqa: F401
 
-from freedata_server import limits, message_p2p
+from freedata_server import api_validations, limits, message_p2p
+from freedata_server.arq_data_type_handler import ARQDataTypeHandler
+from freedata_server.command_message_send import SendMessageCommand
 from freedata_server.context import AppContext
 from freedata_server.message_system_db_attachments import DatabaseManagerAttachments
 from freedata_server.message_system_db_manager import DatabaseManager
@@ -80,6 +83,59 @@ class PendingMessageTest(unittest.TestCase):
 
     def test_removed_when_already_there(self):
         self.assertEqual(self.decrypt(None, {"id": "m1"}), ((1, 0), True))
+
+
+class UnstoredMessageTest(unittest.TestCase):
+    PAYLOAD = PendingMessageTest.PAYLOAD
+
+    def handle(self, stored_id):
+        ctx = mock.MagicMock()
+        handler = ARQDataTypeHandler(ctx)
+        with (
+            mock.patch("freedata_server.arq_data_type_handler.limits.inflate", return_value=self.PAYLOAD),
+            mock.patch("freedata_server.arq_data_type_handler.message_received", return_value=stored_id),
+            mock.patch("freedata_server.arq_data_type_handler.save_unstored_message") as save,
+        ):
+            handler.handle_p2pmsg_zlib(b"x", {})
+        return save.called
+
+    def test_saved_only_when_not_stored(self):
+        self.assertTrue(self.handle(None))
+        self.assertFalse(self.handle("m1"))
+
+    def test_file_holds_the_message(self):
+        ctx = AppContext(testenv.config_path())
+        path = message_p2p.save_unstored_message(ctx, self.PAYLOAD)
+        self.addCleanup(os.remove, path)
+        with open(path, "rb") as file:
+            self.assertEqual(file.read(), self.PAYLOAD)
+
+
+class NullAttachmentTypeTest(unittest.TestCase):
+    ATTACHMENT = {"name": "a", "type": None, "data": "aGk="}
+
+    def test_accepted_and_read_as_empty(self):
+        api_validations.validate_message_attachment(self.ATTACHMENT)
+        message = message_p2p.MessageP2P.from_api_params(
+            "XX1XXX-1", {"destination": "XX1XXX-2", "body": "x", "attachments": [self.ATTACHMENT]}
+        )
+        self.assertEqual(message.attachments[0]["type"], "")
+
+
+class UnsendableQueuedMessageTest(unittest.TestCase):
+    def test_marked_failed(self):
+        command = SendMessageCommand.__new__(SendMessageCommand)
+        command.ctx = mock.MagicMock()
+        command.logger = mock.Mock()
+        command.from_scheduler = True
+        command.ctx.state_manager.getARQ.return_value = False
+        messages = mock.Mock()
+        messages.return_value.get_first_queued_message.return_value = {"id": "m1"}
+        # no destination: from_api_params can't read it
+        messages.return_value.get_message_by_id.return_value = {"id": "m1", "origin": "XX1XXX-1"}
+        with mock.patch("freedata_server.command_message_send.DatabaseManagerMessages", messages):
+            command.transmit()
+        messages.return_value.update_message.assert_called_once_with("m1", update_data={"status": "failed"})
 
 
 class LzmaLimitTest(unittest.TestCase):

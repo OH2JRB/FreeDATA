@@ -108,7 +108,13 @@ class SendMessageCommand(TxCommand):
             self.log(f"Queued message found: {first_queued_message['id']}")
             # DatabaseManagerMessages(self.ctx.event_manager).update_message(first_queued_message["id"], update_data={'status': 'transmitting'}, frequency=self.ctx.state_manager.radio_frequency)
             message_dict = DatabaseManagerMessages(self.ctx).get_message_by_id(first_queued_message["id"])
-            message = MessageP2P.from_api_params(message_dict["origin"], message_dict)
+            try:
+                message = MessageP2P.from_api_params(message_dict["origin"], message_dict)
+            except (KeyError, TypeError, ValueError) as e:
+                # left queued it would stay first in line and hold up all the others
+                self.log(f"Message {message_id} can't be sent, marked as failed: {e}", isWarning=True)
+                DatabaseManagerMessages(self.ctx).update_message(message_id, update_data={"status": "failed"})
+                return
 
             # the key may be gone since the message was queued (e.g. after a server restart)
             if self.key_missing(message.destination):

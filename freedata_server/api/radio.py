@@ -58,8 +58,10 @@ MODE_RE = re.compile(r"[A-Za-z0-9-]{1,16}")
 
 
 def _whole_number(value, name):
-    """An integer, also as the digit string the GUI sends."""
+    """An integer, also as the digit string the GUI sends or a float without a fraction."""
     if isinstance(value, str) and re.fullmatch(r"[0-9]{1,12}", value.strip()):
+        return int(value)
+    if isinstance(value, float) and value.is_integer() and abs(value) < 1e12:
         return int(value)
     if isinstance(value, int) and not isinstance(value, bool):
         return value

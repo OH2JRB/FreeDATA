@@ -13,6 +13,7 @@ from freedata_server import encryption
 from freedata_server import limits
 from freedata_server.message_p2p import (
     message_received,
+    save_unstored_message,
     message_aborted,
     message_failed,
     message_transmitted,
@@ -468,7 +469,8 @@ class ARQDataTypeHandler:
         decompressed_data = limits.inflate(data)
 
         self.log(f"Handling ZLIB compressed P2PMSG data: {len(decompressed_data)} Bytes from {len(data)} Bytes")
-        message_received(self.ctx, decompressed_data, statistics)
+        if message_received(self.ctx, decompressed_data, statistics) is None:
+            save_unstored_message(self.ctx, decompressed_data)
         return decompressed_data
 
     def failed_p2pmsg_zlib(self, data, statistics):

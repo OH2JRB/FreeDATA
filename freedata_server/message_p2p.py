@@ -4,6 +4,7 @@ from freedata_server import encryption
 from freedata_server import limits
 import base64
 import json
+import os
 import re
 
 import structlog
@@ -56,6 +57,23 @@ def message_received(ctx, data, statistics, encrypted=False, frequency=None, sen
     return message_id
 
 
+def save_unstored_message(ctx, data):
+    """Writes a received message the database would not take to a file next to
+    it: the sender has it as delivered, so this may be the only copy."""
+    try:
+        database = os.path.abspath(DatabaseManagerMessages(ctx).get_database_path())
+        folder = os.path.join(os.path.dirname(database), "unstored_messages")
+        os.makedirs(folder, exist_ok=True)
+        path = os.path.join(folder, f"{datetime.now(timezone.utc):%Y%m%dT%H%M%S%fZ}.json")
+        with open(path, "xb") as file:
+            file.write(bytes(data))
+    except OSError as e:
+        message_log.error("[MESSAGE] Received message could not be stored or saved, it is lost", error=str(e))
+        return None
+    message_log.warning("[MESSAGE] Received message could not be stored, saved to a file", path=path)
+    return path
+
+
 # what the ids FreeDATA makes consist of (origin_destination_isotimestamp)
 MESSAGE_ID_RE = re.compile(r"[A-Za-z0-9_\-:.+]{1,200}")
 
@@ -85,6 +103,7 @@ def encryption_wanted(ctx, callsign):
 # encryption events (keys entered or removed, settings, blocked messages) go to
 # the server log; key material never does
 encryption_log = structlog.get_logger("Encryption")
+message_log = structlog.get_logger("message")
 
 # STATION settings that publish station activity to the FreeDATA Explorer
 EXPLORER_SETTINGS = ("enable_explorer", "enable_stats")
@@ -409,6 +428,8 @@ class MessageP2P:
             dict: The decoded attachment dictionary.
         """
         decoded_attachment = encoded_attachment.copy()
+        if decoded_attachment.get("type", "") is None:
+            decoded_attachment["type"] = ""
         decoded_attachment["data"] = base64.b64decode(encoded_attachment["data"])
         return decoded_attachment
 

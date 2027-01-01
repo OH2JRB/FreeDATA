@@ -50,6 +50,8 @@ class PostRadioTest(unittest.TestCase):
         for body, call in (
             ({"radio_frequency": "14093000"}, mock.call.set_frequency(14093000)),
             ({"radio_frequency": 7053000}, mock.call.set_frequency(7053000)),
+            ({"radio_frequency": 7053000.0}, mock.call.set_frequency(7053000)),
+            ({"radio_rf_level": 50.0}, mock.call.set_rf_level(50)),
             ({"radio_mode": "PKTUSB"}, mock.call.set_mode("PKTUSB")),
             ({"radio_mode": "USB-D"}, mock.call.set_mode("USB-D")),
             ({"radio_rf_level": "0"}, mock.call.set_rf_level(0)),
