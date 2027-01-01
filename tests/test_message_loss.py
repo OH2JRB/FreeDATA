@@ -122,8 +122,42 @@ class NullAttachmentTypeTest(unittest.TestCase):
         self.assertEqual(message.attachments[0]["type"], "")
 
 
+class WrappedBase64Test(unittest.TestCase):
+    def test_line_breaks_are_accepted(self):
+        # the Linux base64 command wraps its output at 76 characters
+        data = base64.encodebytes(b"x" * 100).decode()
+        attachment = {"name": "a", "type": "text/plain", "data": data}
+        api_validations.validate_message_attachment(attachment)
+        message = message_p2p.MessageP2P.from_api_params(
+            "XX1XXX-1", {"destination": "XX1XXX-2", "body": "x", "attachments": [attachment]}
+        )
+        self.assertEqual(message.attachments[0]["data"], b"x" * 100)
+
+
 class UnsendableQueuedMessageTest(unittest.TestCase):
-    def test_marked_failed(self):
+    # no destination: from_api_params can't read it
+    UNREADABLE = {"id": "m1", "origin": "XX1XXX-1"}
+
+    def database(self):
+        messages = mock.Mock()
+        messages.return_value.get_first_queued_message.return_value = None
+        return mock.patch("freedata_server.command_message_send.DatabaseManagerMessages", messages), messages
+
+    def test_marked_failed_when_the_scheduler_sends_it(self):
+        # the scheduler hands the stored message to the constructor
+        patch, messages = self.database()
+        # the frame factory needs a real config, which this test has no use for
+        with patch, mock.patch("freedata_server.command.DataFrameFactory"):
+            SendMessageCommand(mock.MagicMock(), self.UNREADABLE, from_scheduler=True)
+        messages.return_value.update_message.assert_called_once_with("m1", update_data={"status": "failed"})
+
+    def test_new_message_that_cant_be_read_is_refused(self):
+        patch, messages = self.database()
+        with patch, self.assertRaises(KeyError):
+            SendMessageCommand(mock.MagicMock(), self.UNREADABLE)
+        messages.return_value.update_message.assert_not_called()
+
+    def test_marked_failed_when_first_in_the_queue(self):
         command = SendMessageCommand.__new__(SendMessageCommand)
         command.ctx = mock.MagicMock()
         command.logger = mock.Mock()
@@ -131,8 +165,7 @@ class UnsendableQueuedMessageTest(unittest.TestCase):
         command.ctx.state_manager.getARQ.return_value = False
         messages = mock.Mock()
         messages.return_value.get_first_queued_message.return_value = {"id": "m1"}
-        # no destination: from_api_params can't read it
-        messages.return_value.get_message_by_id.return_value = {"id": "m1", "origin": "XX1XXX-1"}
+        messages.return_value.get_message_by_id.return_value = self.UNREADABLE
         with mock.patch("freedata_server.command_message_send.DatabaseManagerMessages", messages):
             command.transmit()
         messages.return_value.update_message.assert_called_once_with("m1", update_data={"status": "failed"})

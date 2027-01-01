@@ -364,7 +364,7 @@ Because the commands wait for a clear channel before sending, these calls answer
 | `validate_gridsquare(value)` | Must be a non-empty `str`. After `strip()`, must match `^[A-Ra-r]{2}[0-9]{2}([A-Xa-x]{2})?$` (4- or 6-char Maidenhead) | Normalized locator: field letters upper case, subsquare lower case (for example `jn48EA` becomes `JN48ea`), or `None` |
 | `validate_freedata_callsign(value)` | Must be a non-empty `str`. After `strip().upper()`, must fully match `^[A-Z0-9]{1,7}(-[0-9]{1,3})?$` (case-insensitive). If an SSID is present, it must be in 0-255 | Normalized `BASE-SSID` with the SSID as an int (`"ab1cd-007"` becomes `"AB1CD-7"`), the bare base if there is no SSID, or `None` |
 | `validate_remote_config(config)` | `config` must contain `STATION`. `STATION.mycall` must pass the callsign check and `STATION.mygrid` the grid check | `True` or `False`. On success it **writes the normalized values back** into `config["STATION"]` |
-| `validate_message_attachment(attachment)` | Keys `name`, `type` and `data` must all exist. All three are strings (`type` may also be null). `name` and `data` must have `len >= 1`, `type` may be empty, `data` must be base64 | Nothing. Raises `ValueError` |
+| `validate_message_attachment(attachment)` | Keys `name`, `type` and `data` must all exist. All three are strings (`type` may also be null). `name` and `data` must have `len >= 1`, `type` may be empty, `data` must be base64 (whitespace is ignored) | Nothing. Raises `ValueError` |
 
 Where they are used in the API layer:
 - `validate_remote_config`: `POST /config/`.

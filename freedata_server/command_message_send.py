@@ -30,13 +30,21 @@ class SendMessageCommand(TxCommand):
         This method creates a MessageP2P object from the API parameters,
         and adds the message to the database with the status 'queued'.
         A message that is already in the database (the scheduler passes the
-        queued message it found) is not added again.
+        queued message it found) is not added again; if that one can't be
+        read, it is marked failed.
 
         Args:
             apiParams (dict): A dictionary containing the API parameters.
         """
         origin = f"{self.ctx.config_manager.config['STATION']['mycall']}-{self.ctx.config_manager.config['STATION']['myssid']}"
-        self.message = MessageP2P.from_api_params(origin, apiParams)
+        try:
+            self.message = MessageP2P.from_api_params(origin, apiParams)
+        except (KeyError, TypeError, ValueError) as e:
+            if not self.from_scheduler:
+                raise
+            self.message = None
+            self.mark_unsendable(apiParams["id"], e)
+            return
         if "id" in apiParams and DatabaseManagerMessages(self.ctx).get_message_by_id(self.message.id):
             return
 
@@ -54,6 +62,12 @@ class SendMessageCommand(TxCommand):
         )
         if status == "key_required":
             self.ctx.event_manager.send_encryption_key_required(self.message.destination, "send")
+
+    def mark_unsendable(self, message_id, error):
+        """Takes a queued message that can't be read out of the queue: left
+        there it would stay first in line and hold up all the others."""
+        self.log(f"Message {message_id} can't be sent, marked as failed: {error}", isWarning=True)
+        DatabaseManagerMessages(self.ctx).update_message(message_id, update_data={"status": "failed"})
 
     def key_missing(self, destination):
         """True if messages to destination are to be encrypted, but its key is unknown."""
@@ -111,9 +125,7 @@ class SendMessageCommand(TxCommand):
             try:
                 message = MessageP2P.from_api_params(message_dict["origin"], message_dict)
             except (KeyError, TypeError, ValueError) as e:
-                # left queued it would stay first in line and hold up all the others
-                self.log(f"Message {message_id} can't be sent, marked as failed: {e}", isWarning=True)
-                DatabaseManagerMessages(self.ctx).update_message(message_id, update_data={"status": "failed"})
+                self.mark_unsendable(message_id, e)
                 return
 
             # the key may be gone since the message was queued (e.g. after a server restart)
