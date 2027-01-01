@@ -64,6 +64,7 @@ class TestKillAndExecute(unittest.TestCase):
         with (
             mock.patch.object(helpers.psutil, "process_iter", return_value=[rig, editor, denied]) as it,
             mock.patch.object(helpers.subprocess, "Popen") as popen,
+            mock.patch.object(helpers, "log_process_output"),  # the fake process has no output
         ):
             helpers.kill_and_execute(binary, ["-m", "1"])
         self.assertIn("exe", it.call_args.kwargs["attrs"])
