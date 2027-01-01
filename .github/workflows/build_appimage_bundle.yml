@@ -128,6 +128,8 @@ jobs:
         run: ./appimagetool-x86_64.AppImage $HOME/freedata-appimage FreeDATA-x86_64.AppImage
 
       - name: Test AppImage
+        # a server that hangs while stopping must not hold the job for hours
+        timeout-minutes: 10
         env:
           XDG_CONFIG_HOME: ${{ runner.temp }}/freedata-config
         run: |

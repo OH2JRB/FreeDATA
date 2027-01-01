@@ -124,14 +124,14 @@ Validation rewrites these to `"AA1AAA"` and `"JN48ea"`.
 | Method | Path | Body | Response | Errors |
 |---|---|---|---|---|
 | GET | `/radio/` | none | `state_manager.get_radio_status()`: `{radio_status, radio_frequency, radio_amateur_band, radio_mode, radio_rf_level, s_meter_strength, radio_swr, radio_tuner}`; `radio_amateur_band` is `true` when the frequency is on an amateur band of `STATION.iaru_region` (0: of any region) | 404 `Radio parameters not found` if `None` (the method always returns a dict) |
-| POST | `/radio/` | Any subset of `radio_frequency`, `radio_mode`, `radio_rf_level`, `radio_tuner` | The request body, echoed back | 503 `Radio manager not running` if `ctx.radio_manager` is `None`. `int(radio_rf_level)` raising gives an unhandled 500 |
+| POST | `/radio/` | Any subset of `radio_frequency`, `radio_mode`, `radio_rf_level`, `radio_tuner` | The request body, echoed back | 503 `Radio manager not running` if `ctx.radio_manager` is `None`; 400 for a value that is not valid (nothing is changed) |
 | POST | `/radio/tune` | `{"enable_tuning": bool}` | The request body, echoed back | 503 `Modem not running` (only when enabling); 500 `Failed to start tuning tone.` if the command raises |
 | GET | `/radio/frequencies` | none | `{"slots": [{"frequency": 14093000, "band": "20m", "notes": "EU / US", "schedule": null}, null, ...], "frequencies": [{..., "slot": 0, "schedule_state": null}, ...], "slot_count": 10}`; `slots` has all slots, `null` for an empty one; `frequencies` the filled ones with their slot index and `schedule_state` (`{"state": "active"/"upcoming"/"ended"/"idle", "start", "end"}`, null without a schedule) | none; an invalid config value gives empty slots (logged); see [modem-audio-radio.md](modem-audio-radio.md#frequency-list-frequency_listpy) |
 | POST | `/radio/frequencies` | `{"slots": [...]}`: at most 10, each a preset or `null`; a shorter list is filled up with empty slots | As GET, after writing `FREQUENCIES.presets`; an empty `band` is filled in from the IARU band plan | 400 with the reason if a slot is not valid (nothing written); 500 config not written |
 | POST | `/radio/frequencies/reset` | none | As GET, after writing the shipped default list | 500 config not written |
 | POST | `/radio/clock` | none | `{"set_to": "2026-10-28T14:05:30+0200", "radio_clock": "2026-10-28T14:05:30.000+02:00"}` | 503 `Radio manager not running`; 409 radio not connected, or radio control not rigctld; 422 the radio's Hamlib backend cannot set its clock; 500 other rigctld errors |
 
-`POST /radio/` calls the matching `radio_manager.set_frequency`, `set_mode`, `set_rf_level(int(...))` or `set_tuner` for each key that is present. Values are not otherwise validated. `ctx.radio_manager` is only created by the service manager when the modem starts (it is `None` before that and after a stop), hence the 503. Each change is logged by the radio manager (`[RADIO] Radio control applied` / `failed` / `not supported`, see [modem-audio-radio.md](modem-audio-radio.md#logging-radio-control)).
+`POST /radio/` calls the matching `radio_manager.set_frequency`, `set_mode`, `set_rf_level` or `set_tuner` for each key that is present, after checking all of them: `radio_frequency` a positive whole number of Hz and `radio_rf_level` 0 to 100 (each a number without a fraction, or a string of digits), `radio_mode` 1 to 16 letters, digits or `-`, `radio_tuner` a boolean. `ctx.radio_manager` is only created by the service manager when the modem starts (it is `None` before that and after a stop), hence the 503. Each change is logged by the radio manager (`[RADIO] Radio control applied` / `failed` / `not supported`, see [modem-audio-radio.md](modem-audio-radio.md#logging-radio-control)).
 
 `POST /radio/tune`: a truthy `enable_tuning` checks that the modem is running, then awaits `enqueue_tx_command(ctx, TransmitSine)` and aborts 500 if it returns `False`. A falsy value calls `ctx.rf_modem.stop_sine()`. The route logs `[RADIO] Radio control applied` with `action=tune` and `enable`, or `Radio control failed` at warning before a 503/500.
 
@@ -210,12 +210,12 @@ Each request builds a new DB manager instance (`DatabaseManagerMessages`, `...At
 | GET | `/freedata/messages/{message_id}/attachments` | none | `{"attachments": [...]}` (an empty list if the message is unknown) | none |
 | GET | `/freedata/messages/attachment/{data_sha512}` | none | Attachment record from `get_attachment_by_sha512` | 404 `Attachment not found` |
 
-`POST /freedata/messages` runs `command_message_send.SendMessageCommand`. Its `set_params_from_api` builds the origin as `"{STATION.mycall}-{STATION.myssid}"` and calls `MessageP2P.from_api_params`, which does the following ([message_p2p.py](../message_p2p.py)):
+`POST /freedata/messages` first checks the body with `validate_message` (400 with the reason), then runs `command_message_send.SendMessageCommand`. Its `set_params_from_api` builds the origin as `"{STATION.mycall}-{STATION.myssid}"` and calls `MessageP2P.from_api_params`, which does the following ([message_p2p.py](../message_p2p.py)):
 - appends `-0` to `destination` if it fails `validate_freedata_callsign`, then raises `ValueError` if it still fails;
 - runs `validate_message_attachment` on each attachment and base64-decodes `data`;
 - generates `id = "{origin}_{destination}_{utc iso timestamp}"` when `id` is absent.
 
-The message is stored with `status="queued"`, `direction="transmit"`. All of this runs in the command's constructor inside `start_tx_command` (§4). A validation failure (an invalid destination or attachment) makes it return `False`, and the endpoint aborts with 500 `Failed to store message.` Errors inside `SendMessageCommand.transmit()` are caught and logged by the command and do not change the response.
+The message is stored with `status="queued"`, `direction="transmit"`. All of this runs in the command's constructor inside `start_tx_command` (§4). If the constructor fails, `start_tx_command` returns `False`, and the endpoint aborts with 500 `Failed to store message.` A queued message that can no longer be read this way when its turn comes is marked `failed`. Errors inside `SendMessageCommand.transmit()` are caught and logged by the command and do not change the response.
 
 ```json
 {
@@ -364,7 +364,7 @@ Because the commands wait for a clear channel before sending, these calls answer
 | `validate_gridsquare(value)` | Must be a non-empty `str`. After `strip()`, must match `^[A-Ra-r]{2}[0-9]{2}([A-Xa-x]{2})?$` (4- or 6-char Maidenhead) | Normalized locator: field letters upper case, subsquare lower case (for example `jn48EA` becomes `JN48ea`), or `None` |
 | `validate_freedata_callsign(value)` | Must be a non-empty `str`. After `strip().upper()`, must fully match `^[A-Z0-9]{1,7}(-[0-9]{1,3})?$` (case-insensitive). If an SSID is present, it must be in 0-255 | Normalized `BASE-SSID` with the SSID as an int (`"ab1cd-007"` becomes `"AB1CD-7"`), the bare base if there is no SSID, or `None` |
 | `validate_remote_config(config)` | `config` must contain `STATION`. `STATION.mycall` must pass the callsign check and `STATION.mygrid` the grid check | `True` or `False`. On success it **writes the normalized values back** into `config["STATION"]` |
-| `validate_message_attachment(attachment)` | Keys `name`, `type` and `data` must all exist. `name` and `data` must have `len >= 1`. `type` may be empty | Nothing. Raises `ValueError("Attachment missing '<f>'")` or `ValueError("Attachment has empty '<f>'")` |
+| `validate_message_attachment(attachment)` | Keys `name`, `type` and `data` must all exist. All three are strings (`type` may also be null). `name` and `data` must have `len >= 1`, `type` may be empty, `data` must be base64 | Nothing. Raises `ValueError` |
 
 Where they are used in the API layer:
 - `validate_remote_config`: `POST /config/`.

@@ -113,6 +113,9 @@ def validate_message_attachment(attachment):
     for field in ["name", "type", "data"]:
         if field not in attachment:
             raise ValueError(f"Attachment missing '{field}'")
+        # a null type is as good as an empty one
+        if field == "type" and attachment[field] is None:
+            continue
         if not isinstance(attachment[field], str):
             raise ValueError(f"Attachment '{field}' must be a string")
 

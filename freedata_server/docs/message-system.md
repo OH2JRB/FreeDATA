@@ -318,7 +318,7 @@ The indexes are declared in the models (`__table_args__`, or `index=True`), so `
 | `queued` | `SendMessageCommand.set_params_from_api` (new outgoing); `set_message_to_queued_for_callsign` (auto-repeat); API PATCH `action: retransmit` ([api/freedata.py](../api/freedata.py)) |
 | `transmitting` | `SendMessageCommand.transmit` once the channel is free |
 | `transmitted` | `message_transmitted` (ARQ ISS success callback) |
-| `failed` | `message_failed` (ARQ ISS failure callback); `blocked_on_amateur_band` (encrypted message on an amateur band); `database_repair_and_cleanup` for stale `transmitting` |
+| `failed` | `message_failed` (ARQ ISS failure callback); `blocked_on_amateur_band` (encrypted message on an amateur band); `database_repair_and_cleanup` for stale `transmitting`; `SendMessageCommand.transmit` for a queued message it can't read |
 | `received` | `message_received` (ARQ IRS success callback) |
 | `aborted` | `abort_unsent_messages` (the Stop button) for `queued` and `transmitting` messages; `message_aborted` when the receiving station aborts or refuses the transfer (not queued again by auto-repeat) |
 | `failed_checksum`, `receiving`, `assembling` | Seeded, but not assigned to P2P messages by the files in scope |
@@ -663,6 +663,8 @@ All managers take `ctx` (the `AppContext`) in `__init__`. Methods marked "event"
 | `message_received(ctx, data, statistics, encrypted=False, frequency=None, sender=None)` | `str` id or `None` | Store received message |
 | `message_transmitted(ctx, data, statistics, encrypted=False)` | `None` | Mark `transmitted`, store stats |
 | `message_failed(ctx, data, statistics)` | `None` | Mark `failed`, store stats |
+
+If the database does not take a received unencrypted message (`handle_p2pmsg_zlib`), `save_unstored_message()` writes its JSON to `unstored_messages/` next to the database and logs the path: the sender already has it as delivered. The file is not imported again by itself. An encrypted one is kept as a pending message instead.
 
 ### `SendMessageCommand` ([command_message_send.py](../command_message_send.py))
 
