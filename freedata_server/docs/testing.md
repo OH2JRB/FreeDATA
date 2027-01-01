@@ -106,6 +106,7 @@ A full run takes about five minutes. Both commands exit non-zero when a test fai
 | `test_message_log.py` | `GET /freedata/messages/log`: completed messages as a CSV download, oldest first, nothing stored on the server | yes |
 | `test_message_queue.py` | The message queue tab: the queue in sending order, deleting a queued message, `send_last` | yes |
 | `test_norm_channel.py` | NORM traffic and the channel: no broadcast, resend, NACK or repair during an ARQ session or P2P connection; the random delay (0-15 s after a session); waiting for `channel_busy_event`, listening 0.5 s, up to 90 s while another FreeDATA station is heard (fake clock); repair log labels; the attempt limit; no `print()`; no modem | no (fake state) |
+| `test_nuitka_plugin.py` | The Nuitka plugin that ships `sounddevice` as bytecode (`tools/nuitka_plugin_bytecode.py`), and that both release builds use it | no |
 | `test_p2p_fsk.py` | P2P connections falling back to `data_fsk4_50` after two unanswered attempts of a frame, and when a frame arrives in FSK | no (mock context) |
 | `test_request_guard.py` | `RequestGuard`: other web sites cannot use the API, the GUI and scripts can | no (`TestClient`, local socket) |
 | `test_shutdown_guard.py` | The exit guard names threads that would keep the server process alive, and a second SIGINT right after the first does not force the exit (`Server`: one Ctrl-C arrives twice through a launcher; a later one still forces it) ([architecture.md](architecture.md), section 1.2) | no |
