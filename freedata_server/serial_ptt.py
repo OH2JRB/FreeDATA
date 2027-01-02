@@ -42,11 +42,13 @@ class radio:
             if self.serial_comport in ["ignore"]:
                 self.ctx.state_manager.set_radio("radio_status", False)
                 raise serial.SerialException
-            self.serial_connection = serial.Serial(self.serial_comport)
-            # Set initial states for RTS and DTR based on config
-            self.set_rts_state(self.serial_rts)
-            self.set_dtr_state(self.serial_dtr)
-            self.set_ptt(False)
+            # pyserial raises both lines on open: set the idle levels first,
+            # so that the radio is never keyed, not even for a moment.
+            self.serial_connection = serial.Serial()
+            self.serial_connection.port = self.serial_comport
+            self.set_rts_state(False)
+            self.set_dtr_state(False)
+            self.serial_connection.open()
 
             self.ctx.state_manager.set_radio("radio_status", True)
         except serial.SerialException as e:
@@ -194,6 +196,23 @@ class radio:
             self.parameters["ptt"] = False
             return False
 
+    @staticmethod
+    def line_level(setting, state):
+        """
+        Args:
+          setting: "ON" (high on transmit), "OFF" (low on transmit), anything
+            else is a disabled line, which stays low
+          state: Boolean - True while transmitting
+
+        Returns:
+          bool: The level to drive the line to.
+        """
+        if setting == "ON":
+            return state
+        if setting == "OFF":
+            return not state
+        return False
+
     def set_rts_state(self, state):
         """
         Args:
@@ -201,10 +220,7 @@ class radio:
 
         Sets the RTS line based on the configuration.
         """
-        if self.serial_rts == "ON":
-            self.serial_connection.rts = state
-        else:
-            self.serial_connection.rts = not state
+        self.serial_connection.rts = self.line_level(self.serial_rts, state)
 
     def set_dtr_state(self, state):
         """
@@ -213,10 +229,7 @@ class radio:
 
         Sets the DTR line based on the configuration.
         """
-        if self.serial_dtr == "ON":
-            self.serial_connection.dtr = state
-        else:
-            self.serial_connection.dtr = not state
+        self.serial_connection.dtr = self.line_level(self.serial_dtr, state)
 
     def close_rig(self):
         """ """
