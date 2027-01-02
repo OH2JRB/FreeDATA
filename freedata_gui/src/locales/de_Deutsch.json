@@ -59,7 +59,10 @@
         "settings_help": "Einstellungen",
         "station": "Station",
 		"broadcast_help": "Broadcast",
-        "heard_help": "Gehörte Stationen"
+        "heard_help": "Gehörte Stationen",
+        "templog_on": "Protokollierung zusätzlich in {{file}}",
+        "templog_off": "Protokollierung in eine temporäre Datei ist aus (Einstellungen, Station)",
+        "queue_help": "Nachrichtenwarteschlange"
     },		   
     "grid": {
         "frequencydescription": "Hier sind die Frequenzvorgaben aufgelistet (alle in USB). Klicke auf einen Eintrag oder gib eine Frequenz in das Textfeld ein, um den Transceiver abzustimmen (bei aktivierter Rig-Steuerung). Mit Bearbeiten lassen sich die Vorgaben ändern.",
@@ -190,8 +193,16 @@
             "msgstatustransmitted": "Übermittelt",
             "msgstatusfailed": "Fehlgeschlagen",
             "msgstatusaborted": "Abgebrochen",
-            "msgstatusqueued": "Warteschlange"
-        }
+            "msgstatusqueued": "Warteschlange",
+            "oldprotocol_help": "Funkprotokoll 1 (älteres FreeDATA): Nachrichten und Dateien an diese Station schlagen fehl",
+            "setradioclock": "Uhr stellen",
+            "setradioclock_help": "Datum und Uhrzeit des Transceivers auf die lokale Zeit des FreeDATA-Servers stellen",
+            "setradioclock_confirm": "Datum und Uhrzeit des Transceivers jetzt auf die lokale Zeit des FreeDATA-Servers stellen?",
+            "setradioclock_done": "Uhr des Transceivers gestellt",
+            "setradioclock_sent": "Gesendet",
+            "setradioclock_readback": "Transceiver meldet"
+        },
+        "uploadpreset_confirm": "Gespeicherte Rastervoreinstellung durch die hochgeladene ersetzen?"
     },
     "modals": {
         "close": "Schließen",
@@ -283,7 +294,45 @@
         "messagelog_saved": "Nachrichtenprotokoll gespeichert",
         "messagelog_file": "Datei",
         "messagelog_downloaded": "Vom Browser im Download-Ordner gespeichert, oder dort, wo Sie es gewählt haben, falls er fragt",
-        "loadingMessages": "Lade Nachrichten..."
+        "loadingMessages": "Lade Nachrichten...",
+        "encryption": {
+            "title": "Verschlüsselung",
+            "state": "Verschlüsselung",
+            "on": "ein",
+            "off": "aus",
+            "key": "Schlüssel",
+            "nokey": "nicht eingegeben",
+            "commonkey": "gemeinsamer Schlüssel",
+            "commonkey_info": "Die Einstellung für den gemeinsamen Schlüssel ist aktiv: Nachrichten an diese Station werden mit dem gemeinsamen Schlüssel verschlüsselt, sofern du keinen Schlüssel für diese Station eingibst.",
+            "fingerprint_help": "Vergleiche diesen Fingerabdruck mit dem anderen Operator. Stimmen beide überein, verwendet ihr denselben Schlüssel.",
+            "pending_received": "Empfangene Nachrichten, die auf den Schlüssel warten",
+            "waiting_to_send": "Nachrichten, die zum Senden auf den Schlüssel warten",
+            "legal_title": "Prüfe, ob Verschlüsselung für dich erlaubt ist",
+            "legal_text": "Die meisten Amateurfunklizenzen verbieten Nachrichten, die zur Verschleierung ihres Inhalts kodiert sind (ITU Radio Regulations 25.2A und nationale Vorschriften, z. B. FCC 97.113(a)(4)). Verwende Verschlüsselung nur auf Frequenzen und mit Lizenzen, die dies erlauben. Die Stationskennung und die FreeDATA-Steuerrahmen werden immer unverschlüsselt gesendet.",
+            "legal_confirm": "Ich bestätige, dass verschlüsselte Aussendungen mit meiner Lizenz und auf den von mir genutzten Frequenzen erlaubt sind.",
+            "keylabel": "Vorab vereinbarter Schlüssel",
+            "keyplaceholder": "64 Hex-Zeichen oder eine Passphrase (min. 12 Zeichen)",
+            "keyhelp": "Vereinbare den Schlüssel mit dem anderen Operator außerhalb der Funkverbindung. Er wird nur im Speicher des Servers gehalten und muss nach einem Neustart des Servers erneut eingegeben werden.",
+            "showkey": "Schlüssel anzeigen / verbergen",
+            "generate": "Erzeugen",
+            "enable": "Verschlüsselung einschalten",
+            "disable": "Verschlüsselung ausschalten",
+            "savekey": "Schlüssel speichern",
+            "forgetkey": "Schlüssel vergessen",
+            "close": "Schließen",
+            "keysaved": "Schlüssel gespeichert.",
+            "decrypted": "{{n}} wartende Nachricht(en) entschlüsselt.",
+            "requeued": "{{n}} wartende Nachricht(en) zum Senden eingereiht.",
+            "keyforgotten": "Schlüssel aus dem Speicher entfernt.",
+            "disabled": "Verschlüsselung ausgeschaltet. Nachrichten, die noch auf den Schlüssel warten, bleiben zurückgehalten, bis du sie erneut sendest.",
+            "reason_send": "Eine Nachricht wartet darauf, verschlüsselt gesendet zu werden. Gib den Schlüssel für diese Station ein.",
+            "reason_receive": "Eine verschlüsselte Nachricht wurde empfangen. Gib den Schlüssel für diese Station ein, um sie zu lesen.",
+            "reason_wrong_key": "Eine verschlüsselte Nachricht konnte mit dem aktuellen Schlüssel nicht entschlüsselt werden. Gib den richtigen Schlüssel ein.",
+            "amateur_band": "Verschlüsselte Nachricht nicht gesendet: {{frequency}} kHz liegt in einem Amateurfunkband, in dem das Senden verschlüsselter Daten verboten ist.",
+            "msgstatuskeyrequired": "Schlüssel nötig",
+            "sent_encrypted": "Verschlüsselt gesendet",
+            "received_encrypted": "Verschlüsselt empfangen"
+        }
     },
 	"broadcast": {
         "startnewbroadcast": "Starte neuen Broadcast",
@@ -352,7 +401,18 @@
             "enablecallsignblacklist_help": "Anfragen von Rufzeichen auf der schwarzen Liste ignorieren",
             "callsignblacklist": "Rufzeichen-Blacklist",
             "callsignblacklist_placeholder": "Rufzeichenliste",
-            "callsignblacklist_help": "Ein Rufzeichen oder regulärer Ausdruck pro Zeile"
+            "callsignblacklist_help": "Ein Rufzeichen oder regulärer Ausdruck pro Zeile",
+            "locator_error": "Gib einen korrekten Grid Locator ein, z. B. JN12ea oder JN12!",
+            "iaruregion": "IARU-Region",
+            "iaruregion_help": "Verschlüsselte Nachrichten werden auf den Amateurfunkbändern dieser Region nicht gesendet. Bei „Nicht festgelegt“ werden die Bänder aller Regionen geprüft.",
+            "iaruregion_all": "Nicht festgelegt (alle Regionen)",
+            "iaruregion_1": "Region 1: Europa, Afrika, Naher Osten, Nordasien",
+            "iaruregion_2": "Region 2: Nord- und Südamerika",
+            "iaruregion_3": "Region 3: Asien-Pazifik",
+            "debuglog": "Debug-Protokollierung",
+            "debuglog_help": "Schreibt auch Debug-Zeilen in die Protokolldateien des Servers, um Fehler einzugrenzen. Wirkt beim Ein- und Ausschalten sofort und bleibt für spätere Starts gespeichert. Das Protokoll füllt sich schneller, sodass ältere Zeilen früher durch Rotation entfernt werden.",
+            "logtotemp": "Zusätzlich in eine Datei im temporären Verzeichnis protokollieren",
+            "logtotemp_help": "Schreibt das Serverprotokoll ohne Farbcodes in eine neue Datei freedata_server_<date>_<time>.log im temporären Verzeichnis, zusätzlich zu freedata_server.log neben config.ini. Wirkt beim Ein- und Ausschalten sofort und bleibt für spätere Starts gespeichert. Der Serverschalter --log-to-temp oder FREEDATA_LOG_TO_TEMP schaltet es ein."
         },
         "chat": {
             "introduction": "Nachrichtenbezogene Einstellungen, wie die Aktivierung der automatischen Nachrichtenwiederholung und die Konfiguration des ADIF-Loggings.",
@@ -373,7 +433,11 @@
             "adifloggingwaveloghost_help": "Cloudlog/Wavelog API Server Host, z.B. '127.0.0.1'",
             "adifloggingwavelogapi": "Cloudlog/Wavelog API Key",
             "adifloggingwavelogapi_placeholder": "API Key eingeben",
-            "adifloggingwavelogapi_help": "Cloudlog/Wavelog API Key eingeben"
+            "adifloggingwavelogapi_help": "Cloudlog/Wavelog API Key eingeben",
+            "enablecommonkey": "Gemeinsamen Schlüssel für alle Stationen verwenden",
+            "enablecommonkey_help": "Nachrichten an und von allen Stationen mit einem gemeinsamen Schlüssel verschlüsseln. Ein für eine Station eingegebener Schlüssel hat Vorrang.",
+            "commonkey": "Gemeinsamer Schlüssel",
+            "commonkey_help": "Vereinbare den gemeinsamen Schlüssel mit allen Operatoren außerhalb der Funkverbindung. Er wird nur im Speicher des Servers gehalten und muss nach einem Neustart des Servers erneut eingegeben werden. Stationen ohne den Schlüssel können deine Nachrichten nicht lesen."
         },
         "modem": {
             "introduction": "Modem- und Audioeinstellungen, einschließlich Starten/Stoppen des Modems, Konfigurieren von Audiogeräten und Anpassen der Audiopegel.",
@@ -414,7 +478,10 @@
             "enableexplorer": "Stationsdetails veröffentlichen",
             "enableexplorer_help": "Teile den Status deiner Station mit dem FreeDATA-Webdienst",
             "enablestats":"Statistiken veröffentlichen",
-            "enablestats_help": "Teile die Statistiken deiner Station mit dem FreeDATA-Webdienst"
+            "enablestats_help": "Teile die Statistiken deiner Station mit dem FreeDATA-Webdienst",
+            "enablepskreporter": "Gehörte Stationen an PSK Reporter melden",
+            "blockedbyencryption": "Verschlüsselung ist eingeschaltet (für eine Station oder mit dem gemeinsamen Schlüssel), daher sind die Explorer-Veröffentlichung und PSK Reporter abgeschaltet. Schalte die Verschlüsselung aus, um sie wieder zu nutzen.",
+            "enablepskreporter_help": "Lädt die von FreeDATA gehörten Stationen alle 5 Minuten mit der Betriebsart FREEDATA auf pskreporter.info hoch. Wird nicht gespeichert: nach dem Serverstart immer aus"
         },
         "exp": {
             "introduction": "Warnung: Diese Funktionen können unvollständig sein. Sie sind NUR für erfahrene Benutzer!",
@@ -422,7 +489,9 @@
 	        "enableringbuffer": "Ringpuffer einschalten",
             "enableringbuffer_help": "Aktivieren eines experimentellen Ringpuffers, der bei einer leistungsschwachen CPU effizienter sein kann",
             "enablevhf": "UKW-Modus aktivieren -- derzeit nur CQ --",
-            "enablevhf_help": "Aktiviert den experimentellen UKW-Modus zum Testen"
+            "enablevhf_help": "Aktiviert den experimentellen UKW-Modus zum Testen",
+            "enable_groupchat": "Gruppenchat aktivieren - sehr experimentell",
+            "enable_groupchat_help": "Experimentellen Gruppenchat aktivieren"
         },
         "radio": {
             "introduction": "Einstellungen für die Transceiversteuerung, einschließlich der Auswahl der Rig-Control Methode und der Konfiguration spezifischer Einstellungen.",
@@ -477,7 +546,31 @@
 	        "flrigport": "Flrig Port",
             "flrigport_help": "Lege den flrig-Port fest, auf den der flrig-Server hört (Standard: 12345)",
             "flrighost": "Flrig Host",
-            "flrighost_help": "Lege die Hostadresse des flrig-Servers fest. Meist localhost oder 127.0.0.1"
+            "flrighost_help": "Lege die Hostadresse des flrig-Servers fest. Meist localhost oder 127.0.0.1",
+            "hamlibrigctldrts": "RTS",
+            "hamlibrigctldrts_help": "Einstellen des RTS-Leitungsstatus",
+            "hamlibrigctldpttmode": "PTT-Modus",
+            "hamlibrigctldpttmode_help": "PTT-Modus einstellen; bei manchen Transceivern ist er nicht Standard (TX)"
         }
+    },
+    "queue": {
+        "title": "Nachrichtenwarteschlange",
+        "description": "Nachrichten, die auf das Senden warten, in der Reihenfolge, in der sie gesendet werden.",
+        "empty": "Keine Nachrichten warten auf das Senden.",
+        "refresh": "Aktualisieren",
+        "position": "#",
+        "to": "An",
+        "message": "Nachricht",
+        "queued": "Erstellt",
+        "attempt": "Versuch",
+        "status": "Status",
+        "actions": "Aktionen",
+        "sendlast": "Ans Ende stellen",
+        "sendlast_help": "Diese Nachricht nach allen anderen wartenden Nachrichten senden",
+        "delete": "Löschen",
+        "delete_help": "Diese Nachricht löschen, ohne sie zu senden",
+        "deleteconfirm": "Diese Nachricht an {{destination}} löschen? Sie wird nicht gesendet.",
+        "transmitting": "wird gesendet",
+        "queuedstatus": "wartet"
     }
 }
