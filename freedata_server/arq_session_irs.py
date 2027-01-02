@@ -217,7 +217,17 @@ class ARQSessionIRS(arq_session.ARQSession):
         """
         return self.total_crc == helpers.get_crc_32(bytes(self.received_data)).hex()
 
-    def transmit_and_wait(self, frame, timeout, mode):
+    # counts the answers: one held up by a busy channel is dropped once a newer
+    # one exists
+    answer_number = 0
+
+    def new_answer(self) -> int:
+        """The number of a new answer to the ISS; older ones still waiting to be
+        sent are dropped."""
+        self.answer_number += 1
+        return self.answer_number
+
+    def transmit_and_wait(self, frame, timeout, mode, number=None):
         """Transmits a frame and waits for a response.
 
         This method transmits the given frame using the specified mode and waits
@@ -229,9 +239,16 @@ class ARQSessionIRS(arq_session.ARQSession):
             frame: The frame to be transmitted.
             timeout: The timeout period in seconds.
             mode: The FreeDV mode to use for transmission.
+            number: From new_answer(): not sent if a newer answer exists by the
+                time the channel is clear. Two burst ACKs back to back would be
+                counted as two bursts by the ISS (an OFDM ACK has no offset).
         """
         self.event_frame_received.clear()
-        if self.transmit_frame(frame, mode) is False:
+        superseded = None if number is None else lambda: number != self.answer_number
+        sent = self.transmit_frame(frame, mode, superseded=superseded)
+        if sent is arq_session.SUPERSEDED:
+            return
+        if sent is False:
             # the modem is gone (stopped or restarting)
             self.transmission_failed()
             return
@@ -306,6 +323,7 @@ class ARQSessionIRS(arq_session.ARQSession):
             self.burst_id = (self.burst_id + 1) % 256
             ack = self.build_burst_ack(flag_abort=self.abort)
             self.set_state(IRS_State.BURST_REPLY_SENT)
+            self.new_answer()
             self.transmit_frame(ack, mode=self.FSK_MODE)
 
     def launch_transmit_and_wait(self, frame, timeout, mode):
@@ -320,7 +338,8 @@ class ARQSessionIRS(arq_session.ARQSession):
             timeout: The timeout period in seconds.
             mode: The FreeDV mode to use for transmission.
         """
-        thread_wait = threading.Thread(target=self.transmit_and_wait, args=[frame, timeout, mode], daemon=True)
+        args = [frame, timeout, mode, self.new_answer()]
+        thread_wait = threading.Thread(target=self.transmit_and_wait, args=args, daemon=True)
         thread_wait.start()
 
     def send_open_ack(self, open_frame):
@@ -750,6 +769,7 @@ class ARQSessionIRS(arq_session.ARQSession):
     def send_final_ack(self, checksum=True):
         """Sends the final burst ACK: all data received, with or without a matching CRC."""
         ack = self.build_burst_ack(flag_final=True, flag_checksum=checksum)
+        self.new_answer()
         self.transmit_frame(self.answer_frames(ack), mode=self.get_signalling_mode(FREEDV_MODE.signalling_ack))
         self.log("Final ACK sent")
 
@@ -1040,6 +1060,9 @@ class ARQSessionIRS(arq_session.ARQSession):
         # come between their state check and BURST_REPLY_SENT (send_burst_ack)
         with self.burst_ack_lock:
             if self.state not in [IRS_State.ABORTED, IRS_State.ENDED]:
+                # a failed or resumable session ended long ago and said so then:
+                # it still answers with ABORT, but is not reported again
+                running = self.state not in [IRS_State.FAILED, IRS_State.RESUME]
                 self.log("session aborted")
                 self.session_ended = time.time()
                 self.set_state(IRS_State.ABORTED)
@@ -1048,13 +1071,14 @@ class ARQSessionIRS(arq_session.ARQSession):
                 self.event_frame_received.set()
 
                 # self.ctx.rf_modem.demodulator.set_decode_mode()
-                self.ctx.event_manager.send_arq_session_finished(
-                    False,
-                    self.id,
-                    self.dxcall,
-                    False,
-                    self.state.name,
-                    statistics=self.calculate_session_statistics(self.received_bytes, self.total_length),
-                )
+                if running:
+                    self.ctx.event_manager.send_arq_session_finished(
+                        False,
+                        self.id,
+                        self.dxcall,
+                        False,
+                        self.state.name,
+                        statistics=self.calculate_session_statistics(self.received_bytes, self.total_length),
+                    )
                 self.ctx.state_manager.setARQ(False)
         return None, None

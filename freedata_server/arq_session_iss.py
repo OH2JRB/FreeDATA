@@ -154,6 +154,13 @@ class ARQSessionISS(arq_session.ARQSession):
 
         self.frame_factory = data_frame_factory.DataFrameFactory(self.ctx)
 
+    # False from the moment a burst is queued until it has been sent: an ACK in
+    # between cannot be its answer
+    burst_sent = True
+    # how often the data is sent again from the start (send_data)
+    MAX_REWINDS = 2
+    rewinds = 0
+
     def generate_id(self):
         """Generates a unique session ID.
 
@@ -303,6 +310,8 @@ class ARQSessionISS(arq_session.ARQSession):
                 # the modem is gone (stopped or restarting): no retries
                 self.transmission_failed()
                 return
+            if isARQBurst and not superseded():
+                self.burst_sent = True
             self.event_frame_received.clear()
             since = time.monotonic()
             wait = self.get_response_timeout(timeout, tx_mode, frames=len(burst), answer_frames=answer_frames)
@@ -613,6 +622,18 @@ class ARQSessionISS(arq_session.ARQSession):
                 self.transmission_failed()
             return None, None
 
+        if self.confirmed_bytes >= self.total_length:
+            # nothing left to send, yet no final ACK: the IRS lacks data counted
+            # as confirmed. What it holds is not known, so all goes again; it
+            # ignores what it has. An empty frame went out for ever here
+            if self.rewinds >= self.MAX_REWINDS:
+                self.log("The other station still lacks data: giving up", isWarning=True)
+                return self.transmission_failed()
+            self.rewinds += 1
+            self.log("All data confirmed, but not by the other station: sending again", isWarning=True)
+            self.confirmed_bytes = 0
+            self.irs_holds = set()
+
         if self.fsk and not fallback:
             self.fsk_bursts += 1
             if self.fsk_bursts % self.FSK_PROBE_INTERVAL == 0:
@@ -650,6 +671,7 @@ class ARQSessionISS(arq_session.ARQSession):
                 burst_id=self.burst_id,
             )
             burst.append(data_frame)
+        self.burst_sent = False
         # the user may have stopped the session meanwhile (abort_transmission)
         if self.set_state(ISS_State.BURST_SENT):
             self.launch_twr(burst, self.TIMEOUT_TRANSFER, self.RETRIES_DATA, mode="auto", isARQBurst=True)
@@ -710,6 +732,7 @@ class ARQSessionISS(arq_session.ARQSession):
         self.burst_id = (self.burst_id + 1) % 256
         self.last_burst = {"offsets": [offset], "size": payload_size, "fsk": False}
         self.probing = True
+        self.burst_sent = False
         self.log("Probing with a datac4 burst whether OFDM gets through again")
         probe = self.frame_factory.build_arq_burst_frame(mode, self.id, offset, payload, level, burst_id=self.burst_id)
         if self.set_state(ISS_State.BURST_SENT):
@@ -751,19 +774,22 @@ class ARQSessionISS(arq_session.ARQSession):
         return expected
 
     def is_stale_frame(self, frame) -> bool:
-        """True for an FSK burst ACK that answers an earlier burst than the last one
-        sent: a repeated or late ACK, which must not count as the answer.
+        """True for a burst ACK that answers an earlier burst than the last one
+        sent: a repeated or late ACK, which must not count as the answer. An FSK
+        ACK says which burst it answers; an OFDM ACK does not, but one that comes
+        before the last burst has been sent cannot answer it.
 
         A final ACK (all data received) is never stale: the IRS may send it right
         after an ACK that started the ISS's next burst, and it ends the session
         whichever burst it answers."""
-        return (
-            frame.get("frame_type_int") == FRAME_TYPE.ARQ_BURST_ACK.value
-            and "burst_id" in frame
-            and not frame.get("flag", {}).get("FINAL")
-            and self.state == ISS_State.BURST_SENT
-            and frame["burst_id"] != self.burst_id
-        )
+        if frame.get("frame_type_int") != FRAME_TYPE.ARQ_BURST_ACK.value or self.state != ISS_State.BURST_SENT:
+            return False
+        flags = frame.get("flag", {})
+        if flags.get("FINAL"):
+            return False
+        if "burst_id" in frame:
+            return frame["burst_id"] != self.burst_id
+        return not self.burst_sent and not flags.get("ABORT")
 
     def transmission_ended(self, irs_frame):
         """Handles the successful completion of the transmission.

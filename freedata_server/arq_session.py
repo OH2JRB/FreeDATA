@@ -11,6 +11,10 @@ from freedata_server.signal_detector import SignalDetector
 from freedata_server.log_handler import log_message
 
 
+# transmit_frame: the frame was not sent, a newer one has taken its place
+SUPERSEDED = object()
+
+
 class ARQSession:
     """Manages an ARQ (Automatic Repeat reQuest) session.
 
@@ -342,7 +346,7 @@ class ARQSession:
         while detector.receiving() and time.monotonic() < deadline:
             time.sleep(0.1)
 
-    def transmit_frame(self, frame: bytearray, mode="auto"):
+    def transmit_frame(self, frame: bytearray, mode="auto", superseded=None):
         """Transmits a given frame using the modem.
 
         This method transmits the provided frame using the configured modem.
@@ -353,11 +357,14 @@ class ARQSession:
             frame (bytearray): The frame to be transmitted, or a list of frames
                 to send back to back in one transmission.
             mode (str, optional): The FreeDV mode to use for transmission. Defaults to 'auto'.
+            superseded (callable, optional): asked after the wait for a clear
+                channel; True drops the frame.
 
         Returns:
             bool: False if the modem is gone (stopped or restarting, as after
             a settings change): the frame was not sent, and the caller ends the
             session. The retry threads used to call None.transmit and die.
+            SUPERSEDED if the frame was dropped (superseded).
         """
         modem = getattr(self.ctx, "rf_modem", None)
         if modem is None:
@@ -371,6 +378,9 @@ class ARQSession:
             self.skip_next_clear_channel_wait = False
         else:
             self.wait_for_clear_channel()
+        if superseded is not None and superseded():
+            self.log("A newer answer has taken this frame's place: not sent")
+            return SUPERSEDED
         modem.transmit(mode, 1, 1, frame)
         return True
 
