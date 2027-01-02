@@ -102,11 +102,16 @@ Current locale files:
 | File | Code | Name |
 |---|---|---|
 | `cz_Čeština.json` | `cz` | Čeština |
+| `da_Dansk.json` | `da` | Dansk |
 | `de_Deutsch.json` | `de` | Deutsch |
 | `en_English.json` | `en` | English |
+| `es_Español.json` | `es` | Español |
+| `et_Eesti.json` | `et` | Eesti |
+| `fr_Français.json` | `fr` | Français |
 | `it_Italiano.json` | `it` | Italiano |
 | `nl_Nederlands.json` | `nl` | Nederlands |
 | `no_Norsk.json` | `no` | Norsk |
+| `sv_Svenska.json` | `sv` | Svenska |
 
 To add a language, drop a `<code>_<Name>.json` file into `src/locales/` and rebuild. The code is used as-is (Czech uses `cz`, not the ISO 639-1 `cs`).
 
