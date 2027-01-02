@@ -356,8 +356,6 @@
       "hamlibrigctlddatabits_help": "Kies het aantal databits",
       "hamlibrigctldstopbits": "Stopbits",
       "hamlibrigctldstopbits_help": "Kies het aantal stopbits",
-      "hamlibrigctldhandshake": "Kies de handshake methode",
-      "hamlibrigctldhandshake_help": "Stel de seriële handshake methode in",
       "hamlibrigctldpttdeviceport": "PTT apparaatpoort",
       "hamlibrigctldpttdeviceport_help": "Selecteer de poort die wordt gebruikt voor PTT besturing",
       "hamlibrigctldptttype": "PTT type",

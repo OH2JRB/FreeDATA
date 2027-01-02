@@ -45,7 +45,6 @@ const defaultConfig = {
       serial_speed: 0,
       data_bits: 0,
       stop_bits: 0,
-      serial_handshake: "",
       ptt_port: "",
       ptt_type: "",
       ptt_mode: "",

@@ -460,8 +460,6 @@
             "hamlibrigctlddatabits_help": "Anzahl Datenbits auswählen",
             "hamlibrigctldstopbits": "Stoppbits",
             "hamlibrigctldstopbits_help": "Einstellen der Baudrate für die serielle Kommunikation",
-            "hamlibrigctldhandshake": "Handshake-Methode",
-            "hamlibrigctldhandshake_help": "Einstellen der seriellen Handshake-Methode",
             "hamlibrigctldpttdeviceport": "PTT Geräte-Port",
             "hamlibrigctldpttdeviceport_help": "Wähle den für die PTT-Steuerung verwendeten Anschluss",
             "hamlibrigctldptttype": "PTT Typ",
