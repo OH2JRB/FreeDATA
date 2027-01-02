@@ -18,7 +18,11 @@
 - **Messages with attachments** to another station over an ARQ session that adapts its speed to the
   channel, with higher code rates on good paths and an HF FSK fallback on poor ones; queued messages,
   retries and a CSV message log
-- **Encryption** of messages per station or with a common key (check your licence conditions first)
+- **Encryption** of messages per station or with a common key (check your licence conditions first).
+  Encrypted messages are **blocked on amateur bands**: one is not sent, and is marked failed, while
+  the radio frequency is on an amateur band of your IARU region (of any region if none is set). A
+  licence that permits encryption does not lift the block. Without rig control FreeDATA does not know
+  the frequency and blocks nothing, so the responsibility stays with you
 - **Group broadcasts** (NORM) to a domain, with automatic repair of lost bursts (experimental)
 - **Channel awareness**: waterfall, heard stations list, CQ, ping, beacons, test frames, PSK Reporter
   and Explorer reporting
