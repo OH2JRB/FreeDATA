@@ -160,6 +160,12 @@ class ARQSessionISS(arq_session.ARQSession):
     # how often the data is sent again from the start (send_data)
     MAX_REWINDS = 2
     rewinds = 0
+    # burst ACKs in a row that may bring the data no further, and what the last
+    # ACK held: bytes in a row, and the frames after a lost one (FSK)
+    MAX_STALLED_ACKS = 10
+    stalled_acks = 0
+    progress_bytes = -1
+    progress_held = 0
 
     def generate_id(self):
         """Generates a unique session ID.
@@ -622,6 +628,18 @@ class ARQSessionISS(arq_session.ARQSession):
                 self.transmission_failed()
             return None, None
 
+        # each ACK starts the retries over, so they alone set no end
+        if not fallback:
+            held = irs_frame.get("frames_received", 0)
+            if self.confirmed_bytes > self.progress_bytes or held & ~self.progress_held:
+                self.stalled_acks = 0
+            else:
+                self.stalled_acks += 1
+                if self.stalled_acks >= self.MAX_STALLED_ACKS:
+                    self.log(f"No progress after {self.stalled_acks} answers: giving up", isWarning=True)
+                    return self.transmission_failed()
+            self.progress_bytes, self.progress_held = self.confirmed_bytes, held
+
         if self.confirmed_bytes >= self.total_length:
             # nothing left to send, yet no final ACK: the IRS lacks data counted
             # as confirmed. What it holds is not known, so all goes again; it
@@ -633,6 +651,7 @@ class ARQSessionISS(arq_session.ARQSession):
             self.log("All data confirmed, but not by the other station: sending again", isWarning=True)
             self.confirmed_bytes = 0
             self.irs_holds = set()
+            self.progress_bytes, self.progress_held = 0, 0
 
         if self.fsk and not fallback:
             self.fsk_bursts += 1
