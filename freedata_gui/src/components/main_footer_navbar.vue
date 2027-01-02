@@ -1,4 +1,5 @@
 <script setup>
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { setActivePinia } from 'pinia';
 import pinia from '../store/index';
 import { useStateStore } from '../store/stateStore.js';
@@ -15,10 +16,23 @@ setActivePinia(pinia);
 
 // Create an instance of the store
 const state = useStateStore(pinia);
+
+// The footer wraps to two rows on narrow screens. Screens that fill the window
+// take its height from --footer-height.
+const footer = ref(null);
+let footerObserver;
+onMounted(() => {
+  footerObserver = new ResizeObserver(() => {
+    document.documentElement.style.setProperty("--footer-height", `${footer.value.offsetHeight}px`);
+  });
+  footerObserver.observe(footer.value);
+});
+onBeforeUnmount(() => footerObserver.disconnect());
 </script>
 
 <template>
   <nav
+    ref="footer"
     :class="[
       'navbar bg-body-secondary border-top sticky-bottom border-1 p-2',
       (isMobile && chat.selectedCallsign) ? 'col-12' : 'col-12',
