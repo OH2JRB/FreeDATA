@@ -631,38 +631,6 @@ const settings = ref({
       </select>
     </div>
 
-    <!-- Serial Handshake -->
-    <div class="input-group input-group-sm mb-1">
-      <label class="input-group-text w-50 text-wrap">
-        {{ $t('settings.radio.hamlibrigctldhandshake') }}
-        <button
-          type="button"
-          class="btn btn-link p-0 ms-2"
-          data-bs-toggle="tooltip"
-          :title="$t('settings.radio.hamlibrigctldhandshake_help')"
-        >
-          <i class="bi bi-question-circle" />
-        </button>
-      </label>
-      <select
-        id="serialHandshakeSelect"
-        v-model="settings.remote.RADIO.serial_handshake"
-        class="form-select form-select-sm w-50"
-        @change="onChange"
-      >
-        <option
-          selected
-          value="ignore"
-        >
-          -- ignore --
-        </option>
-        <option value="None">
-          None (Default)
-        </option>
-        <!-- Add more options if needed -->
-      </select>
-    </div>
-
     <!-- PTT Device Port -->
     <div class="input-group input-group-sm mb-1">
       <label class="input-group-text w-50 text-wrap">

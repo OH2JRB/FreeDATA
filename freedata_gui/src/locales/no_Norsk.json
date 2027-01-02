@@ -352,8 +352,6 @@
             "hamlibrigctlddatabits_help": "Velg antall databiter",
             "hamlibrigctldstopbits": "Stoppbiter",
             "hamlibrigctldstopbits_help": "Still inn overføringshastigheten for seriell kommunikasjon",
-            "hamlibrigctldhandshake": "Velg antall stoppbiter",
-            "hamlibrigctldhandshake_help": "Angi metoden for seriell håndtrykk",
             "hamlibrigctldpttdeviceport": "PTT-enhetsport",
             "hamlibrigctldpttdeviceport_help": "Velg porten som brukes for PTT-kontroll",
             "hamlibrigctldptttype": "PTT-type",

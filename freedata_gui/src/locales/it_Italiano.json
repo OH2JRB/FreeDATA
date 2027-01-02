@@ -355,8 +355,6 @@
             "hamlibrigctlddatabits_help": "Scegli in numero di bits dei dati",
             "hamlibrigctldstopbits": "Stop bits",
             "hamlibrigctldstopbits_help": "Definisce il numero di bits di stop per la seriale",
-            "hamlibrigctldhandshake": "Scegli il numero di bits di stop",
-            "hamlibrigctldhandshake_help": "Definisce il metodo di handshake della seriale",
             "hamlibrigctldpttdeviceport": "PTT device port",
             "hamlibrigctldpttdeviceport_help": "Scegli la porta per il controllo del PTT",
             "hamlibrigctldptttype": "PTT type",

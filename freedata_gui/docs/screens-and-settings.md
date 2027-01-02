@@ -275,7 +275,6 @@ Visible only when `RADIO.control == "rigctld_bundle"` (`d-none` otherwise):
 | Serial speed | `remote.RADIO.serial_speed` | select `0` (ignore), 1200-115200, number |
 | Data bits | `remote.RADIO.data_bits` | select `0` (ignore), 7, 8 |
 | Stop bits | `remote.RADIO.stop_bits` | select `0` (ignore), 1, 2 |
-| Serial handshake | `remote.RADIO.serial_handshake` | select `ignore`, `None` |
 | PTT device port | `remote.RADIO.ptt_port` | select from `serialStore` |
 | PTT type | `remote.RADIO.ptt_type` | `ignore`, NONE, RIG (CAT), DTR, RTS, PARALLEL, CM108: the Hamlib PTT types. `USB` and `MICDATA`, offered before, are not Hamlib types (rigctld used NONE, so nothing keyed); the server changes them to RIG |
 | PTT mode | `remote.RADIO.ptt_mode` | `ignore`, TX, TX_MIC, TX_DATA |
