@@ -94,8 +94,7 @@ const encryptionButton = computed(() => {
 
 <template>
   <div
-    class="container-fluid d-flex p-0"
-    style="height: calc(100vh - 48px);"
+    class="chat-screen container-fluid d-flex p-0"
   >
     <div class="row h-100 m-0 w-100">
       <!-- Chat Conversations Sidebar -->
@@ -211,4 +210,13 @@ const encryptionButton = computed(() => {
   </div>
 </template>
 
-
+<style scoped>
+/* The window above the footer bar, whose height main_footer_navbar.vue keeps in
+   --footer-height. On phones 100vh is the height with the browser's bars hidden,
+   which put the message box below the screen; 100dvh is the height visible now.
+   The first line is for browsers without it. */
+.chat-screen {
+  height: calc(100vh - var(--footer-height, 48px));
+  height: calc(100dvh - var(--footer-height, 48px));
+}
+</style>
